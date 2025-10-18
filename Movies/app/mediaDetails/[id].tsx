@@ -6,9 +6,9 @@ import MediaInfo from "../components/MediaDetails/MediaInfo";
 import { useVideoPlayer, VideoView } from "expo-video";
 import MediaHeader from "../components/MediaDetails/MediaHeader";
 import { useEffect, useRef, useState } from "react";
-import SeasonSelector from "@/components/MediaDetails/SeasonSelector";
-import { Episode } from "@/types/types";
-import EpisodeListItem from "@/components/EpisodeListItem";
+import SeasonSelector from "../components/MediaDetails/SeasonSelector";
+import { Episode } from "../components/types";
+import EpisodeListItem from "../components/EpisodeListItem";
 
 export default function MediaDetails() {
   const { id } = useLocalSearchParams();

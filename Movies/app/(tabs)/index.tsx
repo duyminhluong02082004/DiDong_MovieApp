@@ -1,5 +1,6 @@
 import { View, Text, FlatList, StyleSheet } from "react-native";
-import mediaList from '../../assets/data/mediaDetailedList.json';
+import mediaList from '../../assets/data/mediaList.json';
+import MediaListItem from "../components/MediaListItem"
 import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from '@expo/vector-icons/Feather';
 
@@ -8,7 +9,7 @@ export default function HomeSceen() {
     <SafeAreaView>
       <View style={styles.headerContainer}>
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.headerTitle}>Movie apps</Text>
+          <Text style={styles.headerTitle}>For Lukas</Text>
           <Feather name="search" size={22} color="white" />
         </View>
         <View style={styles.filterContainer}>
@@ -17,8 +18,19 @@ export default function HomeSceen() {
           <Text style={styles.filterText}>Categories</Text>
         </View>
       </View>
-    
-      
+      <FlatList
+        data={mediaList}
+        renderItem={({ item: verticalListItem }) => (
+          <View>
+            <Text style={styles.sectionTitle}>{verticalListItem.title}</Text>
+            <FlatList
+              horizontal
+              data={verticalListItem.data}
+              renderItem={({ item: horizontalListItem }) => <MediaListItem mediaItem={horizontalListItem} />}
+            />
+          </View>
+        )}
+      />
     </SafeAreaView>
   )
 }
