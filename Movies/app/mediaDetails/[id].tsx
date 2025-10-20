@@ -2,13 +2,13 @@ import { useLocalSearchParams } from "expo-router";
 import { View, Text, FlatList } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import mediaDetailedList from '../../assets/data/mediaDetailedList.json';
-import MediaInfo from "../components/MediaDetails/MediaInfo";
+import MediaInfo from "../../components/MediaDetails/MediaInfo";
 import { useVideoPlayer, VideoView } from "expo-video";
-import MediaHeader from "../components/MediaDetails/MediaHeader";
+import MediaHeader from "../../components/MediaDetails/MediaHeader";
 import { useEffect, useRef, useState } from "react";
-import SeasonSelector from "../components/MediaDetails/SeasonSelector";
-import { Episode } from "../components/types";
-import EpisodeListItem from "../components/EpisodeListItem";
+import SeasonSelector from "../../components/MediaDetails/SeasonSelector";
+import { Episode } from "../../components/types";
+import EpisodeListItem from "../../components/EpisodeListItem";
 
 export default function MediaDetails() {
   const { id } = useLocalSearchParams();
