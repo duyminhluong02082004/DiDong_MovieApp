@@ -33,7 +33,7 @@ export default function FormSignIn() {
   return (
     <View style={styles.pageContainer}>
       <View style={styles.header}>
-<Feather name="chevron-left" size={30} color="white" onPress={() => router.back()} />
+        <Feather name="chevron-left" size={30} color="white" onPress={() => router.back()} />
         <Image
           style={styles.headerImage}
           source={require('../../assets/images/Logo.jpg')}
@@ -50,28 +50,35 @@ export default function FormSignIn() {
             onChangeText={text => setFormData({ ...formData, email: text })}
           />
         </View>
+
         <View style={styles.formFeild}>
           <TextInput
             style={styles.formInput}
             placeholder="Password"
             placeholderTextColor="grey"
+            secureTextEntry
             onChangeText={text => setFormData({ ...formData, password: text })}
           />
         </View>
 
-        <Pressable style={styles.formButton} 
-        onPress={()=>router.push('/(tabs)')}
-        >
+        <Pressable style={styles.formButton} onPress={()=>router.push('/(tabs)')}>
           <Text style={styles.formButtonText}>SIGN IN</Text>
         </Pressable>
 
         <Pressable style={styles.recoverBtn}>
-          <Text style={styles.headerText}>Recover Password</Text>
+          <Text style={styles.headerText}>Forgot Password ?</Text>
         </Pressable>
 
-        <Text style={styles.guideText}>
-          Enter "root" as username and password as password to login!
-        </Text>
+      
+
+        <Pressable
+          style={styles.signupBtn}
+          onPress={() => router.push('/Screens/FormSignUp')}
+        >
+          <Text style={styles.signupText}>
+            Don’t have an account? <Text style={styles.signupLink}>Sign Up</Text>
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -88,5 +95,8 @@ const styles = StyleSheet.create({
   formButton: { width: '100%', height: 50, backgroundColor: '#e50914', borderRadius: 5, justifyContent: 'center', alignItems: 'center', marginVertical: 10 },
   formButtonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
   recoverBtn: { marginVertical: 30 },
-  guideText: { color: 'grey', fontSize: 18, textAlign: 'center' },
+  guideText: { color: 'grey', fontSize: 18, textAlign: 'center', marginBottom: 20 },
+  signupBtn: { marginTop: 10 },
+  signupText: { color: 'grey', fontSize: 16 },
+  signupLink: { color: '#e50914', fontWeight: 'bold' },
 });
