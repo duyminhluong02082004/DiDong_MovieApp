@@ -7,26 +7,38 @@ import {
   Pressable,
   Alert,
 } from 'react-native';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function FormSignIn() {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  });
+  const [formData, setFormData] = useState({ email: '', password: '' });
 
-  function handleSubmit() {
-    if (formData.email === 'root' && formData.password === 'root') {
-      router.replace('/(tabs)'); // ✅ Chuyển sang tab chính
-    } else {
-      Alert.alert(
-        'Invalid Credentials',
-        'Please enter valid credentials to login!',
-        [{ text: 'OK' }],
-        { cancelable: false }
-      );
+  useEffect(() => {
+    // Nếu đã login trước đó -> tự chuyển sang app
+    AsyncStorage.getItem('userId').then(userId => {
+      if (userId) router.replace('/(tabs)');
+    });
+  }, []);
+
+  async function handleSubmit() {
+    try {
+      const response = await fetch('http://192.168.1.4:5000/api/auth/signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: formData.email, password: formData.password }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        await AsyncStorage.setItem('userId', data.userId);
+        router.replace('/(tabs)');
+      } else {
+        Alert.alert('Error', data.message);
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Server not reachable');
     }
   }
 
@@ -42,26 +54,21 @@ export default function FormSignIn() {
       </View>
 
       <View style={styles.formContainer}>
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Email or phone number"
-            placeholderTextColor="grey"
-            onChangeText={text => setFormData({ ...formData, email: text })}
-          />
-        </View>
+        <TextInput
+          style={styles.formInput}
+          placeholder="Email"
+          placeholderTextColor="grey"
+          onChangeText={text => setFormData({ ...formData, email: text })}
+        />
+        <TextInput
+          style={styles.formInput}
+          placeholder="Password"
+          placeholderTextColor="grey"
+          secureTextEntry
+          onChangeText={text => setFormData({ ...formData, password: text })}
+        />
 
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Password"
-            placeholderTextColor="grey"
-            secureTextEntry
-            onChangeText={text => setFormData({ ...formData, password: text })}
-          />
-        </View>
-
-        <Pressable style={styles.formButton} onPress={()=>router.push('/(tabs)')}>
+        <Pressable style={styles.formButton} onPress={handleSubmit}>
           <Text style={styles.formButtonText}>SIGN IN</Text>
         </Pressable>
 
@@ -69,11 +76,9 @@ export default function FormSignIn() {
           <Text style={styles.headerText}>Forgot Password ?</Text>
         </Pressable>
 
-      
-
         <Pressable
           style={styles.signupBtn}
-          onPress={() => router.push('/Screens/FormSignUp')}
+          onPress={() => router.replace('/Screens/FormSignUp')}
         >
           <Text style={styles.signupText}>
             Don’t have an account? <Text style={styles.signupLink}>Sign Up</Text>
@@ -90,12 +95,27 @@ const styles = StyleSheet.create({
   headerImage: { width: 120, height: 50, resizeMode: 'contain' },
   headerText: { color: 'white', fontSize: 16 },
   formContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  formFeild: { width: '100%', height: 50, backgroundColor: '#333', borderRadius: 5, marginVertical: 10 },
-  formInput: { flex: 1, padding: 10, fontSize: 16, color: 'grey' },
-  formButton: { width: '100%', height: 50, backgroundColor: '#e50914', borderRadius: 5, justifyContent: 'center', alignItems: 'center', marginVertical: 10 },
+  formInput: {
+    width: '100%',
+    height: 50,
+    backgroundColor: '#333',
+    borderRadius: 5,
+    marginVertical: 10,
+    padding: 10,
+    color: 'grey',
+    fontSize: 16,
+  },
+  formButton: {
+    width: '100%',
+    height: 50,
+    backgroundColor: '#e50914',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 10,
+  },
   formButtonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
   recoverBtn: { marginVertical: 30 },
-  guideText: { color: 'grey', fontSize: 18, textAlign: 'center', marginBottom: 20 },
   signupBtn: { marginTop: 10 },
   signupText: { color: 'grey', fontSize: 16 },
   signupLink: { color: '#e50914', fontWeight: 'bold' },

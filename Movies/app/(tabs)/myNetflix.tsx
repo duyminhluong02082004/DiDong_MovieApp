@@ -1,11 +1,20 @@
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { View, Text, Pressable, StyleSheet, Alert } from "react-native";
 import { router } from "expo-router";
 import React from "react";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function MyNetflix() {
-  const handleLogout = () => {
-    // Chuyển về trang Sign In
-    router.replace('/Screens/FormSigin');
+  const handleLogout = async () => {
+    try {
+      await fetch('http://192.168.1.4:5000/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include'
+      });
+      await AsyncStorage.removeItem('userId');
+      router.replace('/Screens/FormSigin');
+    } catch (err) {
+      Alert.alert('Error', 'Logout failed');
+    }
   };
 
   return (

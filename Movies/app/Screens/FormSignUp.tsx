@@ -1,4 +1,3 @@
-// app/Screens/FormSignUp.js
 import {
   StyleSheet,
   Text,
@@ -20,7 +19,7 @@ export default function FormSignUp() {
     confirmPassword: '',
   });
 
-  function handleSignUp() {
+  async function handleSignUp() {
     const { name, email, password, confirmPassword } = formData;
 
     if (!name || !email || !password || !confirmPassword) {
@@ -33,9 +32,24 @@ export default function FormSignUp() {
       return;
     }
 
-    Alert.alert('Account Created', 'Your account has been created successfully!', [
-      { text: 'OK', onPress: () => router.replace('/Screens/FormSigin') },
-    ]);
+    try {
+      const response = await fetch('http://192.168.1.4:5000/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        Alert.alert('Success', data.message, [
+          { text: 'OK', onPress: () => router.replace('/Screens/FormSigin') },
+        ]);
+      } else {
+        Alert.alert('Error', data.message);
+      }
+    } catch (err) {
+      Alert.alert('Error', 'Server not reachable');
+    }
   }
 
   return (
@@ -50,43 +64,32 @@ export default function FormSignUp() {
       </View>
 
       <View style={styles.formContainer}>
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Full Name"
-            placeholderTextColor="grey"
-            onChangeText={text => setFormData({ ...formData, name: text })}
-          />
-        </View>
-
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Email"
-            placeholderTextColor="grey"
-            onChangeText={text => setFormData({ ...formData, email: text })}
-          />
-        </View>
-
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Password"
-            placeholderTextColor="grey"
-            secureTextEntry
-            onChangeText={text => setFormData({ ...formData, password: text })}
-          />
-        </View>
-
-        <View style={styles.formFeild}>
-          <TextInput
-            style={styles.formInput}
-            placeholder="Confirm Password"
-            placeholderTextColor="grey"
-            secureTextEntry
-            onChangeText={text => setFormData({ ...formData, confirmPassword: text })}
-          />
-        </View>
+        <TextInput
+          style={styles.formInput}
+          placeholder="Full Name"
+          placeholderTextColor="grey"
+          onChangeText={text => setFormData({ ...formData, name: text })}
+        />
+        <TextInput
+          style={styles.formInput}
+          placeholder="Email"
+          placeholderTextColor="grey"
+          onChangeText={text => setFormData({ ...formData, email: text })}
+        />
+        <TextInput
+          style={styles.formInput}
+          placeholder="Password"
+          placeholderTextColor="grey"
+          secureTextEntry
+          onChangeText={text => setFormData({ ...formData, password: text })}
+        />
+        <TextInput
+          style={styles.formInput}
+          placeholder="Confirm Password"
+          placeholderTextColor="grey"
+          secureTextEntry
+          onChangeText={text => setFormData({ ...formData, confirmPassword: text })}
+        />
 
         <Pressable style={styles.formButton} onPress={handleSignUp}>
           <Text style={styles.formButtonText}>SIGN UP</Text>
@@ -106,14 +109,16 @@ const styles = StyleSheet.create({
   headerImage: { width: 120, height: 50, resizeMode: 'contain' },
   headerText: { color: 'white', fontSize: 16 },
   formContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  formFeild: {
+  formInput: {
     width: '100%',
     height: 50,
     backgroundColor: '#333',
     borderRadius: 5,
     marginVertical: 10,
+    padding: 10,
+    color: 'grey',
+    fontSize: 16,
   },
-  formInput: { flex: 1, padding: 10, fontSize: 16, color: 'grey' },
   formButton: {
     width: '100%',
     height: 50,

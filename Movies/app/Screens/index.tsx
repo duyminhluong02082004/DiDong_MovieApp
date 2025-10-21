@@ -1,27 +1,34 @@
 import { StyleSheet, Text, View, Image, Pressable } from 'react-native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function LoginScreen() {
+  useEffect(() => {
+    const checkLogin = async () => {
+      const token = await AsyncStorage.getItem('token');
+      if (token) {
+        // nếu đã login → chuyển thẳng sang trang Tabs
+        router.push('/(tabs)');
+      }
+    };
+    checkLogin();
+  }, []);
+
   return (
     <View style={styles.pageContainer}>
       <View style={styles.header}>
-        <Image
-          style={styles.headerImage}
-          
-        />
+        <Image style={styles.headerImage} />
         <View style={styles.headerOptions}>
           <Text style={styles.headerText}>Help</Text>
           <Text style={styles.headerText}>Privacy</Text>
         </View>
       </View>
 
-      {/* Login Screen Message */}
       <View style={styles.loginMessageContainer}>
         <Image
           style={styles.loginMessageImage}
           source={require('../../assets/images/Logo.jpg')}
-
         />
         <Text style={styles.loginHeading}>Watch on any device</Text>
         <Text style={styles.loginMessageText}>
@@ -29,7 +36,6 @@ export default function LoginScreen() {
         </Text>
       </View>
 
-      {/* Button */}
       <Pressable
         style={styles.loginButton}
         onPress={() => router.push('/Screens/FormSigin')}
@@ -39,6 +45,8 @@ export default function LoginScreen() {
     </View>
   );
 }
+
+// ...styles giữ nguyên
 
 const styles = StyleSheet.create({
   pageContainer: {
