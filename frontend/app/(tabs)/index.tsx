@@ -4,7 +4,7 @@ import MediaListItem from "../../components/MediaListItem"
 import { SafeAreaView } from "react-native-safe-area-context";
 import Feather from '@expo/vector-icons/Feather';
 
-export default function HomeSceen() {
+export default function HomeScreen() {
   return (
     <SafeAreaView>
       <View style={styles.headerContainer}>
