@@ -2,18 +2,29 @@ import { VideoPlayer, VideoView } from "expo-video";
 import { ImageBackground, Text, View, StyleSheet, ActivityIndicator } from "react-native";
 import { AntDesign } from '@expo/vector-icons';
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type MediaHeaderProps = {
   thumbnail: string;
   trailerPlayer: VideoPlayer;
   mediaPlayer: VideoPlayer;
   videoViewRef: React.RefObject<VideoView | null>;
+  showTrailer: boolean;                 // NEW
+  onExitFullscreen?: () => void;        // NEW
 };
 
 export default function MediaHeader(props: MediaHeaderProps) {
   const [isTrailerLoading, setIsTrailerLoading] = useState(true);
-  const { thumbnail, trailerPlayer, mediaPlayer, videoViewRef } = props;
+  const { thumbnail, trailerPlayer, mediaPlayer, videoViewRef, showTrailer, onExitFullscreen } = props;
+
+  // Nếu ẩn trailer, chắc chắn pause trailer
+  useEffect(() => {
+    if (!showTrailer) {
+      trailerPlayer.pause();
+      setIsTrailerLoading(false);
+    }
+  }, [showTrailer, trailerPlayer]);
+
   return (
     <View style={styles.container}>
       <AntDesign
@@ -23,40 +34,52 @@ export default function MediaHeader(props: MediaHeaderProps) {
         style={styles.closeIcon}
         onPress={() => router.back()}
       />
-      {isTrailerLoading && (
-        <ImageBackground source={{ uri: thumbnail }} style={[StyleSheet.absoluteFill, styles.imageBackground]}>
-          <ActivityIndicator size="large" color="white" />
-        </ImageBackground>
+
+      {/* Trailer chỉ hiển thị khi showTrailer = true */}
+      {showTrailer && (
+        <>
+          {isTrailerLoading && (
+            <ImageBackground source={{ uri: thumbnail }} style={[StyleSheet.absoluteFill, styles.imageBackground]}>
+              <ActivityIndicator size="large" color="white" />
+            </ImageBackground>
+          )}
+          <VideoView
+            style={StyleSheet.absoluteFill}
+            player={trailerPlayer}
+            onFirstFrameRender={() => setIsTrailerLoading(false)}
+          />
+        </>
       )}
+
+      {/* Media phát inline, luôn chiếm vị trí header */}
       <VideoView
-        style={StyleSheet.absoluteFill}
-        player={trailerPlayer}
-        onFirstFrameRender={() => setIsTrailerLoading(false)}
-      />
-      <VideoView 
         ref={videoViewRef}
+        style={StyleSheet.absoluteFill}
         player={mediaPlayer}
         onFullscreenExit={() => {
-          mediaPlayer.pause();
-          trailerPlayer.play();
+          // Giữ media tiếp tục phát inline
+          mediaPlayer.play();
+          // Ẩn & pause trailer
+          onExitFullscreen?.();
+          trailerPlayer.pause();
         }}
       />
     </View>
-  )
-};
+  );
+}
 
 const styles = StyleSheet.create({
   container: {
     height: 226,
-    width: '100%'
+    width: '100%',
   },
   imageBackground: {
     justifyContent: 'center',
-    opacity: 0.6
+    opacity: 0.6,
   },
   closeIcon: {
     zIndex: 1,
     alignSelf: 'flex-end',
-    padding: 10
-  }
-})
+    padding: 10,
+  },
+});
