@@ -5,7 +5,7 @@ const episodeSchema = new mongoose.Schema(
         episodeTitle: { type: String, required: true },
         episodeDescription: { type: String },
         episodeNumber: { type: Number, required: true },
-        duration: { type: Number, required: true },
+        duration: { type: String, required: true },
         episodeThumbnail: { type: String },
         videoUrl: { type: String },
         views: { type: Number, default: 0 },
