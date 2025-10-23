@@ -15,6 +15,7 @@ export default function MediaDetails() {
   const [selectedSeason, setSelectedSeason] = useState<string>("Season 1");
   const [seasonEpisodes, setSeasonEpisodes] = useState<Episode[]>([]);
   const [episodeLoadingId, setEpisodeLoadingId] = useState<string | null>(null);
+  const [showTrailer, setShowTrailer] = useState<boolean>(true); // NEW
 
   const videoViewRef = useRef<VideoView | null>(null);
 
@@ -22,40 +23,43 @@ export default function MediaDetails() {
 
   useEffect(() => {
     if (!mediaItem || mediaItem.type !== 'TV_SERIES') return;
-
     const season = mediaItem.seasons?.find((seasonItem) => seasonItem.seasonName === selectedSeason);
-
     setSeasonEpisodes(season?.episodes || []);
-  }, [selectedSeason])
+  }, [selectedSeason]);
 
   if (!mediaItem) {
     return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
-  };
+  }
 
   const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail } = mediaItem;
-
-  const videoSource = type === 'MOVIE' ? videoUrl : seasons?.[0].episodes?.[0].videoUrl
+  const videoSource = type === 'MOVIE' ? videoUrl : seasons?.[0].episodes?.[0].videoUrl;
 
   if (!videoSource) {
     return <Text style={{ color: 'white' }}>Video Source Was Not Found!</Text>;
-  };
+  }
 
-  const trailerPlayer = useVideoPlayer(trailer, player => {
+  const trailerPlayer = useVideoPlayer(trailer, (player) => {
     player.currentTime = 10;
     player.play();
-  })
+  });
 
-  const mediaPlayer = useVideoPlayer(videoSource, player => {
+  const mediaPlayer = useVideoPlayer(videoSource, (player) => {
     player.showNowPlayingNotification = true;
-  })
+  });
 
   const onPlayMediaPressed = async (video?: string, episodeId?: string) => {
+    // 1) Ẩn trailer và pause nó
+    setShowTrailer(false);
     trailerPlayer.pause();
+
+    // 2) Nếu chọn tập khác -> thay source
     if (video && episodeId) {
       setEpisodeLoadingId(episodeId);
       await mediaPlayer.replaceAsync(video);
       setEpisodeLoadingId(null);
     }
+
+    // 3) Phát media + fullscreen
     videoViewRef.current?.enterFullscreen();
     mediaPlayer.play();
   };
@@ -67,16 +71,18 @@ export default function MediaDetails() {
         trailerPlayer={trailerPlayer}
         mediaPlayer={mediaPlayer}
         videoViewRef={videoViewRef}
+        showTrailer={showTrailer}                         // NEW
+        onExitFullscreen={() => setShowTrailer(false)}    // NEW
       />
       <FlatList
         data={seasonEpisodes}
-        renderItem={({ item }) =>
+        renderItem={({ item }) => (
           <EpisodeListItem
             episode={item}
             onPlayMediaPressed={onPlayMediaPressed}
             isEpisodeLoading={episodeLoadingId === item.id}
           />
-        }
+        )}
         ListHeaderComponent={
           <View style={{ padding: 10, gap: 5 }}>
             <MediaInfo
@@ -89,7 +95,7 @@ export default function MediaDetails() {
               nrOfSeasons={seasons?.length}
               onPlayMediaPressed={onPlayMediaPressed}
             />
-            {(type === 'TV_SERIES' && !!seasons) && (
+            {type === 'TV_SERIES' && !!seasons && (
               <SeasonSelector
                 seasons={seasons}
                 selectedSeason={selectedSeason}
@@ -101,4 +107,4 @@ export default function MediaDetails() {
       />
     </SafeAreaView>
   );
-};
+}
