@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
-import Episode from './Episode.js';
 
 const seasonSchema = new mongoose.Schema(
     {
         seasonName: { type: String, required: true },
-        episodes: [Episode],
+        media: { type: mongoose.Schema.Types.ObjectId, ref: 'Media', required: true },
+        episodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }],
     },
     { timestamps: true },
 );

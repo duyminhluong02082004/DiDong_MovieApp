@@ -1,7 +1,5 @@
 import mongoose from 'mongoose';
 import Genre from './Genre.js';
-import Season from './Season.js';
-import Review from './Review.js';
 
 const mediaSchema = new mongoose.Schema(
     {
@@ -14,8 +12,8 @@ const mediaSchema = new mongoose.Schema(
         trailer: { type: String },
 
         genres: [Genre],
-        seasons: [Season],
-        reviews: [Review],
+        seasons: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Season' }],
+        reviews: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Review' }],
         uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
         likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
         saved: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],

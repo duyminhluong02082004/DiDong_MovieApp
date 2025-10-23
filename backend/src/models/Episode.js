@@ -10,6 +10,8 @@ const episodeSchema = new mongoose.Schema(
         videoUrl: { type: String },
         views: { type: Number, default: 0 },
 
+        season: { type: mongoose.Schema.Types.ObjectId, ref: 'Season', required: true },
+
         likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
         saved: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
         comments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }],
