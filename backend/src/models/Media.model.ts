@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import Genre from './Genre.js';
+import Genre from './Genre.model';
+import {IMedia} from '../interfaces/IMedia';
 
 const mediaSchema = new mongoose.Schema(
     {
@@ -21,6 +22,6 @@ const mediaSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Media = mongoose.model('Media', mediaSchema);
+const Media = mongoose.model<IMedia>('Media', mediaSchema);
 
 export default Media;

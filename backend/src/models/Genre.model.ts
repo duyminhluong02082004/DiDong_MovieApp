@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { IGenre } from '../interfaces/IGenre';
 
 const genreSchema = new mongoose.Schema(
     {
@@ -7,6 +8,6 @@ const genreSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Genre = mongoose.model('Genre', genreSchema);
+const Genre = mongoose.model<IGenre>('Genre', genreSchema);
 
 export default Genre;

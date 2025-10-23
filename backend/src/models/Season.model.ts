@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { ISeason } from '../interfaces/ISeason';
 
 const seasonSchema = new mongoose.Schema(
     {
@@ -9,6 +10,6 @@ const seasonSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Season = mongoose.model('Season', seasonSchema);
+const Season = mongoose.model<ISeason>('Season', seasonSchema);
 
 export default Season;

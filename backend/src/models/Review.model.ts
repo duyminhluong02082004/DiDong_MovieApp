@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { IReview } from '../interfaces/IReview';
 
 const reviewSchema = new mongoose.Schema(
     {
@@ -9,6 +10,6 @@ const reviewSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Review = mongoose.model('Review', reviewSchema);
+const Review = mongoose.model<IReview>('Review', reviewSchema);
 
 export default Review;

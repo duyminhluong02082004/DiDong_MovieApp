@@ -1,12 +1,13 @@
 import mongoose from 'mongoose';
+import { IEpisode } from '../interfaces/IEpisode.js';
 
 const episodeSchema = new mongoose.Schema(
     {
-        episodeTitle: { type: String, required: true },
-        episodeDescription: { type: String },
-        episodeNumber: { type: Number, required: true },
+        title: { type: String, required: true },
+        description: { type: String },
+        number: { type: Number, required: true },
         duration: { type: String, required: true },
-        episodeThumbnail: { type: String },
+        thumbnail: { type: String },
         videoUrl: { type: String },
         views: { type: Number, default: 0 },
 
@@ -19,6 +20,6 @@ const episodeSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Episode = mongoose.model('Episode', episodeSchema);
+const Episode = mongoose.model<IEpisode>('Episode', episodeSchema);
 
 export default Episode;

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { IComment } from '../interfaces/IComment';
 
 const commentSchema = new mongoose.Schema(
     {
@@ -10,6 +11,6 @@ const commentSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-const Comment = mongoose.model('Comment', commentSchema);
+const Comment = mongoose.model<IComment>('Comment', commentSchema);
 
 export default Comment;

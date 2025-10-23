@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { IUser } from '../interfaces/IUser';
 
 const userSchema = new mongoose.Schema(
     {
@@ -22,7 +23,7 @@ const userSchema = new mongoose.Schema(
     { timestamps: true },
 );
 
-userSchema.pre('save', async function (next) {
+userSchema.pre<IUser>('save', async function (next) {
     if (!this.isModified('password')) {
         return next();
     }
@@ -32,10 +33,10 @@ userSchema.pre('save', async function (next) {
     next();
 });
 
-userSchema.methods.comparePassword = async function (userPassword) {
-    return await bcrypt.compare(userPassword, this.password);
+userSchema.methods['comparePassword'] = async function (userPassword: string): Promise<boolean> {
+    return await bcrypt.compare(userPassword, this['password']);
 };
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model<IUser>('User', userSchema);
 
 export default User;
