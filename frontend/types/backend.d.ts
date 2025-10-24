@@ -1,10 +1,3 @@
-export interface IBackendRes<T> {
-    error?: string | string[];
-    message?: string;
-    statusCode: number | string;
-    data?: T;
-}
-
 export interface IModelPaginate<T> {
     meta: {
         page: number;
@@ -16,7 +9,7 @@ export interface IModelPaginate<T> {
 }
 
 export interface IAccount {
-    access_token: string;
+    token: string;
     user: {
         id: string;
         username: string;
