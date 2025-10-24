@@ -5,9 +5,9 @@ import upload from '../middlewares/multer.middleware';
 
 const router = express.Router();
 
-router.get('', getAllMedia);
+router.get('', protectedRoute, getAllMedia);
 
-router.get('/:id', getMediaById);
+router.get('/:id', protectedRoute, getMediaById);
 
 router.post(
     '/add',
