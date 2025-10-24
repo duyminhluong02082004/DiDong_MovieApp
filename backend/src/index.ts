@@ -4,12 +4,14 @@ import { connectDB } from './libs/mongodb';
 import { connectCloudinary } from './libs/cloudinary';
 import authRoute from './routes/auth.route';
 import episodeRoute from './routes/episode.route';
+import mediaRoute from './routes/media.route';
 
 const app = express();
 const PORT = process.env['PORT'] || 3000;
 
 app.use(express.json());
 app.use('/api/auth', authRoute);
+app.use('/api/medias', mediaRoute);
 app.use('/api/episodes', episodeRoute);
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {

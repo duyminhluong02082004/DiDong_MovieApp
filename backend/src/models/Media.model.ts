@@ -1,23 +1,29 @@
 import mongoose from 'mongoose';
-import Genre from './Genre.model';
-import {IMedia} from '../interfaces/IMedia';
+import { IMedia } from '../interfaces/IMedia';
 
 const mediaSchema = new mongoose.Schema(
     {
         type: { type: String, enum: ['MOVIE', 'TV_SERIES'], required: true },
         title: { type: String, required: true },
-        description: { type: String },
-        releaseYear: { type: Number },
-        ageRestriction: { type: String },
+        description: { type: String, required: true },
+        releaseYear: { type: Number, required: true },
+        ageRestriction: { type: String, required: true },
         thumbnail: { type: String },
         trailer: { type: String },
 
-        genres: [Genre],
-        seasons: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Season' }],
-        reviews: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Review' }],
+        genres: {
+            type: [
+                {
+                    name: { type: String },
+                },
+            ],
+            default: undefined,
+        },
+        seasons: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Season' }], default: undefined },
+        reviews: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Review' }], default: undefined },
         uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-        likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
-        saved: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+        likes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },
+        saved: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },
     },
     { timestamps: true },
 );
