@@ -6,7 +6,7 @@ export const errorHandler = (err: any, _req: Request, res: Response, _next: Next
     const message = err.message || 'Internal Server Error';
 
     const response = ApiResponse.fail(message, statusCode, {
-        error: err ? err.stack : undefined,
+        message: err ? err.stack : undefined,
     });
 
     res.status(statusCode).json(response);
