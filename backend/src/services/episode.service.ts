@@ -1,5 +1,4 @@
 import Episode from '../models/Episode.model';
-import ApiError from '../utils/apiError';
 import { v2 as cloudinary } from 'cloudinary';
 
 const add = async (req: any) => {
@@ -12,11 +11,11 @@ const add = async (req: any) => {
     try {
         const existingEpisode = await Episode.findOne({ title, number });
         if (existingEpisode) {
-            throw new ApiError(400, 'Episode with given title and number already exists');
+            throw Object.assign(new Error('Episode with given title and number already exists'), { statusCode: 400 });
         }
 
         if (!thumbnail || !video) {
-            throw new ApiError(400, 'Thumbnail and video files are required');
+            throw Object.assign(new Error('Thumbnail and video files are required'), { statusCode: 400 });
         }
 
         const imageRes = await cloudinary.uploader.upload(thumbnail.path, {
@@ -41,7 +40,7 @@ const add = async (req: any) => {
         });
         await newEpisode.save();
 
-        return {newEpisode};
+        return { newEpisode };
     } catch (error) {
         throw error;
     }

@@ -1,12 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
 import { mediaSchema } from '../validations/media.validation';
-import ApiError from '../utils/apiError';
 import { add, update, remove, getAll, getById } from '../services/media.service';
 
 const addMedia = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { error } = mediaSchema.validate(req.body, { allowUnknown: true });
-        if (error) throw new ApiError(400, error.details[0].message);
+        if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { newMedia } = await add(req);
         res.status(201).json({ media: newMedia });
@@ -18,7 +17,7 @@ const addMedia = async (req: Request, res: Response, next: NextFunction) => {
 const updateMedia = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { error } = mediaSchema.validate(req.body, { allowUnknown: true });
-        if (error) throw new ApiError(400, error.details[0].message);
+       if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { updatedMedia } = await update(req);
         res.status(200).json({ media: updatedMedia });

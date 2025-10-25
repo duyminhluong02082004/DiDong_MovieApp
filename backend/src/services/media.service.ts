@@ -1,6 +1,5 @@
 import Media from '../models/Media.model';
 import { uploadToCloudinary, deleteFromCloudinary } from './cloud.service';
-import ApiError from '../utils/apiError';
 
 const add = async (req: any) => {
     const type = req.body.type;
@@ -47,7 +46,7 @@ const add = async (req: any) => {
 const update = async (req: any) => {
     const mediaId = req.params.id;
     const media = await Media.findById(mediaId);
-    if (!media) throw new ApiError(404, 'Media not found');
+    if (!media) throw Object.assign(new Error('Media not found'), { statusCode: 404 });
 
     const thumbnail = req.files?.thumbnail?.[0];
     const trailer = req.files?.trailer?.[0];
@@ -81,7 +80,7 @@ const update = async (req: any) => {
 
 const remove = async (id: string) => {
     const media = await Media.findById(id);
-    if (!media) throw new ApiError(404, 'Media not found');
+    if (!media) throw Object.assign(new Error('Media not found'), { statusCode: 404 });
 
     try {
         if (media.thumbnail) {
@@ -151,7 +150,7 @@ const getById = async (id: string) => {
             });
 
         if (!media) {
-            throw new Error('Media not found');
+            throw Object.assign(new Error('Media not found'), { statusCode: 404 });
         }
 
         return media;

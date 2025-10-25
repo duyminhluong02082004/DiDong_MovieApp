@@ -1,12 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
 import { registerSchema, loginSchema } from '../validations/auth.validation';
-import ApiError from '../utils/apiError';
 import { register as registerUser, login as loginUser } from '../services/auth.service';
 
 const register = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { error } = registerSchema.validate(req.body);
-        if (error) throw new ApiError(400, error.details[0].message);
+        if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { token, user } = await registerUser(req.body);
 
@@ -27,7 +26,7 @@ const register = async (req: Request, res: Response, next: NextFunction) => {
 const login = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { error } = loginSchema.validate(req.body);
-        if (error) throw new ApiError(400, error.details[0].message);
+        if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { token, user } = await loginUser(req.body);
 

@@ -1,5 +1,4 @@
 import User from '../models/User.model';
-import ApiError from '../utils/apiError';
 import { IUser } from '../interfaces/IUser';
 import jwt from 'jsonwebtoken';
 
@@ -12,12 +11,12 @@ const register = async (userData: any) => {
     try {
         const existingEmail = await User.findOne({ email });
         if (existingEmail) {
-            throw new ApiError(400, 'User with given email already exists');
+            throw Object.assign(new Error('User with given email already exists'), { statusCode: 400 });
         }
 
         const existingUsername = await User.findOne({ username });
         if (existingUsername) {
-            throw new ApiError(400, 'User with given username already exists');
+            throw Object.assign(new Error('User with given username already exists'), { statusCode: 400 });
         }
 
         const profileImage = `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`;
@@ -39,12 +38,12 @@ const login = async (userData: any) => {
     try {
         const user = await User.findOne({ email });
         if (!user) {
-            throw new ApiError(400, 'User with given email does not exist');
+            throw Object.assign(new Error('User with given email does not exist'), { statusCode: 400 });
         }
 
         const isPasswordValid = await user.comparePassword(password);
         if (!isPasswordValid) {
-            throw new ApiError(400, 'Invalid password');
+            throw Object.assign(new Error('Invalid password'), { statusCode: 400 });
         }
 
         const token = generateToken(user._id as string);
