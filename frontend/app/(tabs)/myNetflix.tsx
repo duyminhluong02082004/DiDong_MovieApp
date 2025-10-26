@@ -11,7 +11,7 @@ export default function MyNetflix() {
         credentials: 'include'
       });
       await AsyncStorage.removeItem('userId');
-      router.replace('/Screens/FormSigin');
+      router.replace('/Screens/FormSignIn');
     } catch (err) {
       Alert.alert('Error', 'Logout failed');
     }

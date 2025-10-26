@@ -9,8 +9,8 @@ type MediaHeaderProps = {
   trailerPlayer: VideoPlayer;
   mediaPlayer: VideoPlayer;
   videoViewRef: React.RefObject<VideoView | null>;
-  showTrailer: boolean;                 // NEW
-  onExitFullscreen?: () => void;        // NEW
+  showTrailer: boolean;
+  onExitFullscreen?: () => void;
 };
 
 export default function MediaHeader(props: MediaHeaderProps) {
@@ -35,26 +35,10 @@ export default function MediaHeader(props: MediaHeaderProps) {
         onPress={() => router.back()}
       />
 
-      {/* Trailer chỉ hiển thị khi showTrailer = true */}
-      {showTrailer && (
-        <>
-          {isTrailerLoading && (
-            <ImageBackground source={{ uri: thumbnail }} style={[StyleSheet.absoluteFill, styles.imageBackground]}>
-              <ActivityIndicator size="large" color="white" />
-            </ImageBackground>
-          )}
-          <VideoView
-            style={StyleSheet.absoluteFill}
-            player={trailerPlayer}
-            onFirstFrameRender={() => setIsTrailerLoading(false)}
-          />
-        </>
-      )}
-
-      {/* Media phát inline, luôn chiếm vị trí header */}
+      {/* 1) Media phát inline LUÔN ở dưới cùng */}
       <VideoView
         ref={videoViewRef}
-        style={StyleSheet.absoluteFill}
+        style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
         player={mediaPlayer}
         onFullscreenExit={() => {
           // Giữ media tiếp tục phát inline
@@ -64,6 +48,25 @@ export default function MediaHeader(props: MediaHeaderProps) {
           trailerPlayer.pause();
         }}
       />
+
+      {/* 2) Trailer chỉ hiển thị khi showTrailer = true, nằm TRÊN media */}
+      {showTrailer && (
+        <View style={[StyleSheet.absoluteFill, { zIndex: 2 }]}>
+          {isTrailerLoading && (
+            <ImageBackground
+              source={{ uri: thumbnail }}
+              style={[StyleSheet.absoluteFill, styles.imageBackground, { zIndex: 3 }]}
+            >
+              <ActivityIndicator size="large" color="white" />
+            </ImageBackground>
+          )}
+          <VideoView
+            style={StyleSheet.absoluteFill}
+            player={trailerPlayer}
+            onFirstFrameRender={() => setIsTrailerLoading(false)}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -78,7 +81,7 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   closeIcon: {
-    zIndex: 1,
+    zIndex: 4,              // đảm bảo luôn nổi trên video
     alignSelf: 'flex-end',
     padding: 10,
   },
