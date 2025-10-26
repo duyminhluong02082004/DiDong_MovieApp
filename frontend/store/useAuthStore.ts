@@ -1,7 +1,7 @@
 import { callLogin, callRegister } from '@/api/auth.api';
+import { IUser } from '@/types/backend';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { IUser } from '@/types/backend';
 
 interface AuthState {
     user: IUser | null;
@@ -9,6 +9,8 @@ interface AuthState {
     isLoading: boolean;
     register: (username: string, email: string, password: string) => Promise<{ success: boolean; message: string }>;
     login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
+    logout: () => Promise<void>;
+    checkAuth: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
@@ -56,6 +58,24 @@ export const useAuthStore = create<AuthState>((set) => ({
             const message = error.response?.data?.message || error.message || 'Login failed';
 
             return { success: false, message: message || 'Login failed' };
+        }
+    },
+
+    logout: async () => {
+        await AsyncStorage.removeItem('user');
+        await AsyncStorage.removeItem('token');
+        set({ user: null, token: null });
+    },
+
+    checkAuth: async () => {
+        try {
+            const token = await AsyncStorage.getItem('token');
+            const userToken = await AsyncStorage.getItem('user');
+            const user = userToken ? JSON.parse(userToken) : null;
+
+            set({ user, token, isLoading: false });
+        } catch (error) {
+            set({ user: null, token: null, isLoading: false });
         }
     },
 }));

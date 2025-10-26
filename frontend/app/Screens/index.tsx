@@ -1,17 +1,22 @@
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export default function LoginScreen() {
-    // useEffect(() => {
-    //     const checkLogin = async () => {
-    //         const token = await AsyncStorage.getItem('token');
-    //         if (token) {
-    //             router.push('/(tabs)');
-    //         }
-    //     };
-    //     checkLogin();
-    // }, []);
+    const { user, checkAuth } = useAuthStore();
+
+    useEffect(() => {
+        const checkLogin = async () => {
+            await checkAuth();
+            if (user) {
+                router.push('/(tabs)');
+            }
+        };
+        checkLogin();
+    }, []);
+
+    console.log('Current user in LoginScreen:', user);
 
     return (
         <View style={styles.pageContainer}>
