@@ -1,3 +1,10 @@
+export interface IBackendRes<T> {
+    statusCode: number | string;
+    message: string;
+    data?: T;
+    error?: any;
+}
+
 export interface IModelPaginate<T> {
     meta: {
         page: number;
@@ -22,7 +29,7 @@ export interface IUser {
     id: string;
     username: string;
     email: string;
-    profileImage: string;
+    profileImage?: string;
 
     uploadedMedias?: { type: string; title: string; releaseYear: number }[];
     likedMedias?: { type: string; title: string; releaseYear: number }[];
@@ -35,8 +42,8 @@ export interface IUser {
 
     comments?: { episode: string; content: string }[];
 
-    createdAt: Date;
-    updatedAt: Date;
+    createdAt?: Date;
+    updatedAt?: Date;
 }
 
 export interface IMedia {
