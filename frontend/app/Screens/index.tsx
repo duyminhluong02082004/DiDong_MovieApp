@@ -1,18 +1,17 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function LoginScreen() {
-    useEffect(() => {
-        const checkLogin = async () => {
-            const token = await AsyncStorage.getItem('token');
-            if (token) {
-                router.push('/(tabs)');
-            }
-        };
-        checkLogin();
-    }, []);
+    // useEffect(() => {
+    //     const checkLogin = async () => {
+    //         const token = await AsyncStorage.getItem('token');
+    //         if (token) {
+    //             router.push('/(tabs)');
+    //         }
+    //     };
+    //     checkLogin();
+    // }, []);
 
     return (
         <View style={styles.pageContainer}>

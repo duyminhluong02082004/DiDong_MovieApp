@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/store/useAuthStore';
 import { Feather } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
@@ -6,6 +7,7 @@ import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'reac
 
 export default function FormSignIn() {
     const [formData, setFormData] = useState({ email: '', password: '' });
+    const { login } = useAuthStore();
 
     useEffect(() => {
         AsyncStorage.getItem('userId').then((userId) => {
@@ -13,23 +15,23 @@ export default function FormSignIn() {
         });
     }, []);
 
-    async function handleSubmit() {
-        try {
-            const response = await fetch('http://192.168.1.4:5000/api/auth/signin', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: formData.email, password: formData.password }),
-            });
+    async function handleLogin() {
+        const { email, password } = formData;
 
-            const data = await response.json();
-            if (response.ok) {
-                await AsyncStorage.setItem('userId', data.userId);
-                router.replace('/(tabs)');
+        if (!email || !password) {
+            Alert.alert('Missing Information', 'Please fill in all fields.');
+            return;
+        }
+
+        try {
+            const { success, message } = await login(email, password);
+            if (success) {
+                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/(tabs)') }]);
             } else {
-                Alert.alert('Error', data.message);
+                Alert.alert('Error', message);
             }
-        } catch (error) {
-            Alert.alert('Error', 'Server not reachable');
+        } catch (error: any) {
+            Alert.alert('Error', error.message || 'Server not reachable');
         }
     }
 
@@ -56,7 +58,7 @@ export default function FormSignIn() {
                     onChangeText={(text) => setFormData({ ...formData, password: text })}
                 />
 
-                <Pressable style={styles.formButton} onPress={handleSubmit}>
+                <Pressable style={styles.formButton} onPress={handleLogin}>
                     <Text style={styles.formButtonText}>SIGN IN</Text>
                 </Pressable>
 
@@ -64,7 +66,7 @@ export default function FormSignIn() {
                     <Text style={styles.headerText}>Forgot Password ?</Text>
                 </Pressable>
 
-                <Pressable style={styles.signupBtn} onPress={() => router.replace('/Screens/FormSignUp')}>
+                <Pressable style={styles.signupBtn} onPress={() => router.push('/Screens/FormSignUp')}>
                     <Text style={styles.signupText}>
                         Don’t have an account? <Text style={styles.signupLink}>Sign Up</Text>
                     </Text>

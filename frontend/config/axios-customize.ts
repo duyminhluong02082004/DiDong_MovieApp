@@ -1,7 +1,8 @@
 import axiosClient from 'axios';
+import Constants from 'expo-constants';
 
 const instance = axiosClient.create({
-    baseURL: process.env.BACKEND_URL as string,
+    baseURL: Constants.expoConfig?.extra?.BACKEND_URL,
     withCredentials: true,
 });
 
