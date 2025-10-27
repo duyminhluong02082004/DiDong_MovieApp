@@ -1,7 +1,7 @@
+import { useAuthStore } from '@/store/useAuthStore';
 import { router } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useAuthStore } from '@/store/useAuthStore';
 
 export default function LoginScreen() {
     const { user, checkAuth } = useAuthStore();
@@ -15,8 +15,6 @@ export default function LoginScreen() {
         };
         checkLogin();
     }, []);
-
-    console.log('Current user in LoginScreen:', user);
 
     return (
         <View style={styles.pageContainer}>
@@ -36,7 +34,7 @@ export default function LoginScreen() {
                 </Text>
             </View>
 
-            <Pressable style={styles.loginButton} onPress={() => router.push('/Screens/FormSignIn')}>
+            <Pressable style={styles.loginButton} onPress={() => router.push('/screens/auth/Login')}>
                 <Text style={styles.loginButtonText}>Login</Text>
             </Pressable>
         </View>

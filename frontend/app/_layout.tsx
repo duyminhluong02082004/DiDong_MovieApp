@@ -11,14 +11,14 @@ export default function RootLayout() {
         },
     };
 
-  return (
-    <ThemeProvider value={myTheme}>
-      <PaperProvider>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="Screens/index" />
-          <Stack.Screen name="(tabs)" />
-        </Stack>
-      </PaperProvider>
-    </ThemeProvider>
-  )
+    return (
+        <PaperProvider>
+            <ThemeProvider value={myTheme}>
+                <Stack screenOptions={{ headerShown: false }}>
+                    <Stack.Screen name="screens/index" />
+                    <Stack.Screen name="(tabs)" />
+                </Stack>
+            </ThemeProvider>
+        </PaperProvider>
+    );
 }
