@@ -3,7 +3,7 @@ export type MediaType = 'TV_SERIES' | 'MOVIE';
 export type MediaListData = {
     id: string;
     image: string;
-    type: string;
+    type: MediaType;
 };
 
 export type MediaList = {

@@ -1,31 +1,57 @@
 import { MediaListData } from '../components/types';
 import { Link } from 'expo-router';
-import { View, Text, Image, Pressable } from 'react-native';
+import { View, Image, Pressable } from 'react-native';
+import { usePlaybackStore } from "../src/usePlaybackStore"; // NEW
 
 type MediaListItemProps = {
   mediaItem: MediaListData;
 };
 
 export default function MediaListItem({ mediaItem }: MediaListItemProps) {
-  return (
- <Link
-  href={{
-    pathname: '/mediaDetails/[id]',
-    params: { id: mediaItem.id },
-  }}
-  asChild
->
-  <Pressable>
-    <Image
-      source={{ uri: mediaItem.image }}
-      style={{
-        width: 110,
-        aspectRatio: 3 / 4,
-        marginHorizontal: 5,
-        borderRadius: 5,
-      }}
-    />
-  </Pressable>
-</Link>
+  const percent = usePlaybackStore((s) =>
+    s.getPercentForMedia(mediaItem.id, mediaItem.type) // type: 'MOVIE' | 'TV_SERIES' trong json của bạn
   );
-};
+
+  return (
+    <Link
+      href={{
+        pathname: '/mediaDetails/[id]',
+        params: { id: mediaItem.id },
+      }}
+      asChild
+    >
+      <Pressable>
+        <View style={{ width: 110, marginHorizontal: 5 }}>
+          <Image
+            source={{ uri: mediaItem.image }}
+            style={{
+              width: '100%',
+              aspectRatio: 3 / 4,
+              borderRadius: 5,
+            }}
+          />
+          {/* Progress bar */}
+          {percent > 0 && (
+            <View
+              style={{
+                height: 4,
+                backgroundColor: '#2f2f2f',
+                borderRadius: 3,
+                marginTop: 6,
+                overflow: 'hidden',
+              }}
+            >
+              <View
+                style={{
+                  height: '100%',
+                  width: `${percent}%`,
+                  backgroundColor: '#E50914', // Netflix-ish
+                }}
+              />
+            </View>
+          )}
+        </View>
+      </Pressable>
+    </Link>
+  );
+}
