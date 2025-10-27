@@ -13,9 +13,9 @@ const episodeSchema = new mongoose.Schema(
 
         season: { type: mongoose.Schema.Types.ObjectId, ref: 'Season', required: true },
 
-        likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
-        saved: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
-        comments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }],
+        likes: {type:[{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined},
+        saved: {type:[{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined},
+        comments: {type:[{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }], default: undefined},
     },
     { timestamps: true },
 );

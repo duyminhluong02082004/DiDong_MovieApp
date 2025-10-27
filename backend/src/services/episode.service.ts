@@ -1,4 +1,6 @@
+import { Types } from 'mongoose';
 import Episode from '../models/Episode.model';
+import Season from '../models/Season.model';
 import { v2 as cloudinary } from 'cloudinary';
 
 const add = async (req: any) => {
@@ -7,11 +9,17 @@ const add = async (req: any) => {
     const number = req.body.number;
     const thumbnail = req.files?.thumbnail[0];
     const video = req.files?.video[0];
+    const seasonId = req.body.seasonId;
 
     try {
-        const existingEpisode = await Episode.findOne({ title, number });
+        const season = await Season.findById(seasonId);
+        if (!season) {
+            throw Object.assign(new Error('Season not found'), { statusCode: 400 });
+        }
+
+        const existingEpisode = await Episode.findOne({ title, number, season: seasonId });
         if (existingEpisode) {
-            throw Object.assign(new Error('Episode with given title and number already exists'), { statusCode: 400 });
+            throw Object.assign(new Error('Episode already exists'), { statusCode: 400 });
         }
 
         if (!thumbnail || !video) {
@@ -36,9 +44,14 @@ const add = async (req: any) => {
             number,
             duration,
             thumbnail: imageRes.secure_url,
-            video: videoRes.secure_url,
+            videoUrl: videoRes.secure_url,
+            season: season._id,
         });
         await newEpisode.save();
+
+        season.episodes = season.episodes || [];
+        season.episodes.push(newEpisode._id as Types.ObjectId);
+        await season.save();
 
         return { newEpisode };
     } catch (error) {
@@ -46,4 +59,51 @@ const add = async (req: any) => {
     }
 };
 
-export { add };
+const getAll = async (query: any) => {
+    const filter: any = {};
+
+    if (query.seasonId) {
+        filter.season = query.seasonId;
+    }
+    if (query.title) {
+        filter.title = { $regex: query.title, $options: 'i' };
+    }
+
+    const page = parseInt(query.page) || 1;
+    const limit = parseInt(query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const episodes = await Episode.find(filter)
+        .populate('season', 'seasonName')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
+
+    const total = await Episode.countDocuments(filter);
+
+    return {
+        result: episodes,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
+
+const getById = async (id: string) => {
+    try {
+        const episode = await Episode.findById(id).populate('season', 'seasonName');
+
+        if (!episode) {
+            throw Object.assign(new Error('Episode not found'), { statusCode: 404 });
+        }
+
+        return episode;
+    } catch (error) {
+        throw error;
+    }
+};
+
+export { add, getAll, getById };

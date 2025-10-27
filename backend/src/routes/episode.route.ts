@@ -1,5 +1,5 @@
 import express from 'express';
-import { addEpisode } from '../controllers/episode.controller';
+import { addEpisode, getAllEpisodes, getEpisodeById } from '../controllers/episode.controller';
 import protectedRoute from '../middlewares/auth.middleware';
 import upload from '../middlewares/multer.middleware';
 
@@ -14,5 +14,9 @@ router.post(
     ]),
     addEpisode,
 );
+
+router.get('/', protectedRoute, getAllEpisodes);
+
+router.get('/:id', protectedRoute, getEpisodeById);
 
 export default router;
