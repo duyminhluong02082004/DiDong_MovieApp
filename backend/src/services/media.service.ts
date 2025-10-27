@@ -157,4 +157,21 @@ const getById = async (id: string) => {
     }
 };
 
-export { add, update, remove, getAll, getById };
+const getAllReviewsByMediaId = async (mediaId: string) => {
+    const media = await Media.findById(mediaId).populate({
+        path: 'reviews',
+        select: 'rating comment createdAt',
+        populate: {
+            path: 'user',
+            select: 'username email',
+        },
+    });
+
+    if (!media) {
+        throw Object.assign(new Error('Media not found'), { statusCode: 404 });
+    }
+
+    return media.reviews;
+};
+
+export { add, update, remove, getAll, getById, getAllReviewsByMediaId };

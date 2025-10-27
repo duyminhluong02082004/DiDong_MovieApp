@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { mediaSchema } from '../validations/media.validation';
-import { add, update, remove, getAll, getById } from '../services/media.service';
+import { add, update, remove, getAll, getById, getAllReviewsByMediaId } from '../services/media.service';
 
 const addMedia = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -53,4 +53,13 @@ const getMediaById = async (req: Request, res: Response, next: NextFunction) => 
     }
 };
 
-export { addMedia, updateMedia, deleteMedia, getAllMedia, getMediaById };
+const getMediaReviews = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await getAllReviewsByMediaId(req.params['id']);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { addMedia, updateMedia, deleteMedia, getAllMedia, getMediaById, getMediaReviews };

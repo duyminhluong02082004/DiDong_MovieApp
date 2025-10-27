@@ -1,5 +1,5 @@
 import { callGetAllMedias, callGetMediaById } from '@/api/media.api';
-import { IMedia } from '@/types/backend';
+import { IMedia, IReview } from '@/types/backend';
 import { create } from 'zustand';
 
 interface MediaState {
@@ -7,6 +7,7 @@ interface MediaState {
     movieSeries: IMedia[];
     tvSeries: IMedia[];
     mediaDetail: IMedia | null;
+    reviews: IReview[];
 
     getAll: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
     getMovieSeries: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
@@ -19,6 +20,7 @@ export const useMediaStore = create<MediaState>((set) => ({
     movieSeries: [],
     tvSeries: [],
     mediaDetail: null,
+    reviews: [],
 
     getAll: async (page: number, limit: number, type?: string) => {
         try {

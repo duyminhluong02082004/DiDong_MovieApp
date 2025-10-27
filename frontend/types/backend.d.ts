@@ -91,3 +91,12 @@ export interface IEpisode {
     createdAt?: Date;
     updatedAt?: Date;
 };
+
+export interface IReview {
+    _id: string;
+    user: { _id: string; username: string; email: string };
+    rating: number;
+    comment: string;
+    createdAt?: Date;
+    updatedAt?: Date;
+}

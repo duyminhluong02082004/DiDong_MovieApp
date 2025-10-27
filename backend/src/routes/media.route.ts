@@ -1,5 +1,5 @@
 import express from 'express';
-import { addMedia, updateMedia, deleteMedia, getAllMedia, getMediaById } from '../controllers/media.controller';
+import { addMedia, updateMedia, deleteMedia, getAllMedia, getMediaById, getMediaReviews } from '../controllers/media.controller';
 import protectedRoute from '../middlewares/auth.middleware';
 import upload from '../middlewares/multer.middleware';
 
@@ -30,5 +30,7 @@ router.put(
 );
 
 router.delete('/delete/:id', protectedRoute, deleteMedia);
+
+router.get('/:id/reviews', protectedRoute, getMediaReviews);
 
 export default router;
