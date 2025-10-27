@@ -23,8 +23,6 @@ import {
   progressKeyForEpisode,
 } from "../../src/usePlaybackStore";
 
-const EST_ITEM_HEIGHT = 140; // ước lượng chiều cao mỗi item để tối ưu getItemLayout
-
 export default function MediaDetails() {
   const { id } = useLocalSearchParams();
 
@@ -223,6 +221,8 @@ export default function MediaDetails() {
 
   const onPlayMediaPressed = useCallback(
     async (video?: string, episodeId?: string) => {
+      if (isSwitching) return; // tránh replaceAsync chồng nhau khi người dùng bấm liên tục
+
       // 1) Ẩn trailer và pause nó (không lưu trailer)
       setShowTrailer(false);
       trailerPlayer.pause();
@@ -254,17 +254,17 @@ export default function MediaDetails() {
       videoViewRef.current?.enterFullscreen();
       mediaPlayer.play();
     },
-    [trailerPlayer, mediaPlayer, type]
+    [trailerPlayer, mediaPlayer, type, isSwitching]
   );
 
   // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
   const listRef = useRef<FlatList<Episode>>(null);
 
   const handleSeasonChange = useCallback((newSeason: string) => {
-    // Defer để tránh jank khi Menu đóng
+    // Đợi RN xử lý xong toàn bộ tương tác/animation (Portal của Menu) rồi mới set state nặng
     InteractionManager.runAfterInteractions(() => {
       setSelectedSeason(newSeason);
-      // đợi layout xong rồi scroll về đầu
+      // Sau khi state áp dụng, đợi layout ổn định rồi scroll về đầu
       requestAnimationFrame(() => {
         listRef.current?.scrollToOffset({ offset: 0, animated: false });
       });
@@ -339,17 +339,11 @@ export default function MediaDetails() {
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         ListHeaderComponent={listHeader}
-        // ====== Tối ưu hiệu năng ======
+        // ====== Tối ưu hiệu năng (an toàn) ======
         initialNumToRender={6}
-        maxToRenderPerBatch={8}
-        windowSize={5}
-        updateCellsBatchingPeriod={50}
-        removeClippedSubviews
-        getItemLayout={(_, index) => ({
-          length: EST_ITEM_HEIGHT,
-          offset: EST_ITEM_HEIGHT * index,
-          index,
-        })}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        
       />
     </SafeAreaView>
   );

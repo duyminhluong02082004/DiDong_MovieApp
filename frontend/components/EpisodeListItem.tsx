@@ -1,4 +1,3 @@
-// EpisodeListItem.tsx
 import React, { memo } from "react";
 import { View, StyleSheet, Text, Pressable, ActivityIndicator } from "react-native";
 import { FontAwesome } from '@expo/vector-icons';
@@ -24,6 +23,9 @@ function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: 
             contentFit="cover"
             transition={100}
             cachePolicy="disk"     // ⭐ cache cứng để tránh giật khi đổi season
+            allowDownscaling
+            recyclingKey={id}
+            placeholder={{ blurhash: "LKO2?U%2Tw=w]~RBVZRi};ofM{of" }}
           />
           <View style={styles.playOverlay}>
             {isEpisodeLoading ? (
@@ -42,7 +44,8 @@ function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: 
           <Text style={styles.duration}>{duration}m</Text>
         </View>
       </View>
-      <Text style={styles.description}>{episodeDescription}</Text>
+      {/* Giới hạn số dòng để chiều cao gần như cố định hơn (giúp list mượt) */}
+      <Text style={styles.description} numberOfLines={3}>{episodeDescription}</Text>
     </Pressable>
   );
 }
@@ -68,3 +71,4 @@ const styles = StyleSheet.create({
   duration: { color: '#999999', fontSize: 12, fontWeight: '500' },
   description: { color: '#ADADAD', fontWeight: '500' }
 });
+
