@@ -119,6 +119,10 @@ const getAll = async (query: any) => {
 
     const medias = await Media.find(filter)
         .populate('uploadedBy', 'username email')
+        .populate({
+            path: 'seasons',
+            select: 'seasonName',
+        })
         .sort({ createdAt: -1 })
         .skip(skip)
         .limit(limit);
@@ -126,7 +130,7 @@ const getAll = async (query: any) => {
     const total = await Media.countDocuments(filter);
 
     return {
-        medias,
+        result: medias,
         pagination: {
             page,
             limit,
@@ -138,16 +142,10 @@ const getAll = async (query: any) => {
 
 const getById = async (id: string) => {
     try {
-        const media = await Media.findById(id)
-            .populate('uploadedBy', 'username email')
-            .populate({
-                path: 'seasons',
-                select: 'title seasonNumber episodes',
-            })
-            .populate({
-                path: 'reviews',
-                populate: { path: 'user', select: 'username email' },
-            });
+        const media = await Media.findById(id).populate('uploadedBy', 'username email').populate({
+            path: 'seasons',
+            select: 'seasonName',
+        });
 
         if (!media) {
             throw Object.assign(new Error('Media not found'), { statusCode: 404 });

@@ -5,7 +5,7 @@ import upload from '../middlewares/multer.middleware';
 
 const router = express.Router();
 
-router.get('', protectedRoute, getAllMedia);
+router.get('/', protectedRoute, getAllMedia);
 
 router.get('/:id', protectedRoute, getMediaById);
 

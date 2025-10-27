@@ -5,6 +5,7 @@ import { connectCloudinary } from './libs/cloudinary';
 import authRoute from './routes/auth.route';
 import episodeRoute from './routes/episode.route';
 import mediaRoute from './routes/media.route';
+import seasonRoute from './routes/season.route';
 import cors from 'cors';
 import { formatResponse } from './middlewares/formatResponse.middleware';
 import { errorHandler } from './middlewares/error.middleware';
@@ -18,6 +19,7 @@ app.use(formatResponse);
 
 app.use('/api/auth', authRoute);
 app.use('/api/medias', mediaRoute);
+app.use('/api/seasons', seasonRoute);
 app.use('/api/episodes', episodeRoute);
 
 app.use(errorHandler);
