@@ -1,3 +1,4 @@
+import { create } from 'zustand';
 export interface IBackendRes<T> {
     statusCode: number | string;
     message: string;
@@ -6,11 +7,11 @@ export interface IBackendRes<T> {
 }
 
 export interface IModelPaginate<T> {
-    meta: {
+    pagination: {
         page: number;
-        pageSize: number;
-        pages: number;
+        limit: number;
         total: number;
+        totalPages: number;
     };
     result: T[];
 }
@@ -47,7 +48,7 @@ export interface IUser {
 }
 
 export interface IMedia {
-    id: string;
+    _id: string;
     type: string;
     title: string;
     description: string;
@@ -56,14 +57,37 @@ export interface IMedia {
     thumbnail?: string;
     trailer?: string;
 
-    genres?: string[];
-    seasons?: string[];
+    genres?: any[];
+    seasons?: any[];
     reviews?: { user: string; rating: number; comment: string }[];
-    uploadedBy: { id: string; username: string };
+    uploadedBy: { _id: string; username: string; email: string };
 
-    likes?: { id: string; username: string }[];
-    saved?: { id: string; username: string }[];
+    likes?: { _id: string; username: string }[];
+    saved?: { _id: string; username: string }[];
 
-    createdAt: Date;
-    updatedAt: Date;
+    createdAt?: Date;
+    updatedAt?: Date;
 }
+
+export interface Season {
+    _id: string;
+    seasonName: string;
+    episodes: Episode[];
+}
+
+export interface IEpisode {
+    _id: string;
+    title: string;
+    description: string;
+    number: number;
+    duration: string;
+    thumbnail: string;
+    videoUrl: string;
+
+    likes?: number;
+    saved?: number;
+    comments?: { username: string; content: string }[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
+};

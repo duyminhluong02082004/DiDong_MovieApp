@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { episodeSchema } from '../validations/episode.validation';
-import { add } from '../services/episode.service';
+import { add, getAll, getById } from '../services/episode.service';
 
 const addEpisode = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -14,4 +14,22 @@ const addEpisode = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { addEpisode };
+const getAllEpisodes = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await getAll(req.query);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+const getEpisodeById = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await getById(req.params['id']);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { addEpisode, getAllEpisodes, getEpisodeById };
