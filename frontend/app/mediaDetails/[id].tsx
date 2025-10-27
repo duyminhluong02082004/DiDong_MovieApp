@@ -13,8 +13,6 @@ import { Episode } from '../components/types';
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
 
-const EST_ITEM_HEIGHT = 140; // ước lượng chiều cao mỗi item để tối ưu getItemLayout
-
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
 
@@ -184,28 +182,13 @@ export default function MediaDetails() {
     // ====== Play hành vi: ẩn trailer, thay source khi cần, rồi fullscreen + play ======
     const [isSwitching, setIsSwitching] = useState(false);
 
-<<<<<<< HEAD
     const onPlayMediaPressed = useCallback(
         async (video?: string, episodeId?: string) => {
+            if (isSwitching) return; // tránh replaceAsync chồng nhau khi người dùng bấm liên tục
+
             // 1) Ẩn trailer và pause nó (không lưu trailer)
             setShowTrailer(false);
             trailerPlayer.pause();
-=======
-<<<<<<< HEAD
-  const onPlayMediaPressed = useCallback(
-    async (video?: string, episodeId?: string) => {
-      if (isSwitching) return; // tránh replaceAsync chồng nhau khi người dùng bấm liên tục
-
-      // 1) Ẩn trailer và pause nó (không lưu trailer)
-      setShowTrailer(false);
-      trailerPlayer.pause();
-=======
-  const onPlayMediaPressed = async (video?: string, episodeId?: string) => {
-    // 1) Ẩn trailer và pause nó (không lưu trailer)
-    setShowTrailer(false);
-    trailerPlayer.pause();
->>>>>>> eb1e7615281e5d9852a764841df111e8853605a8
->>>>>>> 542ba929c8ab94ea68081042b0d66c81d2562614
 
             // 2) Nếu chọn tập khác -> thay source + set episode id để tracking
             if (video && episodeId) {
@@ -230,102 +213,21 @@ export default function MediaDetails() {
                 }
             }
 
-<<<<<<< HEAD
             // 3) Fullscreen + play media chính
             videoViewRef.current?.enterFullscreen();
             mediaPlayer.play();
         },
-        [trailerPlayer, mediaPlayer, type],
+        [trailerPlayer, mediaPlayer, type, isSwitching],
     );
-=======
-<<<<<<< HEAD
-      // 3) Fullscreen + play media chính
-      videoViewRef.current?.enterFullscreen();
-      mediaPlayer.play();
-    },
-    [trailerPlayer, mediaPlayer, type, isSwitching]
-  );
-
-  // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
-  const listRef = useRef<FlatList<Episode>>(null);
-
-  const handleSeasonChange = useCallback((newSeason: string) => {
-    // Đợi RN xử lý xong toàn bộ tương tác/animation (Portal của Menu) rồi mới set state nặng
-    InteractionManager.runAfterInteractions(() => {
-      setSelectedSeason(newSeason);
-      // Sau khi state áp dụng, đợi layout ổn định rồi scroll về đầu
-      requestAnimationFrame(() => {
-        listRef.current?.scrollToOffset({ offset: 0, animated: false });
-      });
-    });
-  }, []);
-
-  // renderItem ổn định
-  const renderItem = useCallback(
-    ({ item }: { item: Episode }) => (
-      <EpisodeListItem
-        episode={item}
-        onPlayMediaPressed={onPlayMediaPressed}
-        isEpisodeLoading={isSwitching}
-      />
-    ),
-    [onPlayMediaPressed, isSwitching]
-  );
-
-  // Header ổn định
-  const listHeader = useMemo(
-    () => (
-      <View style={{ padding: 10, gap: 5 }}>
-        <MediaInfo
-          title={title}
-          releaseYear={releaseYear}
-          ageRestriction={ageRestriction}
-          duration={duration}
-          description={description}
-          type={type}
-          nrOfSeasons={seasons?.length}
-          onPlayMediaPressed={onPlayMediaPressed}
-        />
-
-        {type === "TV_SERIES" && !!seasons && (
-          <SeasonSelector
-            seasons={seasons}
-            selectedSeason={selectedSeason}
-            setSelectedSeason={handleSeasonChange}
-          />
-        )}
-      </View>
-    ),
-    [
-      title,
-      releaseYear,
-      ageRestriction,
-      duration,
-      description,
-      type,
-      seasons,
-      selectedSeason,
-      onPlayMediaPressed,
-      handleSeasonChange,
-    ]
-  );
-=======
-    // 3) Fullscreen + play media chính
-    videoViewRef.current?.enterFullscreen();
-    mediaPlayer.play();
-  };
->>>>>>> eb1e7615281e5d9852a764841df111e8853605a8
->>>>>>> 542ba929c8ab94ea68081042b0d66c81d2562614
 
     // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
     const listRef = useRef<FlatList<Episode>>(null);
 
-<<<<<<< HEAD
     const handleSeasonChange = useCallback((newSeason: string) => {
-        // Defer để tránh jank khi Menu đóng
+        // Đợi RN xử lý xong toàn bộ tương tác/animation (Portal của Menu) rồi mới set state nặng
         InteractionManager.runAfterInteractions(() => {
             setSelectedSeason(newSeason);
-            // đợi layout xong rồi scroll về đầu
+            // Sau khi state áp dụng, đợi layout ổn định rồi scroll về đầu
             requestAnimationFrame(() => {
                 listRef.current?.scrollToOffset({ offset: 0, animated: false });
             });
@@ -390,71 +292,21 @@ export default function MediaDetails() {
             />
 
             <FlatList
+                // key={selectedSeason} // ← Nếu thiết bị yếu vẫn đơ, bật dòng này để force remount list mỗi lần đổi season
                 ref={listRef}
                 data={seasonEpisodes}
                 extraData={selectedSeason} // cập nhật list mà KHÔNG remount
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 ListHeaderComponent={listHeader}
-                // ====== Tối ưu hiệu năng ======
+                // ====== Tối ưu hiệu năng (an toàn) ======
                 initialNumToRender={6}
-                maxToRenderPerBatch={8}
-                windowSize={5}
-                updateCellsBatchingPeriod={50}
-                removeClippedSubviews
-                getItemLayout={(_, index) => ({
-                    length: EST_ITEM_HEIGHT,
-                    offset: EST_ITEM_HEIGHT * index,
-                    index,
-                })}
+                maxToRenderPerBatch={10}
+                windowSize={7}
+                updateCellsBatchingPeriod={16}
+                // removeClippedSubviews // ← tạm tháo để tránh white-screen/hard-freeze khi swap nhanh
+                // getItemLayout={...}   // ← bỏ vì item không chắc chắn fixed-height
             />
         </SafeAreaView>
     );
-=======
-      <FlatList
-        data={seasonEpisodes}
-        keyExtractor={(item) => item.id}
-<<<<<<< HEAD
-        renderItem={renderItem}
-        ListHeaderComponent={listHeader}
-        // ====== Tối ưu hiệu năng (an toàn) ======
-        initialNumToRender={6}
-        maxToRenderPerBatch={10}
-        windowSize={7}
-        
-=======
-        renderItem={({ item }) => (
-          <EpisodeListItem
-            episode={item}
-            onPlayMediaPressed={onPlayMediaPressed}
-            isEpisodeLoading={episodeLoadingId === item.id || isSwitching}
-          />
-        )}
-        ListHeaderComponent={
-          <View style={{ padding: 10, gap: 5 }}>
-            <MediaInfo
-              title={title}
-              releaseYear={releaseYear}
-              ageRestriction={ageRestriction}
-              duration={duration}
-              description={description}
-              type={type}
-              nrOfSeasons={seasons?.length}
-              onPlayMediaPressed={onPlayMediaPressed}
-            />
-
-            {type === "TV_SERIES" && !!seasons && (
-              <SeasonSelector
-                seasons={seasons}
-                selectedSeason={selectedSeason}
-                setSelectedSeason={setSelectedSeason}
-              />
-            )}
-          </View>
-        }
->>>>>>> eb1e7615281e5d9852a764841df111e8853605a8
-      />
-    </SafeAreaView>
-  );
->>>>>>> 542ba929c8ab94ea68081042b0d66c81d2562614
 }
