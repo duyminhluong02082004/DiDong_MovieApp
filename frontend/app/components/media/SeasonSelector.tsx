@@ -1,22 +1,22 @@
 import { Entypo } from '@expo/vector-icons';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { Menu } from 'react-native-paper';
-import { Season } from '@/types/backend';
+import { Season } from '../types';
 
 type SeasonSelectorProps = {
     seasons: Season[];
     selectedSeason: string;
-    setSelectedSeason: React.Dispatch<React.SetStateAction<string>>;
-    isMenuVisible: boolean;
-    setIsMenuVisible: React.Dispatch<React.SetStateAction<boolean>>;
+    setSelectedSeason: (newSeason: string) => void; // CHANGED: hàm thường thay vì React.Dispatch
 };
 
 export default function SeasonSelector(props: SeasonSelectorProps) {
-    const { selectedSeason, seasons, setSelectedSeason, isMenuVisible, setIsMenuVisible } = props;
+    const { selectedSeason, seasons, setSelectedSeason } = props;
+    const [isMenuVisible, setIsMenuVisible] = useState<boolean>(false);
 
     const onHandleSeasonChange = (newSeason: string) => {
-        setSelectedSeason(newSeason);
         setIsMenuVisible(false);
+        setSelectedSeason(newSeason); // parent sẽ lo scroll về đầu
     };
 
     return (
@@ -26,12 +26,10 @@ export default function SeasonSelector(props: SeasonSelectorProps) {
             contentStyle={styles.menuContent}
             anchorPosition="bottom"
             anchor={
-                <View>
-                    <TouchableOpacity style={styles.anchorContainer} onPress={() => setIsMenuVisible(true)}>
-                        <Text style={styles.selectedSeasonText}>{selectedSeason}</Text>
-                        <Entypo name="chevron-thin-down" size={15} color="#b7b7b7" />
-                    </TouchableOpacity>
-                </View>
+                <Pressable style={styles.anchorContainer} onPress={() => setIsMenuVisible(true)}>
+                    <Text style={styles.selectedSeasonText}>{selectedSeason}</Text>
+                    <Entypo name="chevron-thin-down" size={15} color="#b7b7b7" />
+                </Pressable>
             }
         >
             {seasons?.map((season) => (

@@ -8,7 +8,7 @@ export default function MyNetflix() {
 
     const handleLogout = async () => {
         await logout();
-        router.push('/screens/auth/FormSignIn');
+        router.push('/screens/auth/Login');
         Alert.alert('Logged Out', 'You have been successfully logged out.');
     };
 
