@@ -1,6 +1,12 @@
 import { VideoPlayer, VideoView } from "expo-video";
-import { ImageBackground, Text, View, StyleSheet, ActivityIndicator } from "react-native";
-import { AntDesign } from '@expo/vector-icons';
+import {
+  ImageBackground,
+  Text,
+  View,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
+import { AntDesign } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 
@@ -15,7 +21,14 @@ type MediaHeaderProps = {
 
 export default function MediaHeader(props: MediaHeaderProps) {
   const [isTrailerLoading, setIsTrailerLoading] = useState(true);
-  const { thumbnail, trailerPlayer, mediaPlayer, videoViewRef, showTrailer, onExitFullscreen } = props;
+  const {
+    thumbnail,
+    trailerPlayer,
+    mediaPlayer,
+    videoViewRef,
+    showTrailer,
+    onExitFullscreen,
+  } = props;
 
   // Nếu ẩn trailer, chắc chắn pause trailer
   useEffect(() => {
@@ -74,15 +87,15 @@ export default function MediaHeader(props: MediaHeaderProps) {
 const styles = StyleSheet.create({
   container: {
     height: 226,
-    width: '100%',
+    width: "100%",
   },
   imageBackground: {
-    justifyContent: 'center',
+    justifyContent: "center",
     opacity: 0.6,
   },
   closeIcon: {
-    zIndex: 4,              // đảm bảo luôn nổi trên video
-    alignSelf: 'flex-end',
+    zIndex: 4, // đảm bảo luôn nổi trên video
+    alignSelf: "flex-end",
     padding: 10,
   },
 });

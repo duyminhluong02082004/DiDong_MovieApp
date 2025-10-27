@@ -1,13 +1,13 @@
-import { Pressable, Text, View, StyleSheet } from "react-native";
+import { Pressable, Text, StyleSheet } from "react-native";
 import { Menu } from "react-native-paper";
-import { Entypo } from '@expo/vector-icons';
-import { useState } from "react";
+import { Entypo } from "@expo/vector-icons";
+import React, { useState } from "react";
 import { Season } from "../types";
 
 type SeasonSelectorProps = {
   seasons: Season[];
   selectedSeason: string;
-  setSelectedSeason: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedSeason: (newSeason: string) => void; // CHANGED: hàm thường thay vì React.Dispatch
 };
 
 export default function SeasonSelector(props: SeasonSelectorProps) {
@@ -15,8 +15,8 @@ export default function SeasonSelector(props: SeasonSelectorProps) {
   const [isMenuVisible, setIsMenuVisible] = useState<boolean>(false);
 
   const onHandleSeasonChange = (newSeason: string) => {
-    setSelectedSeason(newSeason);
     setIsMenuVisible(false);
+    setSelectedSeason(newSeason); // parent sẽ lo scroll về đầu
   };
 
   return (
@@ -46,32 +46,32 @@ export default function SeasonSelector(props: SeasonSelectorProps) {
       ))}
     </Menu>
   );
-};
+}
 
 const styles = StyleSheet.create({
   menuContent: {
-    backgroundColor: '#282828',
+    backgroundColor: "#282828",
     marginTop: 5,
-    borderRadius: 10
+    borderRadius: 10,
   },
   anchorContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#282828',
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#282828",
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 3,
     gap: 5,
     marginTop: 10,
-    alignSelf: 'flex-start'
+    alignSelf: "flex-start",
   },
   selectedSeasonText: {
-    color: '#b7b7b7',
-    fontWeight: '500'
+    color: "#b7b7b7",
+    fontWeight: "500",
   },
   menuTitle: {
-    color: 'white',
-    fontWeight: '500',
-    fontSize: 14
-  }
+    color: "white",
+    fontWeight: "500",
+    fontSize: 14,
+  },
 });
