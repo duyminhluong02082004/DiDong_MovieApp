@@ -1,3 +1,4 @@
+import EpisodeListItem from '@/app/components/episode/EpisodeListItem';
 import ReviewList from '@/app/components/media/ReviewList';
 import { useEpisodeStore } from '@/store/useEpisodeStore';
 import { useMediaStore } from '@/store/useMediaStore';
@@ -85,20 +86,20 @@ export default function Detail() {
                         <Ionicons name="heart" color="tomato" size={22} />
                         <Text style={{ color: 'white' }}>{mediaDetail.likes?.length ?? 0} Likes</Text>
                         <Ionicons name="bookmark" color="gold" size={22} />
-                        <Text style={{ color: 'white' }}>{mediaDetail.saves?.length ?? 0} Saved</Text>
+                        <Text style={{ color: 'white' }}>{mediaDetail.saved?.length ?? 0} Saved</Text>
                     </View>
                 </View>
 
                 {mediaDetail.type === 'TV_SERIES' && (
                     <View style={{ paddingHorizontal: 16, marginTop: 12 }}>
-                        <SeasonSelector
+                        {/* <SeasonSelector
                             seasons={mediaDetail.seasons}
                             selectedSeason={selectedSeason}
                             onSeasonChange={(season) => {
                                 setSelectedSeason(season.number);
                                 fetchEpisodes(season.id);
                             }}
-                        />
+                        /> */}
                         <FlatList
                             data={episodes}
                             keyExtractor={(ep) => ep._id.toString()}

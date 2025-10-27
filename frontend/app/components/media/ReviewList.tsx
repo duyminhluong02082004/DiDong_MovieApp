@@ -1,35 +1,47 @@
+import { useMediaStore } from '@/store/useMediaStore';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 export default function ReviewList({ mediaId }: { mediaId: string }) {
-    const [reviews, setReviews] = useState<any[]>([]);
+    const { reviews, getReviewsByMediaId } = useMediaStore();
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchReviews = async () => {
-            const res = await fetch(`https://api.example.com/movies/${mediaId}/reviews`);
-            const data = await res.json();
-            setReviews(data);
-            setLoading(false);
+            const res = await getReviewsByMediaId(mediaId);
+            if (res.success) {
+                setLoading(false);
+            }
         };
         fetchReviews();
     }, [mediaId]);
 
     if (loading) return <ActivityIndicator color="#fff" />;
 
+    if (!reviews || reviews.length === 0) {
+        return (
+            <View style={{ alignItems: 'center', marginTop: 10 }}>
+                <Ionicons name="chatbubble-outline" size={30} color="#888" />
+                <Text style={{ color: '#aaa', marginTop: 6, fontStyle: 'italic' }}>Chưa có đánh giá nào</Text>
+            </View>
+        );
+    }
+
     return (
         <View style={{ gap: 12 }}>
-            {reviews.map((r) => (
-                <View key={r.id} style={{ backgroundColor: '#222', padding: 10, borderRadius: 8 }}>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-                        <Ionicons name="person-circle-outline" size={20} color="#ccc" />
-                        <Text style={{ color: 'white', marginLeft: 6 }}>{r.user}</Text>
+            {reviews &&
+                reviews.length > 0 &&
+                reviews.map((r) => (
+                    <View key={r._id} style={{ backgroundColor: '#222', padding: 10, borderRadius: 8 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
+                            <Ionicons name="person-circle-outline" size={20} color="#ccc" />
+                            <Text style={{ color: 'white', marginLeft: 6 }}>{r.user.username}</Text>
+                        </View>
+                        <Text style={{ color: '#ddd' }}>{r.comment}</Text>
+                        <Text style={{ color: 'gold', marginTop: 4 }}>⭐ {r.rating}/5</Text>
                     </View>
-                    <Text style={{ color: '#ddd' }}>{r.comment}</Text>
-                    <Text style={{ color: 'gold', marginTop: 4 }}>⭐ {r.rating}/5</Text>
-                </View>
-            ))}
+                ))}
         </View>
     );
 }

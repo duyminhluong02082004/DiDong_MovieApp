@@ -1,4 +1,4 @@
-import { callGetAllMedias, callGetMediaById } from '@/api/media.api';
+import { callGetAllMedias, callGetMediaById, callGetReviewsByMediaId } from '@/api/media.api';
 import { IMedia, IReview } from '@/types/backend';
 import { create } from 'zustand';
 
@@ -13,6 +13,7 @@ interface MediaState {
     getMovieSeries: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
     getTVSeries: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
     getMediaDetail: (id: string) => Promise<{ success: boolean; message: string }>;
+    getReviewsByMediaId: (mediaId: string) => Promise<{ success: boolean; message: string }>;
 }
 
 export const useMediaStore = create<MediaState>((set) => ({
@@ -63,6 +64,17 @@ export const useMediaStore = create<MediaState>((set) => ({
         } catch (error: any) {
             const message = error.response?.data?.message || error.message || 'Registration failed';
             return { success: false, message: message || 'Registration failed' };
+        }
+    },
+
+    getReviewsByMediaId: async (mediaId: string) => {
+        try {
+            const response = await callGetReviewsByMediaId(mediaId);
+            set({ reviews: response.data.data });
+            return { success: true, message: response.data.message };
+        } catch (error: any) {
+            const message = error.response?.data?.message || error.message || 'Failed to fetch reviews';
+            return { success: false, message: message || 'Failed to fetch reviews' };
         }
     },
 }));
