@@ -1,6 +1,9 @@
-import { Episode } from "../components/types";
-import { ImageBackground, View, StyleSheet, Text, Pressable, ActivityIndicator } from "react-native";
+// EpisodeListItem.tsx
+import React, { memo } from "react";
+import { View, StyleSheet, Text, Pressable, ActivityIndicator } from "react-native";
 import { FontAwesome } from '@expo/vector-icons';
+import { Image } from "expo-image";
+import { Episode } from "../components/types";
 
 type EpisodeListItemProps = {
   episode: Episode;
@@ -8,60 +11,60 @@ type EpisodeListItemProps = {
   isEpisodeLoading: boolean;
 };
 
-export default function EpisodeListItem({ episode, onPlayMediaPressed, isEpisodeLoading }: EpisodeListItemProps) {
+function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: EpisodeListItemProps) {
   const { id, episodeThumbnail, episodeDescription, episodeTitle, episodeNumber, duration, videoUrl } = episode;
+
   return (
     <Pressable style={styles.container} onPress={() => onPlayMediaPressed(videoUrl, id)}>
       <View style={styles.episodeContainer}>
-        <ImageBackground source={{ uri: episodeThumbnail }} style={styles.imageBackground}>
-          {isEpisodeLoading ? (
-            <ActivityIndicator size="small" color="white" />
-          ) : (
-            <FontAwesome name="play" size={12} color="white" style={{ marginLeft: 2 }} />
-          )}
-        </ImageBackground>
-        <View style={{ gap: 2 }}>
-          <View style={{ flexDirection: 'row' }}>
+        <View style={styles.thumbWrapper}>
+          <Image
+            source={{ uri: episodeThumbnail }}
+            style={styles.image}
+            contentFit="cover"
+            transition={100}
+            cachePolicy="disk"     // ⭐ cache cứng để tránh giật khi đổi season
+          />
+          <View style={styles.playOverlay}>
+            {isEpisodeLoading ? (
+              <ActivityIndicator size="small" />
+            ) : (
+              <FontAwesome name="play" size={12} style={{ marginLeft: 2 }} />
+            )}
+          </View>
+        </View>
+
+        <View style={{ gap: 2, flex: 1 }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             <Text style={styles.episodeText}>{episodeNumber}. </Text>
             <Text style={styles.episodeText}>{episodeTitle}</Text>
           </View>
-
           <Text style={styles.duration}>{duration}m</Text>
         </View>
       </View>
       <Text style={styles.description}>{episodeDescription}</Text>
     </Pressable>
   );
-};
+}
+
+export default memo(EpisodeListItemBase, (prev, next) => {
+  // Chỉ re-render nếu loading flag đổi hoặc episode id đổi
+  return (
+    prev.isEpisodeLoading === next.isEpisodeLoading &&
+    prev.episode.id === next.episode.id
+  );
+});
 
 const styles = StyleSheet.create({
-  container: {
-    paddingHorizontal: 15,
-    marginBottom: 15,
-    gap: 5
+  container: { paddingHorizontal: 15, marginBottom: 15, gap: 5 },
+  episodeContainer: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  thumbWrapper: { width: 100, aspectRatio: 3 / 2 },
+  image: { width: '100%', height: '100%', borderRadius: 4 },
+  playOverlay: {
+    position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+    justifyContent: 'center', alignItems: 'center'
   },
-  imageBackground: {
-    width: 100,
-    aspectRatio: 3 / 2,
-    justifyContent: 'center',
-    alignItems: 'center'
-  },
-  episodeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10
-  },
-  episodeText: {
-    color: '#ADADAD',
-    fontWeight: '700',
-  },
-  duration: {
-    color: '#999999',
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  description: {
-    color: '#ADADAD',
-    fontWeight: '500',
-  }
+  episodeText: { color: '#ADADAD', fontWeight: '700' },
+  duration: { color: '#999999', fontSize: 12, fontWeight: '500' },
+  description: { color: '#ADADAD', fontWeight: '500' }
 });

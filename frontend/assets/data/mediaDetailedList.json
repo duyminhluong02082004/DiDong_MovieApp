@@ -9,7 +9,7 @@
     "duration": 142,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie10.jpg",
     "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "videoUrl": "http://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/the-island-faststart.mp4"
   },
   {
     "id": "media-2",
