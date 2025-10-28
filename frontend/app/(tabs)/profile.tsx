@@ -13,7 +13,7 @@ export default function MyNetflix() {
     };
 
     const handleLogin = () => {
-        router.push('/screens/auth/Login');
+        router.push('/Screens/auth/Login');
     };
 
     console.log('User in Profile Screen:', user);
