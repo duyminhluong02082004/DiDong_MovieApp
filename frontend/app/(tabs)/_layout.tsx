@@ -29,7 +29,7 @@ export default function TabsLayout() {
                 <Tabs.Screen
                     name="profile"
                     options={{
-                        title: 'My Netflix',
+                        title: 'Profile',
                         tabBarIcon: ({ color }) => <MaterialIcons name="portrait" size={24} color={color} />,
                     }}
                 />
