@@ -3,44 +3,52 @@ import { router } from 'expo-router';
 import React from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-export default function MyNetflix() {
+export default function Profile() {
     const { logout, user } = useAuthStore();
 
     const handleLogout = async () => {
         await logout();
-        router.push('/Screens/auth/Login');
+        router.replace('/screens/auth/Login');
         Alert.alert('Logged Out', 'You have been successfully logged out.');
     };
 
     const handleLogin = () => {
-        router.push('/Screens/auth/Login');
+        router.push('/screens/auth/Login');
     };
 
-    console.log('User in Profile Screen:', user);
+    const handleEditProfile = () => {
+        router.push('/screens/profile/Edit');
+    };
+
+    const avatarUri =
+        user?.profileImage || `https://api.dicebear.com/7.x/avataaars/png?seed=${user?.username || 'Guest'}`;
 
     return (
         <View style={styles.container}>
             {user ? (
                 <>
-                    <Image
-                        source={{
-                            uri:
-                                user.profileImage || `https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`,
-                        }}
-                        style={styles.avatar}
-                    />
+                    <View style={styles.avatarContainer}>
+                        <Image source={{ uri: avatarUri }} style={styles.avatar} />
+                    </View>
+
                     <Text style={styles.username}>{user.username}</Text>
                     <Text style={styles.email}>{user.email}</Text>
 
-                    <Pressable style={styles.logoutButton} onPress={handleLogout}>
-                        <Text style={styles.logoutText}>Logout</Text>
-                    </Pressable>
+                    <View style={styles.buttonContainer}>
+                        <Pressable style={styles.editButton} onPress={handleEditProfile}>
+                            <Text style={styles.buttonText}>Edit Profile</Text>
+                        </Pressable>
+
+                        <Pressable style={styles.logoutButton} onPress={handleLogout}>
+                            <Text style={styles.buttonText}>Logout</Text>
+                        </Pressable>
+                    </View>
                 </>
             ) : (
                 <>
                     <Text style={styles.title}>You are not logged in</Text>
                     <Pressable style={styles.loginButton} onPress={handleLogin}>
-                        <Text style={styles.loginText}>Login</Text>
+                        <Text style={styles.buttonText}>Login</Text>
                     </Pressable>
                 </>
             )}
@@ -53,52 +61,62 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'black',
+        backgroundColor: '#000',
+        paddingHorizontal: 20,
+    },
+    avatarContainer: {
+        borderWidth: 3,
+        borderColor: '#e50914',
+        borderRadius: 80,
+        padding: 4,
+        marginBottom: 20,
     },
     avatar: {
-        width: 100,
-        height: 100,
-        borderRadius: 50,
-        marginBottom: 20,
-        borderColor: 'white',
-        borderWidth: 2,
+        width: 120,
+        height: 120,
+        borderRadius: 60,
     },
     username: {
-        color: 'white',
-        fontSize: 22,
-        fontWeight: '600',
+        color: '#fff',
+        fontSize: 24,
+        fontWeight: 'bold',
         marginBottom: 6,
     },
     email: {
         color: '#aaa',
         fontSize: 16,
-        marginBottom: 20,
+        marginBottom: 25,
     },
     title: {
         color: 'white',
         fontSize: 22,
         marginBottom: 20,
     },
+    buttonContainer: {
+        flexDirection: 'row',
+        gap: 12,
+    },
+    editButton: {
+        backgroundColor: '#444',
+        paddingVertical: 12,
+        paddingHorizontal: 24,
+        borderRadius: 6,
+    },
     logoutButton: {
         backgroundColor: '#e50914',
         paddingVertical: 12,
-        paddingHorizontal: 30,
-        borderRadius: 5,
-    },
-    logoutText: {
-        color: 'white',
-        fontSize: 18,
-        fontWeight: 'bold',
+        paddingHorizontal: 24,
+        borderRadius: 6,
     },
     loginButton: {
         backgroundColor: '#e50914',
         paddingVertical: 12,
         paddingHorizontal: 30,
-        borderRadius: 5,
+        borderRadius: 6,
     },
-    loginText: {
-        color: 'white',
-        fontSize: 18,
-        fontWeight: 'bold',
+    buttonText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
     },
 });

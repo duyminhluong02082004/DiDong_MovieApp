@@ -1,4 +1,3 @@
-import { create } from 'zustand';
 export interface IBackendRes<T> {
     statusCode: number | string;
     message: string;

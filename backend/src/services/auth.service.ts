@@ -19,7 +19,7 @@ const register = async (userData: any) => {
             throw Object.assign(new Error('User with given username already exists'), { statusCode: 400 });
         }
 
-        const profileImage = `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`;
+        const profileImage = `https://api.dicebear.com/7.x/avataaars/png?seed=${username}`;
         const newUser: IUser = new User({ username, email, password, profileImage });
         await newUser.save();
 

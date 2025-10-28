@@ -9,16 +9,16 @@ const userSchema = new mongoose.Schema(
         password: { type: String, required: true, minLength: 6 },
         profileImage: { type: String, default: '' },
 
-        uploadedMedias: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }],
-        likedMedias: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }],
-        savedMedias: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }],
-        watchedMedias: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }],
+        uploadedMedias: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }], default: undefined },
+        likedMedias: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }], default: undefined },
+        savedMedias: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }], default: undefined },
+        watchedMedias: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }], default: undefined },
 
-        likedEpisodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }],
-        savedEpisodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }],
-        watchedEpisodes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }],
+        likedEpisodes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }], default: undefined },
+        savedEpisodes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }], default: undefined },
+        watchedEpisodes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Episode' }], default: undefined },
 
-        comments: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }],
+        comments: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Comment' }], default: undefined },
     },
     { timestamps: true },
 );
