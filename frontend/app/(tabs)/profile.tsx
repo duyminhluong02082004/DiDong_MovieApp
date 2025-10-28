@@ -8,12 +8,12 @@ export default function Profile() {
 
     const handleLogout = async () => {
         await logout();
-        router.replace('/screens/auth/Login');
+        router.replace('/(tabs)');
         Alert.alert('Logged Out', 'You have been successfully logged out.');
     };
 
     const handleLogin = () => {
-        router.push('/screens/auth/Login');
+        router.replace('/screens/auth/Login');
     };
 
     const handleEditProfile = () => {

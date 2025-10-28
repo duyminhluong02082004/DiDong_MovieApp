@@ -9,12 +9,14 @@ import MediaHeader from '../components/media/MediaHeader';
 import MediaInfo from '../components/media/MediaInfo';
 import SeasonSelector from '../components/media/SeasonSelector';
 import { Episode } from '../components/types';
+import { useAuthStore } from '@/store/useAuthStore';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
 
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
+    const { user } = useAuthStore();
 
     // ====== Lấy mediaItem theo id ======
     const mediaItem = useMemo(() => mediaDetailedList.find((media) => media.id === id), [id]);
@@ -237,9 +239,9 @@ export default function MediaDetails() {
     // renderItem ổn định
     const renderItem = useCallback(
         ({ item }: { item: Episode }) => (
-            <EpisodeListItem episode={item} onPlayMediaPressed={onPlayMediaPressed} isEpisodeLoading={isSwitching} />
+            user && <EpisodeListItem episode={item} onPlayMediaPressed={onPlayMediaPressed} isEpisodeLoading={isSwitching} />
         ),
-        [onPlayMediaPressed, isSwitching],
+        [onPlayMediaPressed, isSwitching, user],
     );
 
     // Header ổn định
@@ -257,7 +259,7 @@ export default function MediaDetails() {
                     onPlayMediaPressed={onPlayMediaPressed}
                 />
 
-                {type === 'TV_SERIES' && !!seasons && (
+                {type === 'TV_SERIES' && !!seasons && user &&(
                     <SeasonSelector
                         seasons={seasons}
                         selectedSeason={selectedSeason}
@@ -277,6 +279,7 @@ export default function MediaDetails() {
             selectedSeason,
             onPlayMediaPressed,
             handleSeasonChange,
+            user
         ],
     );
 

@@ -2,6 +2,7 @@ import { Link } from 'expo-router';
 import { Image, Pressable, View } from 'react-native';
 import { usePlaybackStore } from '@/store/usePlaybackStore'; // NEW
 import { MediaListData } from '../components/types';
+import { useAuthStore } from '@/store/useAuthStore';
 
 type MediaListItemProps = {
     mediaItem: MediaListData;
@@ -11,6 +12,7 @@ export default function MediaListItem({ mediaItem }: MediaListItemProps) {
     const percent = usePlaybackStore(
         (s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any), // type: 'MOVIE' | 'TV_SERIES' trong json của bạn
     );
+    const { user } = useAuthStore();
 
     return (
         <Link
@@ -31,7 +33,7 @@ export default function MediaListItem({ mediaItem }: MediaListItemProps) {
                         }}
                     />
                     {/* Progress bar */}
-                    {percent > 0 && (
+                    {percent > 0 && user && (
                         <View
                             style={{
                                 height: 4,

@@ -24,7 +24,7 @@ export default function FormSignUp() {
         try {
             const { success, message } = await register(username, email, password);
             if (success) {
-                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/Screens/auth/Login') }]);
+                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/screens/auth/Login') }]);
             } else {
                 Alert.alert('Error', message);
             }
@@ -66,7 +66,7 @@ export default function FormSignUp() {
                     <Text style={styles.formButtonText}>SIGN UP</Text>
                 </TouchableOpacity>
 
-                <TouchableOpacity style={styles.recoverBtn} onPress={() => router.replace('/Screens/auth/Login')}>
+                <TouchableOpacity style={styles.recoverBtn} onPress={() => router.replace('/screens/auth/Login')}>
                     <Text style={styles.headerText}>Already have an account? Sign In</Text>
                 </TouchableOpacity>
             </View>

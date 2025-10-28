@@ -15,8 +15,8 @@ export default function RootLayout() {
         <PaperProvider>
             <ThemeProvider value={myTheme}>
                 <Stack screenOptions={{ headerShown: false }}>
-                    <Stack.Screen name="screens/index" />
                     <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="screens/index" />
                 </Stack>
             </ThemeProvider>
         </PaperProvider>

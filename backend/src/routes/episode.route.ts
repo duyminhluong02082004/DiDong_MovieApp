@@ -15,8 +15,8 @@ router.post(
     addEpisode,
 );
 
-router.get('/', protectedRoute, getAllEpisodes);
+router.get('/', getAllEpisodes);
 
-router.get('/:id', protectedRoute, getEpisodeById);
+router.get('/:id', getEpisodeById);
 
 export default router;
