@@ -1,0 +1,29 @@
+[
+  {
+    "id": "soon-1",
+    "title": "Coming Soon",
+    "data": [
+      { "id": "u-media-1", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg", "type": "MOVIE" },
+      { "id": "u-media-2", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg", "type": "MOVIE" },
+      { "id": "u-media-3", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg", "type": "TV_SERIES" }
+    ]
+  },
+  {
+    "id": "week-1",
+    "title": "This Week",
+    "data": [
+      { "id": "u-media-4", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie16.jpg", "type": "MOVIE" },
+      { "id": "u-media-5", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg", "type": "TV_SERIES" },
+      { "id": "u-media-6", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie18.jpg", "type": "MOVIE" }
+    ]
+  },
+  {
+    "id": "hype-1",
+    "title": "Worth the Hype",
+    "data": [
+      { "id": "u-media-7", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie19.jpg", "type": "TV_SERIES" },
+      { "id": "u-media-8", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie20.jpg", "type": "MOVIE" },
+      { "id": "u-media-9", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie21.jpg", "type": "MOVIE" }
+    ]
+  }
+]

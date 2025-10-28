@@ -19,7 +19,7 @@ export default function TVSeriesList() {
                 renderItem={({ item: mediaItem }) => (
                     <Link
                         href={{
-                            pathname: '/screens/media/[id]',
+                            pathname: '/Screens/media/[id]',
                             params: { id: mediaItem._id.toString() },
                         }}
                         asChild

@@ -23,7 +23,7 @@ export type Episode = {
 };
 
 export type Season = {
-    _id: string;
+    _id?: string;
     seasonName: string;
     episodes: Episode[];
 };

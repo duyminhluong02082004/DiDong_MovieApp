@@ -34,7 +34,7 @@ export default function LoginScreen() {
                 </Text>
             </View>
 
-            <Pressable style={styles.loginButton} onPress={() => router.push('/screens/auth/Login')}>
+            <Pressable style={styles.loginButton} onPress={() => router.push('/Screens/auth/Login')}>
                 <Text style={styles.loginButtonText}>Login</Text>
             </Pressable>
         </View>

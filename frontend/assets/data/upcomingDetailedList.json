@@ -1,0 +1,35 @@
+[
+  {
+    "id": "u-media-1",
+    "type": "MOVIE",
+    "title": "Atlas Rising",
+    "description": "Một phi công thử nghiệm phát hiện dự án AI tuyệt mật đang chuyển hướng, buộc cô phải chọn giữa sự thật và lòng trung thành.",
+    "releaseDate": "2025-12-15",
+    "ageRestriction": "13+",
+    "duration": 128,
+    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg",
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4"
+  },
+  {
+    "id": "u-media-2",
+    "type": "MOVIE",
+    "title": "City of Embers",
+    "description": "Ở một đô thị chìm trong bóng tối, hai người xa lạ hợp lực lần theo manh mối dẫn đến nguồn sáng đã mất.",
+    "releaseDate": "2026-01-20",
+    "ageRestriction": "16+",
+    "duration": 115,
+    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/shawshank%20trailer.mp4"
+  },
+  {
+    "id": "u-media-3",
+    "type": "TV_SERIES",
+    "title": "Ghost Protocol",
+    "description": "Một đội đặc nhiệm siêu nhiên truy lùng thực thể gây nhiễu trên toàn cầu. Mùa 1 dự kiến 8 tập.",
+    "releaseDate": "2026-02-10",
+    "ageRestriction": "16+",
+    "nrOfSeasonsPlanned": 1,
+    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4"
+  }
+]

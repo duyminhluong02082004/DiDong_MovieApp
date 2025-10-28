@@ -69,7 +69,7 @@ export default function FormSignIn() {
                     <Text style={styles.headerText}>Forgot Password ?</Text>
                 </Pressable>
 
-                <Pressable style={styles.signupBtn} onPress={() => router.push('/screens/auth/Register')}>
+                <Pressable style={styles.signupBtn} onPress={() => router.push('/Screens/auth/Register')}>
                     <Text style={styles.signupText}>
                         Don’t have an account? <Text style={styles.signupLink}>Sign Up</Text>
                     </Text>

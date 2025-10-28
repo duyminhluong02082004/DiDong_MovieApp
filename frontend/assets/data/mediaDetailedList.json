@@ -8,8 +8,8 @@
     "ageRestriction": "16+",
     "duration": 142,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie10.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/the-island-faststart.mp4"
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/shawshank%20trailer.mp4",
+    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Shawshankmovie.mp4"
   },
   {
     "id": "media-2",
@@ -20,8 +20,8 @@
     "ageRestriction": "13+",
     "duration": 131,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie11.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4",
+    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20movie%20trailer.mp4"
   },
   {
     "id": "media-3",
@@ -32,8 +32,8 @@
     "ageRestriction": "16+",
     "duration": 155,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie12.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/GLADIATOR%20trailer.mp4",
+    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/GLADIATOR%20movie.mp4"
   },
   {
     "id": "media-4",
@@ -44,8 +44,8 @@
     "ageRestriction": "13+",
     "duration": 148,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-    "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Inception%20trailer.mp4",
+    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Inception%20movie.mp4"
   },
   {
     "id": "media-5",
@@ -56,7 +56,7 @@
     "ageRestriction": "16+",
     "duration": 178,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Braveheart%20trailer.mp4",
     "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   },
   {
@@ -68,7 +68,7 @@
     "ageRestriction": "18+",
     "duration": 100,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
-    "trailer": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Hangover%20trailer.mp4",
     "videoUrl": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
   },
   {
