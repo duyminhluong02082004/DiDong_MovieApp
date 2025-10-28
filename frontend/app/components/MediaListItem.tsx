@@ -9,7 +9,7 @@ type MediaListItemProps = {
 
 export default function MediaListItem({ mediaItem }: MediaListItemProps) {
     const percent = usePlaybackStore(
-        (s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any), // type: 'MOVIE' | 'TV_SERIES' trong json 
+        (s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any), // type: 'MOVIE' | 'TV_SERIES' trong json của bạn
     );
 
     return (
