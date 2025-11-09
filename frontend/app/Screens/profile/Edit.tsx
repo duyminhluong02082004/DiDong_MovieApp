@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Edit() {
     const { user, updateUser, isLoading } = useAuthStore();
@@ -11,8 +12,6 @@ export default function Edit() {
     const [profileImage, setProfileImage] = useState(user?.profileImage || '');
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
-
-    console.log(user)
 
     useEffect(() => {
         setUsername(user?.username || '');
@@ -35,24 +34,37 @@ export default function Edit() {
         }
     };
 
-    const handleSave = async () => {
-        if (!username.trim() || !email.trim()) {
-            Alert.alert('Error', 'Username and email cannot be empty.');
-            return;
-        }
+const handleSave = async () => {
+    if (!username.trim() || !email.trim()) {
+        Alert.alert('Error', 'Username and email cannot be empty.');
+        return;
+    }
 
-        try {
-            setUploading(true);
-            const response = await updateUser(user?.id || '', username, email, selectedImage || profileImage);
-            if (response.success) Alert.alert('Success', response.message);
-            router.back();
-        } catch (error) {
+    try {
+        setUploading(true);
+        const response = await updateUser(user?.id || '', username, email, selectedImage || profileImage);
+        if (response.success) {
+            Alert.alert('Success', response.message);
+            // Sau khi cập nhật thành công, lưu lại thông tin người dùng vào AsyncStorage
+            await AsyncStorage.setItem('user', JSON.stringify({
+                ...user, // Giữ nguyên các thông tin khác của người dùng
+                username, // Cập nhật tên người dùng mới
+                email,
+                profileImage: selectedImage || profileImage, // Cập nhật ảnh mới nếu có
+            }));
+        } else {
             Alert.alert('Error', 'Failed to update profile. Please try again.');
-            console.error(error);
-        } finally {
-            setUploading(false);
         }
-    };
+        router.back();
+    } catch (error) {
+        Alert.alert('Error', 'Failed to update profile. Please try again.');
+        console.error(error);
+    } finally {
+        setUploading(false);
+    }
+};
+
+
 
     const avatarUri = profileImage || `https://api.dicebear.com/7.x/avataaars/png?seed=${username || 'Guest'}`;
 

@@ -1,10 +1,14 @@
 import { useAuthStore } from '@/store/useAuthStore';
 import { router } from 'expo-router';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Profile() {
-    const { logout, user } = useAuthStore();
+    const { logout, user, checkAuth } = useAuthStore();
+
+    useEffect(() => {
+        checkAuth(); // Cập nhật lại dữ liệu người dùng khi màn hình được load
+    }, []);
 
     const handleLogout = async () => {
         await logout();
