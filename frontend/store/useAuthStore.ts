@@ -17,7 +17,7 @@ interface AuthState {
         id: string,
         username: string,
         email: string,
-        profileImage: string,
+        profileImage: string
     ) => Promise<{ success: boolean; message: string }>;
 }
 
@@ -43,7 +43,6 @@ export const useAuthStore = create<AuthState>((set) => ({
             set({ isLoading: false });
 
             const message = error.response?.data?.message || error.message || 'Registration failed';
-
             return { success: false, message: message || 'Registration failed' };
         }
     },
@@ -64,7 +63,6 @@ export const useAuthStore = create<AuthState>((set) => ({
             set({ isLoading: false });
 
             const message = error.response?.data?.message || error.message || 'Login failed';
-
             return { success: false, message: message || 'Login failed' };
         }
     },
@@ -76,31 +74,55 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     checkAuth: async () => {
-        try {
-            const token = await AsyncStorage.getItem('token');
-            const userToken = await AsyncStorage.getItem('user');
-            const user = userToken ? JSON.parse(userToken) : null;
+      try {
+        const token = await AsyncStorage.getItem('token');
+        const userToken = await AsyncStorage.getItem('user');
+        const user = userToken ? JSON.parse(userToken) : null;
 
+        // Nếu có thông tin người dùng trong AsyncStorage, thì sử dụng thông tin đó
+        if (user) {
             set({ user, token, isLoading: false });
-        } catch (error: any) {
+        } else {
             set({ user: null, token: null, isLoading: false });
         }
+    } catch (error: any) {
+        set({ user: null, token: null, isLoading: false });
+        console.error('Error fetching user from AsyncStorage:', error);
+    }
+
     },
+updateUser: async (id: string, username: string, email: string, profileImage: string) => {
+    set({ isLoading: true });
+    try {
+        const response = await callUpdateUser(id, username, email, profileImage);
+        const data = response.data;
 
-    updateUser: async (id: string, username: string, email: string, profileImage: any) => {
-        set({ isLoading: true });
-        try {
-            const response = await callUpdateUser(id, username, email, profileImage);
-            const data = response.data;
-
-            await AsyncStorage.setItem('user', JSON.stringify(data.data));
-
-            set({ user: data.data, isLoading: false });
-            return { success: true, message: 'Profile updated successfully' };
-        } catch (error: any) {
-            set({ isLoading: false });
-            const message = error.response?.data?.message || error.message || 'Profile update failed';
-            return { success: false, message: message };
+        // Kiểm tra nếu dữ liệu trả về đúng
+        if (!data?.data) {
+            throw new Error('Failed to update user. Data is missing.');
         }
-    },
+
+        const updatedUser = {
+            ...data.data, 
+            username,  // Cập nhật tên mới
+            email: email,
+            profileImage: profileImage,
+            id: data.data.id || id, // Đảm bảo id đúng
+        };
+
+        // Lưu thông tin người dùng đã cập nhật vào AsyncStorage
+        await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
+
+        // Cập nhật trạng thái người dùng
+        set({ user: updatedUser, isLoading: false });
+
+        return { success: true, message: 'Profile updated successfully' };
+    } catch (error: any) {
+        set({ isLoading: false });
+        const message = error.response?.data?.message || error.message || 'Profile update failed';
+        return { success: false, message: message };
+    }
+},
+
+
 }));
