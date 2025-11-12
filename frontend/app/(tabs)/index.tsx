@@ -6,111 +6,166 @@ import { useAuthStore } from '@/store/useAuthStore';
 import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+
+// Chuẩn hóa dữ liệu media item
+const normalize = (arr: any[]) =>
+  arr.map((it) => ({
+    id: String(it?.id ?? ''),
+    image: String(it?.image ?? ''),
+    type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
+  }));
 
 export default function HomeScreen() {
-    const { user } = useAuthStore();
-    const [filterText, setFilterText] = useState<string>('All');
+  const { user } = useAuthStore();
+  const [filterText, setFilterText] = useState<string>('All');
 
-    const handleFilterPress = (text: string) => {
-        setFilterText(text);
-    };
+  const handleFilterPress = (text: string) => {
+    setFilterText(text);
+  };
 
-    return (
-        <>
-            <View style={styles.headerContainer}>
-                <View style={styles.headerTitleContainer}>
-                    <Text style={styles.headerTitle}>{user?.username}</Text>
-                    <Feather name="search" size={22} color="white" />
-                </View>
-                <View style={styles.filterContainer}>
-                    <Text
-                        style={[styles.filterText, filterText === 'All' && styles.filterTextActive]}
-                        onPress={() => handleFilterPress('All')}
-                    >
-                        All
-                    </Text>
-                    <Text
-                        style={[styles.filterText, filterText === 'TV Shows' && styles.filterTextActive]}
-                        onPress={() => handleFilterPress('TV Shows')}
-                    >
-                        TV Shows
-                    </Text>
-                    <Text
-                        style={[styles.filterText, filterText === 'Movies' && styles.filterTextActive]}
-                        onPress={() => handleFilterPress('Movies')}
-                    >
-                        Movies
-                    </Text>
-                    <Text
-                        style={[styles.filterText, filterText === 'Categories' && styles.filterTextActive]}
-                        onPress={() => handleFilterPress('Categories')}
-                    >
-                        Categories
-                    </Text>
-                </View>
-            </View>
-            <ScrollView>
-                <View>
-                    <MovieSeriesList />
-                    <TVSeriesList />
-                </View>
-                {mediaList.map((section) => (
-                    <View key={section.id}>
-                        <Text style={styles.sectionTitle}>{section.title}</Text>
-                        <FlatList
-                            horizontal
-                            data={section.data}
-                            renderItem={({ item: horizontalListItem }) => (
-                                <MediaListItem mediaItem={horizontalListItem} />
-                            )}
-                        />
-                    </View>
-                ))}
-            </ScrollView>
-        </>
-    );
+  return (
+    <View style={{ flex: 1 }}>
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerTop}>
+          <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
+          <Feather name="search" size={22} color="white" />
+        </View>
+        <Text style={styles.subtitle}>Khám phá phim, series và danh mục yêu thích</Text>
+
+        {/* Filter buttons */}
+        <View style={styles.filterContainer}>
+          {['All', 'TV Shows', 'Movies', 'Categories'].map((label) => (
+            <Text
+              key={label}
+              style={[styles.filterText, filterText === label && styles.filterTextActive]}
+              onPress={() => handleFilterPress(label)}
+            >
+              {label}
+            </Text>
+          ))}
+        </View>
+      </View>
+
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Các list đặc biệt */}
+        <View style={{ marginBottom: 10 }}>
+          <MovieSeriesList />
+          <TVSeriesList />
+        </View>
+
+        {/* Danh sách media theo section */}
+        {mediaList.map((section) => (
+          <View key={section.id} style={{ marginBottom: 16 }}>
+            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <FlatList
+              horizontal
+              data={normalize(section.data)}
+              keyExtractor={(item) => item.id}
+              renderItem={({ item }) => <MediaListItem mediaItem={item} />}
+              contentContainerStyle={{ paddingHorizontal: 10, gap: 10 }}
+              showsHorizontalScrollIndicator={false}
+            />
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-    sectionTitle: {
-        fontSize: 18,
-        color: 'white',
-        fontWeight: '700',
-        paddingVertical: 12,
-        paddingHorizontal: 10,
-    },
-    headerContainer: {
-        marginHorizontal: 16,
-        marginTop: 10,
-        gap: 12,
-    },
-    headerTitleContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-    },
-    headerTitle: {
-        color: 'white',
-        fontSize: 22,
-        fontWeight: '700',
-    },
-    filterContainer: {
-        flexDirection: 'row',
-        gap: 10,
-        justifyContent: 'space-around',
-    },
-    filterText: {
-        color: 'lightgrey',
-        fontSize: 13,
-        borderWidth: 1,
-        borderColor: 'lightgrey',
-        borderRadius: 20,
-        fontWeight: '600',
-        paddingVertical: 6,
-        paddingHorizontal: 14,
-    },
-    filterTextActive: {
-        borderColor: 'red',
-        color: 'red',
-    },
+  // ── Header ───────────────────────────────────────────────────────
+  header: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    gap: 6,
+    backgroundColor: '#000',
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  title: {
+    color: 'white',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  subtitle: {
+    color: 'lightgrey',
+    fontSize: 12,
+  },
+
+  // ── Filter ───────────────────────────────────────────────────────
+  filterContainer: {
+    flexDirection: 'row',
+    gap: 10,
+    justifyContent: 'space-around',
+    marginTop: 8,
+  },
+  filterText: {
+    color: 'lightgrey',
+    fontSize: 13,
+    borderWidth: 1,
+    borderColor: 'lightgrey',
+    borderRadius: 20,
+    fontWeight: '600',
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+  },
+  filterTextActive: {
+    borderColor: 'red',
+    color: 'red',
+  },
+
+  // ── Section title ───────────────────────────────────────────────
+  sectionTitle: {
+    fontSize: 18,
+    color: 'white',
+    fontWeight: '700',
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+  },
+
+  // ── Poster (Movie / Series) ─────────────────────────────────────
+  posterWrap: {
+    width: 130,
+    height: 190,
+    borderRadius: 10,
+    overflow: 'hidden',
+    position: 'relative',          // để badge & progress bar absolute
+  },
+  poster: {
+    width: '100%',
+    height: '100%',
+  },
+
+  // ── Badge (Series / Movie) ─────────────────────────────────────
+  badge: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  badgeText: {
+    color: 'white',
+    fontSize: 10,
+    fontWeight: '700',
+  },
+
+  // ── Progress bar (từ code 1) ───────────────────────────────────
+  progressContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: '#2f2f2f',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
 });
