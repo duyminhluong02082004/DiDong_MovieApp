@@ -8,11 +8,16 @@ import EpisodeListItem from '../components/EpisodeListItem';
 import MediaHeader from '../components/media/MediaHeader';
 import MediaInfo from '../components/media/MediaInfo';
 import SeasonSelector from '../components/media/SeasonSelector';
+import InlineVideoControls from '../components/media/InlineVideoControls';
+import SubtitleOverlay from '../components/media/SubtitleOverlay';
 import { Episode } from '../components/types';
 import { useAuthStore } from '@/store/useAuthStore';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
+
+// NEW: Subtitle support
+import { fetchAndParseSRT, getCurrentSubtitle, SubtitleCue } from '@/utils/srtParser';
 
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
@@ -25,8 +30,26 @@ export default function MediaDetails() {
         return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
     }
 
-    const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail } =
+    const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail, subtitles } =
         mediaItem;
+
+    // ====== Subtitle State ======
+    const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
+    const [currentSubtitle, setCurrentSubtitle] = useState<string>('');
+    const [subtitlesEnabled, setSubtitlesEnabled] = useState<boolean>(true);
+    const [subtitleOffset, setSubtitleOffset] = useState<number>(0); // seconds to offset subtitle timing
+    const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+
+    // Load subtitles if available
+    useEffect(() => {
+        if (subtitles && subtitles.length > 0) {
+            const loadSubtitles = async () => {
+                const cues = await fetchAndParseSRT(subtitles[0].uri);
+                setSubtitleCues(cues);
+            };
+            loadSubtitles();
+        }
+    }, [subtitles]);
 
     // ====== Season & Episodes ======
     const [selectedSeason, setSelectedSeason] = useState<string>(() => {
@@ -84,6 +107,35 @@ export default function MediaDetails() {
     const mediaPlayer = useVideoPlayer(initialPlayerSourceRef.current, (player) => {
         player.showNowPlayingNotification = true;
     });
+
+    // Update subtitle text based on current playback time (every 100ms for smooth subtitle updates)
+    useEffect(() => {
+        if (!subtitlesEnabled || subtitleCues.length === 0) {
+            setCurrentSubtitle('');
+            return;
+        }
+
+        const interval = setInterval(() => {
+            const currentTime = mediaPlayer.currentTime ?? 0;
+            // Apply offset: if offset is positive, subtitle appears earlier
+            const adjustedTime = currentTime + subtitleOffset;
+            const subtitle = getCurrentSubtitle(subtitleCues, adjustedTime);
+            
+            // Debug log để kiểm tra timing
+            if (subtitle !== currentSubtitle) {
+                console.log('🎬 Subtitle Update:');
+                console.log('  Current Time:', currentTime.toFixed(2), 'seconds');
+                console.log('  Adjusted Time (with offset):', adjustedTime.toFixed(2), 'seconds');
+                console.log('  Offset:', subtitleOffset, 'seconds');
+                console.log('  Subtitle Text:', subtitle.substring(0, 50));
+                console.log('  Total Cues:', subtitleCues.length);
+            }
+            
+            setCurrentSubtitle(subtitle);
+        }, 250); // Changed from 100ms to 250ms to reduce lag
+
+        return () => clearInterval(interval);
+    }, [mediaPlayer, subtitleCues, subtitlesEnabled, subtitleOffset, currentSubtitle]);
 
     // ====== Store tiến trình ======
     const saveProgress = usePlaybackStore((s) => s.setProgress);
@@ -216,7 +268,7 @@ export default function MediaDetails() {
             }
 
             // 3) Fullscreen + play media chính
-            videoViewRef.current?.enterFullscreen();
+            setIsFullscreen(true);
             mediaPlayer.play();
         },
         [trailerPlayer, mediaPlayer, type, isSwitching],
@@ -285,13 +337,52 @@ export default function MediaDetails() {
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            {/* Single VideoView - luôn mounted, chỉ thay đổi size */}
+            <View style={{
+                position: 'absolute',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: isFullscreen ? 0 : undefined,
+                height: isFullscreen ? '100%' : 226,
+                zIndex: isFullscreen ? 9999 : (showTrailer ? 0 : 2),
+                backgroundColor: 'black',
+            }}>
+                {/* VideoView luôn hiển thị khi không phải trailer */}
+                {!showTrailer && (
+                    <VideoView
+                        ref={videoViewRef}
+                        style={{ width: '100%', height: '100%' }}
+                        player={mediaPlayer}
+                        nativeControls={false}
+                        contentFit="contain"
+                    />
+                )}
+
+                {/* Controls và subtitles */}
+                {!showTrailer && (
+                    <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
+                        <InlineVideoControls
+                            player={mediaPlayer}
+                            onFullscreen={() => setIsFullscreen(!isFullscreen)}
+                            subtitlesEnabled={subtitlesEnabled}
+                            onToggleSubtitles={subtitles ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
+                            showTrailer={showTrailer}
+                            isFullscreen={isFullscreen}
+                            subtitleOffset={subtitleOffset}
+                            onSubtitleOffsetChange={(delta) => setSubtitleOffset(prev => prev + delta)}
+                        />
+                        {subtitlesEnabled && currentSubtitle && (
+                            <SubtitleOverlay text={currentSubtitle} isFullscreen={isFullscreen} />
+                        )}
+                    </View>
+                )}
+            </View>
+
             <MediaHeader
                 thumbnail={thumbnail}
                 trailerPlayer={trailerPlayer}
-                mediaPlayer={mediaPlayer}
-                videoViewRef={videoViewRef}
                 showTrailer={showTrailer}
-                onExitFullscreen={() => setShowTrailer(false)}
             />
 
             <FlatList

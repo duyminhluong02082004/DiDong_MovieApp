@@ -1,5 +1,11 @@
 export type MediaType = 'TV_SERIES' | 'MOVIE';
 
+export type Subtitle = {
+    language: string;
+    title: string;
+    uri: string;
+};
+
 export type MediaListData = {
     id: string;
     image: string;
@@ -20,6 +26,7 @@ export type Episode = {
     duration: number;
     episodeThumbnail: string;
     videoUrl: string;
+    subtitles?: Subtitle[];
 };
 
 export type Season = {
@@ -38,4 +45,6 @@ export type Media = {
     thumbnail: string;
     trailer: string;
     seasons: Season[];
+    videoUrl?: string;
+    subtitles?: Subtitle[];
 };
