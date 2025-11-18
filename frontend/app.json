@@ -28,6 +28,7 @@
         },
         "plugins": [
             "expo-router",
+            "expo-screen-orientation",
             [
                 "expo-splash-screen",
                 {
@@ -47,7 +48,7 @@
             "reactCompiler": true
         },
         "extra": {
-            "BACKEND_URL": "http://172.31.56.228:3000"
+            "BACKEND_URL": "http://192.168.1.5:3000"
         }
     }
 }

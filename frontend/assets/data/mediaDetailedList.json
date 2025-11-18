@@ -8,8 +8,9 @@
     "ageRestriction": "16+",
     "duration": 142,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie10.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/shawshank%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Shawshankmovie.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Shawshank+Redemption+-+Official+Trailer+-+Warner+Bros.+Entertainment.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Shawshank+movie.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Shawshack+phude.srt"
   },
   {
     "id": "media-2",
@@ -20,8 +21,8 @@
     "ageRestriction": "13+",
     "duration": 131,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie11.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20movie%20trailer.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Top+Gun-+Maverick+-+Official+Trailer+(2022)+-+Paramount+Pictures.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Phi+C%C3%B4ng+Si%C3%AAu+%C4%90%E1%BA%B3ng-+Maverick.mp4"
   },
   {
     "id": "media-3",
@@ -32,8 +33,8 @@
     "ageRestriction": "16+",
     "duration": 155,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie12.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/GLADIATOR%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/GLADIATOR%20movie.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/GLADIATOR+-+Official+Trailer+-+Paramount+Movies.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Gladator+movie.mp4"
   },
   {
     "id": "media-4",
@@ -44,8 +45,8 @@
     "ageRestriction": "13+",
     "duration": 148,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Inception%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Inception%20movie.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie(1).mp4"
   },
   {
     "id": "media-5",
@@ -56,8 +57,8 @@
     "ageRestriction": "16+",
     "duration": 178,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Braveheart%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Braveheart%20movie.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+(1995)+Trailer+%231+-+Movieclips+Classic+Trailers.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+movie.mp4"
   },
   {
     "id": "media-6",
@@ -68,8 +69,8 @@
     "ageRestriction": "18+",
     "duration": 100,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Hangover%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Hangover%20movies.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Hangover+-+Official+Trailer+%5BHD%5D.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+hangover+movie.mp4"
   },
   {
     "id": "media-7",
@@ -79,7 +80,7 @@
     "releaseYear": 2023,
     "ageRestriction": "18+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie6.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Last%20Of%20Us%20-%20trailer.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Last+of+Us+Season+2+-+Official+Trailer+-+Max.mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -91,7 +92,7 @@
             "episodeNumber": 1,
             "duration": 81,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep4.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Stranger%20Things%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s1.mp4"
           },
           {
             "id": "the-last-of-us-s1e1-s1e2",
@@ -100,7 +101,7 @@
             "episodeNumber": 2,
             "duration": 53,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep5.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Last%20of%20Us%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s1.mp4"
           }
         ]
       },
@@ -114,7 +115,7 @@
             "episodeNumber": 1,
             "duration": 59,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep6.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Last%20of%20Us%20P2T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s2.mp4"
           },
           {
             "id": "the-last-of-us-s1e1-s2e2",
@@ -123,7 +124,7 @@
             "episodeNumber": 2,
             "duration": 57,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep7.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Last%20of%20Us%20P2T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s2.mp4"
           }
         ]
       }
@@ -137,7 +138,7 @@
     "releaseYear": 2011,
     "ageRestriction": "16+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Black%20Mirror%20trailer.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+Mirror+-+Trailer+%5BHD%5D+-+Netflix.mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -149,7 +150,7 @@
             "episodeNumber": 1,
             "duration": 44,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Black%20Mirror%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+mirror+p1s1.mp4"
           },
           {
             "id": "black-miror-s1e2",
@@ -158,7 +159,7 @@
             "episodeNumber": 2,
             "duration": 62,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Black%20Mirror%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+mirror+p2s1.mp4"
           }
         ]
       }
@@ -172,7 +173,7 @@
     "releaseYear": 2016,
     "ageRestriction": "14+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Stranger%20Things%20trailer.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+Things+Season+1+Trailer+1+-+Rotten+Tomatoes+TV.mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -184,7 +185,7 @@
             "episodeNumber": 1,
             "duration": 47,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Stranger%20Things%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s1.mp4"
           },
           {
             "id": "stranger-things-s1e2",
@@ -193,7 +194,7 @@
             "episodeNumber": 2,
             "duration": 55,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Stranger%20Things%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p2s1.mp4"
           }
         ]
       },
@@ -207,7 +208,7 @@
             "episodeNumber": 1,
             "duration": 48,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Stranger%20Things%20P2T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s2.mp4"
           }
         ]
       }
@@ -221,7 +222,7 @@
     "releaseYear": 2015,
     "ageRestriction": "18+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Narcos%20trailer.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Narcos+-+Main+Trailer+-+Netflix+%5BHD%5D.mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -233,7 +234,7 @@
             "episodeNumber": 1,
             "duration": 57,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Narcos%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p1s1.mp4"
           },
           {
             "id": "narcos-s1e2",
@@ -242,7 +243,7 @@
             "episodeNumber": 2,
             "duration": 46,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Narcos%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p2s1.mp4"
           }
         ]
       }
@@ -256,7 +257,7 @@
     "releaseYear": 2008,
     "ageRestriction": "18+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Breaking%20Bad.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+Bad+Trailer+(First+Season).mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -268,7 +269,7 @@
             "episodeNumber": 1,
             "duration": 58,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Breaking%20Bad%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p1s1.mp4"
           },
           {
             "id": "breaking-bad-s1e2",
@@ -277,7 +278,7 @@
             "episodeNumber": 2,
             "duration": 48,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Breaking%20Bad%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p2s1.mp4"
           }
         ]
       }
@@ -292,8 +293,8 @@
     "ageRestriction": "16+",
     "duration": 175,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Godfather%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Godfather%20movies.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/THE+GODFATHER+-+50th+Anniversary+Trailer+-+Paramount+Pictures+-+YouTube.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Godfather+movie.mp4"
   },
   {
     "id": "media-13",
@@ -303,7 +304,7 @@
     "releaseYear": 1999,
     "ageRestriction": "18+",
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Sopranos%20trailer.mp4",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Sopranos+-+Official+Trailer+-+HBO+Series+-+YouTube.mp4",
     "seasons": [
       {
         "seasonName": "Season 1",
@@ -315,7 +316,7 @@
             "episodeNumber": 1,
             "duration": 59,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Sopranos%20P1T1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p1s1.mp4"
           },
           {
             "id": "sopranos-s1e2",
@@ -324,7 +325,7 @@
             "episodeNumber": 2,
             "duration": 50,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
-            "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/The%20Sopranos%20P1T2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p2s1.mp4"
           }
         ]
       }
@@ -339,8 +340,8 @@
     "ageRestriction": "16+",
     "duration": 139,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie18.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Hacksaw%20Ridge%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Hacksaw%20Ridge.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4"
   },
   {
     "id": "media-15",
@@ -351,7 +352,7 @@
     "ageRestriction": "13+",
     "duration": 155,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie16.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Dune%20trailer.mp4",
-    "videoUrl": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Dune%20movie.mp4"
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune+Official+Trailer+-+YouTube.mp4",
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune.mp4"
   }
 ]

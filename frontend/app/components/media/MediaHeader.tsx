@@ -7,15 +7,16 @@ import { ActivityIndicator, ImageBackground, StyleSheet, View } from 'react-nati
 type MediaHeaderProps = {
     thumbnail: string;
     trailerPlayer: VideoPlayer;
-    mediaPlayer: VideoPlayer;
-    videoViewRef: React.RefObject<VideoView | null>;
     showTrailer: boolean;
-    onExitFullscreen?: () => void;
 };
 
 export default function MediaHeader(props: MediaHeaderProps) {
     const [isTrailerLoading, setIsTrailerLoading] = useState(true);
-    const { thumbnail, trailerPlayer, mediaPlayer, videoViewRef, showTrailer, onExitFullscreen } = props;
+    const {
+        thumbnail,
+        trailerPlayer,
+        showTrailer,
+    } = props;
 
     // Nếu ẩn trailer, chắc chắn pause trailer
     useEffect(() => {
@@ -35,27 +36,13 @@ export default function MediaHeader(props: MediaHeaderProps) {
                 onPress={() => router.back()}
             />
 
-            {/* 1) Media phát inline LUÔN ở dưới cùng */}
-            <VideoView
-                ref={videoViewRef}
-                style={[StyleSheet.absoluteFill, { zIndex: 1 }]}
-                player={mediaPlayer}
-                onFullscreenExit={() => {
-                    // Giữ media tiếp tục phát inline
-                    mediaPlayer.play();
-                    // Ẩn & pause trailer
-                    onExitFullscreen?.();
-                    trailerPlayer.pause();
-                }}
-            />
-
-            {/* 2) Trailer chỉ hiển thị khi showTrailer = true, nằm TRÊN media */}
+            {/* Trailer Layer - hiện khi showTrailer=true, z-index cao nhất */}
             {showTrailer && (
-                <View style={[StyleSheet.absoluteFill, { zIndex: 2 }]}>
+                <View style={[StyleSheet.absoluteFill, { zIndex: 3, backgroundColor: 'black' }]}>
                     {isTrailerLoading && (
                         <ImageBackground
                             source={{ uri: thumbnail }}
-                            style={[StyleSheet.absoluteFill, styles.imageBackground, { zIndex: 3 }]}
+                            style={[StyleSheet.absoluteFill, styles.imageBackground, { zIndex: 4 }]}
                         >
                             <ActivityIndicator size="large" color="white" />
                         </ImageBackground>
@@ -64,6 +51,8 @@ export default function MediaHeader(props: MediaHeaderProps) {
                         style={StyleSheet.absoluteFill}
                         player={trailerPlayer}
                         onFirstFrameRender={() => setIsTrailerLoading(false)}
+                        nativeControls={false}
+                        contentFit="contain"
                     />
                 </View>
             )}
@@ -81,7 +70,7 @@ const styles = StyleSheet.create({
         opacity: 0.6,
     },
     closeIcon: {
-        zIndex: 4, // đảm bảo luôn nổi trên video
+        zIndex: 6, // Above all controls
         alignSelf: 'flex-end',
         padding: 10,
     },
