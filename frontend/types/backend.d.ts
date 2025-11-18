@@ -1,0 +1,101 @@
+export interface IBackendRes<T> {
+    statusCode: number | string;
+    message: string;
+    data?: T;
+    error?: any;
+}
+
+export interface IModelPaginate<T> {
+    pagination: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    };
+    result: T[];
+}
+
+export interface IAccount {
+    token: string;
+    user: {
+        id: string;
+        username: string;
+        email: string;
+        profileImage?: string;
+    };
+}
+
+export interface IUser {
+    id: string;
+    username: string;
+    email: string;
+    profileImage?: string;
+
+    uploadedMedias?: { type: string; title: string; releaseYear: number }[];
+    likedMedias?: { type: string; title: string; releaseYear: number }[];
+    savedMedias?: { type: string; title: string; releaseYear: number }[];
+    watchedMedias?: { type: string; title: string; releaseYear: number }[];
+
+    likedEpisodes?: { title: string; number: number }[];
+    savedEpisodes?: { title: string; number: number }[];
+    watchedEpisodes?: { title: string; number: number }[];
+
+    comments?: { episode: string; content: string }[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IMedia {
+    _id: string;
+    type: string;
+    title: string;
+    description: string;
+    releaseYear: number;
+    ageRestriction: string;
+    thumbnail?: string;
+    trailer?: string;
+
+    genres?: any[];
+    seasons?: any[];
+    reviews?: { user: string; rating: number; comment: string }[];
+    uploadedBy: { _id: string; username: string; email: string };
+
+    likes?: { _id: string; username: string }[];
+    saved?: { _id: string; username: string }[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface Season {
+    _id: string;
+    seasonName: string;
+    episodes: Episode[];
+}
+
+export interface IEpisode {
+    _id: string;
+    title: string;
+    description: string;
+    number: number;
+    duration: string;
+    thumbnail: string;
+    videoUrl: string;
+
+    likes?: number;
+    saved?: number;
+    comments?: { username: string; content: string }[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
+};
+
+export interface IReview {
+    _id: string;
+    user: { _id: string; username: string; email: string };
+    rating: number;
+    comment: string;
+    createdAt?: Date;
+    updatedAt?: Date;
+}
