@@ -21,7 +21,10 @@ export default function SubtitleOverlay({ text, isFullscreen }: SubtitleOverlayP
             pointerEvents="none"
         >
             <View style={styles.textContainer}>
-                <Text style={[styles.text, isFullscreen && styles.fullscreenText]}>
+                <Text 
+                    style={[styles.text, isFullscreen && styles.fullscreenText]}
+                    numberOfLines={2}
+                >
                     {text}
                 </Text>
             </View>
@@ -32,7 +35,7 @@ export default function SubtitleOverlay({ text, isFullscreen }: SubtitleOverlayP
 const styles = StyleSheet.create({
     container: {
         position: 'absolute',
-        bottom: 80, // Above inline controls (they're at bottom)
+        bottom: 10, // Near bottom of inline video
         left: 0,
         right: 0,
         alignItems: 'center',

@@ -2,6 +2,7 @@ import mediaList from '@/assets/data/mediaList.json';
 import MediaListItem from '@/app/components/MediaListItem';
 import MovieSeriesList from '@/app/components/MovieSeriesList';
 import TVSeriesList from '@/app/components/TVSeriesList';
+import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import { useAuthStore } from '@/store/useAuthStore';
 import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
@@ -49,6 +50,9 @@ export default function HomeScreen() {
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Your Next Watch - Chỉ hiển thị phim đang xem */}
+        <ContinueWatchingList />
+
         {/* Các list đặc biệt */}
         <View style={{ marginBottom: 10 }}>
           <MovieSeriesList />

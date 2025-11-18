@@ -30,26 +30,25 @@ export default function MediaDetails() {
         return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
     }
 
-    const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail, subtitles } =
+    const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail, subtitle } =
         mediaItem;
 
     // ====== Subtitle State ======
     const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
     const [currentSubtitle, setCurrentSubtitle] = useState<string>('');
     const [subtitlesEnabled, setSubtitlesEnabled] = useState<boolean>(true);
-    const [subtitleOffset, setSubtitleOffset] = useState<number>(0); // seconds to offset subtitle timing
     const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
     // Load subtitles if available
     useEffect(() => {
-        if (subtitles && subtitles.length > 0) {
+        if (subtitle) {
             const loadSubtitles = async () => {
-                const cues = await fetchAndParseSRT(subtitles[0].uri);
+                const cues = await fetchAndParseSRT(subtitle);
                 setSubtitleCues(cues);
             };
             loadSubtitles();
         }
-    }, [subtitles]);
+    }, [subtitle]);
 
     // ====== Season & Episodes ======
     const [selectedSeason, setSelectedSeason] = useState<string>(() => {
@@ -117,25 +116,12 @@ export default function MediaDetails() {
 
         const interval = setInterval(() => {
             const currentTime = mediaPlayer.currentTime ?? 0;
-            // Apply offset: if offset is positive, subtitle appears earlier
-            const adjustedTime = currentTime + subtitleOffset;
-            const subtitle = getCurrentSubtitle(subtitleCues, adjustedTime);
-            
-            // Debug log để kiểm tra timing
-            if (subtitle !== currentSubtitle) {
-                console.log('🎬 Subtitle Update:');
-                console.log('  Current Time:', currentTime.toFixed(2), 'seconds');
-                console.log('  Adjusted Time (with offset):', adjustedTime.toFixed(2), 'seconds');
-                console.log('  Offset:', subtitleOffset, 'seconds');
-                console.log('  Subtitle Text:', subtitle.substring(0, 50));
-                console.log('  Total Cues:', subtitleCues.length);
-            }
-            
+            const subtitle = getCurrentSubtitle(subtitleCues, currentTime);
             setCurrentSubtitle(subtitle);
         }, 250); // Changed from 100ms to 250ms to reduce lag
 
         return () => clearInterval(interval);
-    }, [mediaPlayer, subtitleCues, subtitlesEnabled, subtitleOffset, currentSubtitle]);
+    }, [mediaPlayer, subtitleCues, subtitlesEnabled]);
 
     // ====== Store tiến trình ======
     const saveProgress = usePlaybackStore((s) => s.setProgress);
@@ -366,11 +352,9 @@ export default function MediaDetails() {
                             player={mediaPlayer}
                             onFullscreen={() => setIsFullscreen(!isFullscreen)}
                             subtitlesEnabled={subtitlesEnabled}
-                            onToggleSubtitles={subtitles ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
+                            onToggleSubtitles={subtitle ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
                             showTrailer={showTrailer}
                             isFullscreen={isFullscreen}
-                            subtitleOffset={subtitleOffset}
-                            onSubtitleOffsetChange={(delta) => setSubtitleOffset(prev => prev + delta)}
                         />
                         {subtitlesEnabled && currentSubtitle && (
                             <SubtitleOverlay text={currentSubtitle} isFullscreen={isFullscreen} />

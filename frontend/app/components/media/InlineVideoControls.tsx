@@ -12,8 +12,6 @@ interface InlineVideoControlsProps {
     onToggleSubtitles?: () => void;
     showTrailer?: boolean;
     isFullscreen?: boolean;
-    subtitleOffset?: number;
-    onSubtitleOffsetChange?: (delta: number) => void;
 }
 
 export default function InlineVideoControls({
@@ -23,8 +21,6 @@ export default function InlineVideoControls({
     onToggleSubtitles,
     showTrailer = false,
     isFullscreen = false,
-    subtitleOffset = 0,
-    onSubtitleOffsetChange,
 }: InlineVideoControlsProps) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
@@ -112,38 +108,6 @@ export default function InlineVideoControls({
         <Pressable style={styles.container} onPress={toggleControls}>
             {showControls && (
                 <View style={styles.controlsOverlay}>
-                    {/* Top Controls */}
-                    <View style={styles.topControls}>
-                        {onToggleSubtitles && (
-                            <View style={styles.subtitleControls}>
-                                <CCButton
-                                    enabled={subtitlesEnabled}
-                                    onToggle={onToggleSubtitles}
-                                />
-                                {/* Subtitle Offset Controls */}
-                                {subtitlesEnabled && onSubtitleOffsetChange && (
-                                    <View style={styles.offsetControls}>
-                                        <Pressable 
-                                            onPress={() => onSubtitleOffsetChange(-0.5)}
-                                            style={styles.offsetButton}
-                                        >
-                                            <Text style={styles.offsetText}>-0.5s</Text>
-                                        </Pressable>
-                                        <Text style={styles.offsetValue}>
-                                            {subtitleOffset >= 0 ? '+' : ''}{subtitleOffset.toFixed(1)}s
-                                        </Text>
-                                        <Pressable 
-                                            onPress={() => onSubtitleOffsetChange(0.5)}
-                                            style={styles.offsetButton}
-                                        >
-                                            <Text style={styles.offsetText}>+0.5s</Text>
-                                        </Pressable>
-                                    </View>
-                                )}
-                            </View>
-                        )}
-                    </View>
-
                     {/* Center Controls */}
                     <View style={styles.centerControls}>
                         <Pressable onPress={seekBackward} style={styles.seekButton}>
@@ -165,8 +129,8 @@ export default function InlineVideoControls({
                         </Pressable>
                     </View>
 
-                    {/* Bottom Controls */}
-                    <View style={styles.bottomControls}>
+                    {/* Bottom Controls - Fixed at bottom */}
+                    <View style={styles.bottomControlsFixed}>
                         {/* Progress Bar */}
                         <Pressable 
                             style={styles.progressContainer}
@@ -186,10 +150,18 @@ export default function InlineVideoControls({
                                 {formatTime(currentTime)} / {formatTime(duration)}
                             </Text>
 
-                            <FullscreenButton
-                                isFullscreen={isFullscreen}
-                                onToggle={onFullscreen}
-                            />
+                            <View style={styles.rightControls}>
+                                {onToggleSubtitles && (
+                                    <CCButton
+                                        enabled={subtitlesEnabled}
+                                        onToggle={onToggleSubtitles}
+                                    />
+                                )}
+                                <FullscreenButton
+                                    isFullscreen={isFullscreen}
+                                    onToggle={onFullscreen}
+                                />
+                            </View>
                         </View>
                     </View>
                 </View>
@@ -206,7 +178,7 @@ const styles = StyleSheet.create({
     controlsOverlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.4)',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
         padding: 12,
     },
     topControls: {
@@ -268,6 +240,13 @@ const styles = StyleSheet.create({
         borderRadius: 50,
         padding: 16,
     },
+    bottomControlsFixed: {
+        position: 'absolute',
+        bottom: 12,
+        left: 12,
+        right: 12,
+        gap: 8,
+    },
     bottomControls: {
         gap: 8,
     },
@@ -290,6 +269,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
+    },
+    rightControls: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
     },
     timeText: {
         color: 'white',
