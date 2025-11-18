@@ -2,34 +2,100 @@
   {
     "id": "u-media-1",
     "type": "MOVIE",
-    "title": "Atlas Rising",
-    "description": "Một phi công thử nghiệm phát hiện dự án AI tuyệt mật đang chuyển hướng, buộc cô phải chọn giữa sự thật và lòng trung thành.",
+    "title": "Biệt Đội Báo Thù: Hồi Kết",
+    "description": "Các siêu anh hùng Marvel hợp lực du hành thời gian để đảo ngược cú búng tay của Thanos, cứu cả vũ trụ khỏi diệt vong.",
     "releaseDate": "2025-12-15",
     "ageRestriction": "13+",
-    "duration": 128,
-    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4"
+    "duration": 181,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/avengers.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Avenger+trailer.mp4"
   },
   {
     "id": "u-media-2",
     "type": "MOVIE",
-    "title": "City of Embers",
-    "description": "Ở một đô thị chìm trong bóng tối, hai người xa lạ hợp lực lần theo manh mối dẫn đến nguồn sáng đã mất.",
-    "releaseDate": "2026-01-20",
-    "ageRestriction": "16+",
-    "duration": 115,
-    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/shawshank%20trailer.mp4"
+    "title": "Mưa Đỏ",
+    "description": "Cơn mưa đỏ bí ẩn biến con người thành quái vật khát máu. Hai người sống sót phải hợp lực tìm ra nguồn gốc của đại dịch.",
+    "releaseDate": "2025-08-22",
+    "ageRestriction": "18+",
+    "duration": 110,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/mua_do.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/M%C6%AFA+%C4%90%E1%BB%8E+-+Official+Trailer+-+KH%E1%BB%9EI+CHI%E1%BA%BFU+22.08.2025.mp4"
   },
   {
     "id": "u-media-3",
-    "type": "TV_SERIES",
-    "title": "Ghost Protocol",
-    "description": "Một đội đặc nhiệm siêu nhiên truy lùng thực thể gây nhiễu trên toàn cầu. Mùa 1 dự kiến 8 tập.",
-    "releaseDate": "2026-02-10",
+    "type": "MOVIE",
+    "title": "Cô Dâu Ma",
+    "description": "Một gia đình bị ám bởi cô dâu ma trở về từ cõi chết để trả thù. Không lối thoát, không khoan nhượng.",
+    "releaseDate": "2025-08-15",
     "ageRestriction": "16+",
-    "nrOfSeasonsPlanned": 1,
-    "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
-    "trailer": "https://pub-5e4dcbbeaea74799aa05f02d17af0252.r2.dev/Maverick%20trailer.mp4"
+    "duration": 105,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/co_dau_ma.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/C%C3%94+D%C3%82U+MA+-+TEASER+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+15.08.2025.mp4"
+  },
+  {
+    "id": "u-media-4",
+    "type": "MOVIE",
+    "title": "Anh Trai Say Xe",
+    "description": "Chuyến đi chơi định mệnh của hội bạn thân bỗng trở thành chuỗi sự cố dở khóc dở cười chỉ vì anh trai say xe.",
+    "releaseDate": "2025-11-21",
+    "ageRestriction": "13+",
+    "duration": 118,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/anh_trai_say_xe.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ANH+TRAI+SAY+XE+-+Official+Trailer+-+KC+21.11.2025.mp4"
+  },
+  {
+  "id": "u-media-5",
+  "type": "MOVIE",
+  "title": "Ai Thương Ai Mến",
+  "description": "Miền Tây 1960. Hai chị em vượt qua bao thăng trầm cuộc đời, từ tuổi xuân rực rỡ đến tóc bạc răng long, chỉ còn lại tình thân sâu đậm giữa sông nước quê hương.",
+  "releaseDate": "2026-01-01",
+  "ageRestriction": "13+",
+  "duration": 125,
+  "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ai_thuong_ai_men.jpg",
+  "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/AI+TH%C6%AF%C6%A0NG+AI+M%E1%BA%BEN+-+1ST+LOOK+TRAILER+-+DKKC+01.01.2026.mp4"
+  },
+  {
+    "id": "u-media-6",
+    "type": "MOVIE",
+    "title": "Phi Vụ Động Trời 2",
+    "description": "Judy Hopps & Nick Wilde rời Zootopia, dấn thân vào phi vụ động trời mới với quy mô toàn cầu.",
+    "releaseDate": "2025-11-28",
+    "ageRestriction": "P",
+    "duration": 105,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/phi_vu_dong_troi_02.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Phi+V%E1%BB%A5+%C4%90%E1%BB%99ng+Tr%E1%BB%9Di+2+t%E1%BB%AB+Disney+-+Trailer+Cu%E1%BB%91i+C%C3%B9ng+-+D%E1%BB%B1+Ki%E1%BA%BFn+Kh%E1%BB%9Fi+Chi%E1%BA%BFu+28.11.2025.mp4"
+  },
+  {
+    "id": "u-media-7",
+    "type": "MOVIE",
+    "title": "SpongeBob: Lời Nguyền Hải Tặc",
+    "description": "SpongeBob cùng Patrick đối mặt với lời nguyền hải tặc cổ xưa, cuộc phiêu lưu đại dương điên rồ nhất từ trước đến nay.",
+    "releaseDate": "2025-12-19",
+    "ageRestriction": "P",
+    "duration": 92,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/spongebob.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/SPONGEBOB-+L%E1%BB%9CI+NGUY%E1%BB%80N+H%E1%BA%A2I+T%E1%BA%B6C+-+Teaser+Trailer+(2025).mp4"
+  },
+  {
+    "id": "u-media-8",
+    "type": "MOVIE",
+    "title": "Tafiti: Náo Loạn Sa Mạc",
+    "description": "Chú linh cẩu Tafiti dẫn đầu cuộc nổi loạn vui nhộn của muôn thú sa mạc chống lại kẻ săn trộm tàn ác.",
+    "releaseDate": "2025-12-25",
+    "ageRestriction": "P",
+    "duration": 95,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/tafiti.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Tafiti-+N%C3%A1o+Lo%E1%BA%A1n+Sa+M%E1%BA%A1c+-+Official+Trailer+-+L%E1%BB%93ng+Ti%E1%BA%BFng+-+Qu%C3%A2n+%C4%90i%E1%BB%87n+%E1%BA%A2nh.mp4"
+  },
+  {
+    "id": "u-media-9",
+    "type": "MOVIE",
+    "title": "Bẫy Tiên",
+    "description": "Nhóm bạn trẻ lạc vào rừng tiên, rơi vào bẫy chết người của những nữ tiên xinh đẹp nhưng đầy sát khí.",
+    "releaseDate": "2025-11-21",
+    "ageRestriction": "16+",
+    "duration": 115,
+    "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/bay_tien.jpg",
+    "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/B%E1%BA%AAY+TI%E1%BB%80N+-+OFFICIAL+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+21.11.2025.mp4"
   }
 ]
