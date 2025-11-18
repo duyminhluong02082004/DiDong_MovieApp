@@ -9,7 +9,8 @@
     "duration": 142,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie10.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Shawshank+Redemption+-+Official+Trailer+-+Warner+Bros.+Entertainment.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Shawshank+movie.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Shawshank+movie.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Shawshack+phude.srt"
   },
   {
     "id": "media-2",
