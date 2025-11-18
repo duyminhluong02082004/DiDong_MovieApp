@@ -3,27 +3,27 @@
     "id": "soon-1",
     "title": "Coming Soon",
     "data": [
-      { "id": "u-media-1", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg", "type": "MOVIE" },
-      { "id": "u-media-2", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg", "type": "MOVIE" },
-      { "id": "u-media-3", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg", "type": "TV_SERIES" }
+      { "id": "u-media-1", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/avengers.jpg", "type": "MOVIE" },
+      { "id": "u-media-2", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/mua_do.jpg", "type": "MOVIE" },
+      { "id": "u-media-3", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/co_dau_ma.jpg", "type": "TV_SERIES" }
     ]
   },
   {
     "id": "week-1",
     "title": "This Week",
     "data": [
-      { "id": "u-media-4", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie16.jpg", "type": "MOVIE" },
-      { "id": "u-media-5", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg", "type": "TV_SERIES" },
-      { "id": "u-media-6", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie18.jpg", "type": "MOVIE" }
+      { "id": "u-media-4", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/anh_trai_say_xe.jpg", "type": "MOVIE" },
+      { "id": "u-media-5", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ai_thuong_ai_men.jpg", "type": "TV_SERIES" },
+      { "id": "u-media-6", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/phi_vu_dong_troi_02.jpg", "type": "MOVIE" }
     ]
   },
   {
     "id": "hype-1",
     "title": "Worth the Hype",
     "data": [
-      { "id": "u-media-7", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie19.jpg", "type": "TV_SERIES" },
-      { "id": "u-media-8", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie20.jpg", "type": "MOVIE" },
-      { "id": "u-media-9", "image": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie21.jpg", "type": "MOVIE" }
+      { "id": "u-media-7", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/spongebob.jpg", "type": "TV_SERIES" },
+      { "id": "u-media-8", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/tafiti.jpg", "type": "MOVIE" },
+      { "id": "u-media-9", "image": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/bay_tien.jpg", "type": "MOVIE" }
     ]
   }
 ]
