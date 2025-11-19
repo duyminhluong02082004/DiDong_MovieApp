@@ -6,15 +6,15 @@ import { Episode } from '../components/types';
 
 type EpisodeListItemProps = {
     episode: Episode;
-    onPlayMediaPressed: (video?: string, episodeId?: string) => Promise<void>;
+    onPlayMediaPressed: (video?: string, episodeId?: string, episodeSubtitle?: string) => Promise<void>;
     isEpisodeLoading: boolean;
 };
 
 function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: EpisodeListItemProps) {
-    const { id, episodeThumbnail, episodeDescription, episodeTitle, episodeNumber, duration, videoUrl } = episode;
+    const { id, episodeThumbnail, episodeDescription, episodeTitle, episodeNumber, duration, videoUrl, subtitle } = episode;
 
     return (
-        <Pressable style={styles.container} onPress={() => onPlayMediaPressed(videoUrl, id)}>
+        <Pressable style={styles.container} onPress={() => onPlayMediaPressed(videoUrl, id, subtitle)}>
             <View style={styles.episodeContainer}>
                 <View style={styles.thumbWrapper}>
                     <Image

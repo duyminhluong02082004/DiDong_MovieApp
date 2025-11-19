@@ -26,6 +26,7 @@ export type Episode = {
     duration: number;
     episodeThumbnail: string;
     videoUrl: string;
+    subtitle?: string;
     subtitles?: Subtitle[];
 };
 

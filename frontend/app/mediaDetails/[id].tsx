@@ -38,17 +38,21 @@ export default function MediaDetails() {
     const [currentSubtitle, setCurrentSubtitle] = useState<string>('');
     const [subtitlesEnabled, setSubtitlesEnabled] = useState<boolean>(true);
     const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+    const [currentSubtitleUrl, setCurrentSubtitleUrl] = useState<string | undefined>(undefined);
 
-    // Load subtitles if available
+    // Load subtitles if available (for MOVIE or current episode)
     useEffect(() => {
-        if (subtitle) {
+        const subtitleToLoad = currentSubtitleUrl || subtitle;
+        if (subtitleToLoad) {
             const loadSubtitles = async () => {
-                const cues = await fetchAndParseSRT(subtitle);
+                const cues = await fetchAndParseSRT(subtitleToLoad);
                 setSubtitleCues(cues);
             };
             loadSubtitles();
+        } else {
+            setSubtitleCues([]);
         }
-    }, [subtitle]);
+    }, [currentSubtitleUrl, subtitle]);
 
     // ====== Season & Episodes ======
     const [selectedSeason, setSelectedSeason] = useState<string>(() => {
@@ -223,7 +227,7 @@ export default function MediaDetails() {
     const [isSwitching, setIsSwitching] = useState(false);
 
     const onPlayMediaPressed = useCallback(
-        async (video?: string, episodeId?: string) => {
+        async (video?: string, episodeId?: string, episodeSubtitle?: string) => {
             if (isSwitching) return; // tránh replaceAsync chồng nhau khi người dùng bấm liên tục
 
             // 1) Ẩn trailer và pause nó (không lưu trailer)
@@ -234,6 +238,7 @@ export default function MediaDetails() {
             if (video && episodeId) {
                 setIsSwitching(true);
                 setCurrentEpisodeId(episodeId);
+                setCurrentSubtitleUrl(episodeSubtitle);
                 try {
                     await mediaPlayer.replaceAsync(video);
                 } finally {
@@ -241,23 +246,27 @@ export default function MediaDetails() {
                 }
             } else if (type === 'TV_SERIES') {
                 // Ấn nút "Play" khi đang ở series: play tập đầu của season đang chọn (lấy từ ref để không làm callback re-create)
-                const { id: epId, url: epUrl } = firstEpRef.current;
-                if (epId && epUrl) {
+                const firstEp = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
+                if (firstEp) {
                     setIsSwitching(true);
-                    setCurrentEpisodeId(epId);
+                    setCurrentEpisodeId(firstEp.id);
+                    setCurrentSubtitleUrl(firstEp.subtitle);
                     try {
-                        await mediaPlayer.replaceAsync(epUrl);
+                        await mediaPlayer.replaceAsync(firstEp.videoUrl);
                     } finally {
                         setIsSwitching(false);
                     }
                 }
+            } else {
+                // MOVIE: reset subtitle URL về undefined để dùng subtitle từ mediaItem
+                setCurrentSubtitleUrl(undefined);
             }
 
             // 3) Fullscreen + play media chính
             setIsFullscreen(true);
             mediaPlayer.play();
         },
-        [trailerPlayer, mediaPlayer, type, isSwitching],
+        [trailerPlayer, mediaPlayer, type, isSwitching, seasonEpisodes, seasons],
     );
 
     // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
@@ -352,7 +361,7 @@ export default function MediaDetails() {
                             player={mediaPlayer}
                             onFullscreen={() => setIsFullscreen(!isFullscreen)}
                             subtitlesEnabled={subtitlesEnabled}
-                            onToggleSubtitles={subtitle ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
+                            onToggleSubtitles={(subtitle || currentSubtitleUrl) ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
                             showTrailer={showTrailer}
                             isFullscreen={isFullscreen}
                         />
