@@ -3,6 +3,8 @@ import { Image } from 'expo-image';
 import React, { memo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Episode } from '../components/types';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { getEpisodeTranslation } from '@/utils/mediaTranslationHelpers';
 
 type EpisodeListItemProps = {
     episode: Episode;
@@ -12,6 +14,12 @@ type EpisodeListItemProps = {
 
 function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: EpisodeListItemProps) {
     const { id, episodeThumbnail, episodeDescription, episodeTitle, episodeNumber, duration, videoUrl, subtitle } = episode;
+    const { language } = useLanguageStore();
+    
+    // Get translated episode content
+    const episodeTranslation = getEpisodeTranslation(id, language);
+    const translatedTitle = episodeTranslation.title || episodeTitle;
+    const translatedDescription = episodeTranslation.description || episodeDescription;
 
     return (
         <Pressable style={styles.container} onPress={() => onPlayMediaPressed(videoUrl, id, subtitle)}>
@@ -39,14 +47,14 @@ function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: 
                 <View style={{ gap: 2, flex: 1 }}>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
                         <Text style={styles.episodeText}>{episodeNumber}. </Text>
-                        <Text style={styles.episodeText}>{episodeTitle}</Text>
+                        <Text style={styles.episodeText}>{translatedTitle}</Text>
                     </View>
                     <Text style={styles.duration}>{duration}m</Text>
                 </View>
             </View>
             {/* Giới hạn số dòng để chiều cao gần như cố định hơn (giúp list mượt) */}
             <Text style={styles.description} numberOfLines={3}>
-                {episodeDescription}
+                {translatedDescription}
             </Text>
         </Pressable>
     );

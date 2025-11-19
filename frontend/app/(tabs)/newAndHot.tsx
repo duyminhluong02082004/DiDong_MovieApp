@@ -3,6 +3,9 @@ import React, { useCallback } from 'react';
 import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import upcomingList from '@/assets/data/upcomingList.json';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
+import { getSectionTitle } from '@/utils/sectionTitleMapper';
 
 // Kiểu item kỳ vọng cho FlatList
 type UpcomingItem = { id: string; image: string; type: 'MOVIE' | 'TV_SERIES' };
@@ -17,6 +20,8 @@ const normalize = (arr: any[]): UpcomingItem[] =>
 
 export default function NewsAndHotScreen() {
   const router = useRouter();
+  const { language } = useLanguageStore();
+  const t = translations[language];
 
   const renderCard = useCallback(
     ({ item }: { item: UpcomingItem }) => (
@@ -25,7 +30,7 @@ export default function NewsAndHotScreen() {
         style={styles.posterWrap}
         android_ripple={{ color: 'rgba(255,255,255,0.15)' }}
         accessibilityRole="button"
-        accessibilityLabel={`Xem chi tiết ${item.type === 'TV_SERIES' ? 'series' : 'movie'}`}
+        accessibilityLabel={`${t.viewDetails} ${item.type === 'TV_SERIES' ? 'series' : 'movie'}`}
       >
         <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
         <View style={styles.badge}>
@@ -40,13 +45,13 @@ export default function NewsAndHotScreen() {
     <View style={{ flex: 1 }}>
       <View style={styles.header}>
         <Text style={styles.title}>New & Hot</Text>
-        <Text style={styles.subtitle}>Các bộ phim sắp ra mắt – xem trailer & tóm tắt</Text>
+        <Text style={styles.subtitle}>{t.upcomingSubtitle}</Text>
       </View>
 
       <ScrollView>
         {upcomingList.map((section) => (
           <View key={section.id} style={{ marginBottom: 10 }}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <Text style={styles.sectionTitle}>{getSectionTitle(section.title, language)}</Text>
             <FlatList
               horizontal
               data={normalize(section.data)}               // ← SỬA: chuẩn hoá dữ liệu trước khi truyền

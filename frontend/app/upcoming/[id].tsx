@@ -1,14 +1,16 @@
 // app/upcoming/[id].tsx
 import { useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import upcomingDetailedList from '@/assets/data/upcomingDetailedList.json';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useVideoPlayer } from 'expo-video';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
+import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 
 // dùng đúng các component bạn đã có
 import MediaHeader from '@/app/components/media/MediaHeader';
-import MediaInfo from '@/app/components/media/MediaInfo';
 
 type UpcomingItem = {
   id: string;
@@ -25,6 +27,8 @@ type UpcomingItem = {
 
 export default function UpcomingDetails() {
   const { id } = useLocalSearchParams();
+  const { language } = useLanguageStore();
+  const t = translations[language];
 
   // Lấy item sắp ra mắt
   const mediaItem = useMemo<UpcomingItem | undefined>(
@@ -36,9 +40,12 @@ export default function UpcomingDetails() {
     return <Text style={{ color: 'white', padding: 16 }}>Upcoming item not found.</Text>;
   }
 
+  // Get translated content
+  const mediaTranslation = getMediaTranslation(mediaItem.id, language);
+  const title = mediaTranslation.title || mediaItem.title;
+  const description = mediaTranslation.description || mediaItem.description;
+
   const {
-    title,
-    description,
     type,
     releaseDate,
     ageRestriction = '13+',
@@ -53,22 +60,14 @@ export default function UpcomingDetails() {
     (releaseDate ? new Date(releaseDate).getFullYear() : undefined) ?? new Date().getFullYear();
 
   // ===== Video setup =====
-  const videoViewRef = useRef<VideoView | null>(null);
-
-  // Với "Upcoming", chỉ có trailer -> tạo 2 player cùng source:
-  // - trailerPlayer: hiển thị lớp "trailer" trên cùng (overlay), có thể auto-play
-  // - mediaPlayer: player phía dưới (inline), sẽ phát khi bấm "Play" để fullscreen
+  // Với "Upcoming", chỉ có trailer -> tạo player cho trailer
+  // Với "Upcoming", chỉ có trailer -> tạo player cho trailer
   const trailerPlayer = useVideoPlayer(trailer, (p) => {
     p.showNowPlayingNotification = false;
     p.currentTime = 0;
-    // không autoplay ở đây; sẽ play khi showTrailer = true trong effect bên dưới
   });
 
-  const mediaPlayer = useVideoPlayer(trailer, (p) => {
-    p.showNowPlayingNotification = true;
-  });
-
-  const [showTrailer, setShowTrailer] = useState(true);
+  const [showTrailer] = useState(true);
 
   // Autoplay trailer khi đang hiển thị overlay
   useEffect(() => {
@@ -79,16 +78,6 @@ export default function UpcomingDetails() {
     }
   }, [showTrailer, trailerPlayer]);
 
-  // Hành vi nút Play: ẩn trailer overlay -> fullscreen + play (mediaPlayer)
-  const onPlayMediaPressed = async () => {
-    setShowTrailer(false);   // MediaHeader sẽ pause trailer qua onExitFullscreen
-    trailerPlayer.pause();
-
-    // Phát trailer bằng mediaPlayer ở dưới và vào fullscreen
-    videoViewRef.current?.enterFullscreen();
-    mediaPlayer.play();
-  };
-
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
@@ -96,35 +85,33 @@ export default function UpcomingDetails() {
         <MediaHeader
           thumbnail={thumbnail}
           trailerPlayer={trailerPlayer}
-          mediaPlayer={mediaPlayer}
-          videoViewRef={videoViewRef}
           showTrailer={showTrailer}
-          onExitFullscreen={() => setShowTrailer(true)} // khi thoát fullscreen -> đảm bảo trailer ẩn
         />
 
-        {/* Thông tin + Play */}
+        {/* Thông tin - không có nút Play */}
         <View style={{ paddingHorizontal: 12, paddingTop: 10 }}>
-          <MediaInfo
-            title={title}
-            releaseYear={releaseYear}
-            ageRestriction={ageRestriction}
-            duration={duration}
-            description={description}
-            type={type}
-            nrOfSeasons={nrOfSeasonsPlanned}
-            onPlayMediaPressed={onPlayMediaPressed}
-          />
+          <Text style={styles.title}>{title}</Text>
+
+          <View style={styles.headerContainer}>
+            <Text style={styles.metaInfoText}>{releaseYear}</Text>
+            <Text style={styles.age}>{ageRestriction}</Text>
+            <Text style={styles.metaInfoText}>
+              {type === 'MOVIE' ? `${duration}min` : `${nrOfSeasonsPlanned} seasons`}
+            </Text>
+          </View>
+
+          <Text style={styles.description}>{description}</Text>
 
           {/* Thêm thông tin phát hành */}
           {releaseDate && (
             <View style={styles.metaWrap}>
-              <Text style={styles.metaLabel}>Ra mắt: </Text>
+              <Text style={styles.metaLabel}>{t.release}</Text>
               <Text style={styles.metaValue}>{releaseDate}</Text>
             </View>
           )}
 
           <Text style={styles.note}>
-            Lưu ý: Mục "Sắp ra mắt" chỉ cho phép xem trailer và mô tả. Không có video full.
+            {t.upcomingNote}
           </Text>
         </View>
       </ScrollView>
@@ -133,6 +120,33 @@ export default function UpcomingDetails() {
 }
 
 const styles = StyleSheet.create({
+  title: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    marginBottom: 8,
+  },
+  headerContainer: {
+    flexDirection: 'row',
+    gap: 5,
+    marginBottom: 10,
+  },
+  metaInfoText: {
+    color: 'white',
+    fontSize: 12,
+  },
+  age: {
+    color: 'white',
+    fontSize: 9,
+    padding: 2,
+    backgroundColor: '#636363',
+    borderRadius: 2,
+  },
+  description: {
+    color: 'white',
+    marginBottom: 10,
+  },
   metaWrap: { flexDirection: 'row', gap: 6, marginTop: 8 },
   metaLabel: { color: 'lightgrey' },
   metaValue: { color: 'white', fontWeight: '600' },

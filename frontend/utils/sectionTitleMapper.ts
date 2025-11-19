@@ -1,0 +1,24 @@
+import { translations } from './translations';
+
+type Language = 'en' | 'vi';
+
+/**
+ * Maps section titles from JSON data files to their translated versions
+ */
+export const getSectionTitle = (originalTitle: string, language: Language): string => {
+    const t = translations[language];
+    
+    // Map for mediaList.json sections
+    const titleMap: { [key: string]: string } = {
+        'Oscar Films': t.oscarFilms,
+        'Bingeworthy TV Shows': t.bingeworthyTVShows,
+        "Today's Picks for You": t.todaysPicksForYou,
+        
+        // Map for upcomingList.json sections
+        'Coming Soon': t.comingSoon,
+        'This Week': t.thisWeek,
+        'Worth the Hype': t.worthTheHype,
+    };
+    
+    return titleMap[originalTitle] || originalTitle;
+};

@@ -12,6 +12,8 @@ import InlineVideoControls from '../components/media/InlineVideoControls';
 import SubtitleOverlay from '../components/media/SubtitleOverlay';
 import { Episode } from '../components/types';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { getMediaTranslation, getEpisodeTranslation } from '@/utils/mediaTranslationHelpers';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
@@ -22,6 +24,7 @@ import { fetchAndParseSRT, getCurrentSubtitle, SubtitleCue } from '@/utils/srtPa
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
     const { user } = useAuthStore();
+    const { language } = useLanguageStore();
 
     // ====== Lấy mediaItem theo id ======
     const mediaItem = useMemo(() => mediaDetailedList.find((media) => media.id === id), [id]);
@@ -30,7 +33,12 @@ export default function MediaDetails() {
         return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
     }
 
-    const { title, releaseYear, ageRestriction, duration, description, type, seasons, trailer, videoUrl, thumbnail, subtitle } =
+    // Get translated content
+    const mediaTranslation = getMediaTranslation(mediaItem.id, language);
+    const title = mediaTranslation.title || mediaItem.title;
+    const description = mediaTranslation.description || mediaItem.description;
+
+    const { releaseYear, ageRestriction, duration, type, seasons, trailer, videoUrl, thumbnail, subtitle } =
         mediaItem;
 
     // ====== Subtitle State ======

@@ -1,4 +1,6 @@
 import { useMediaStore } from '@/store/useMediaStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Link } from 'expo-router';
 import React, { useEffect, useCallback } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +10,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 export default function MovieSeriesList() {
   const { movieSeries, getMovieSeries } = useMediaStore();
   const { user } = useAuthStore();
+  const { language } = useLanguageStore();
+  const t = translations[language];
   const getPercentForMedia = usePlaybackStore((s) => s.getPercentForMedia);
 
   useEffect(() => {
@@ -61,7 +65,7 @@ export default function MovieSeriesList() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Movies</Text>
+      <Text style={styles.sectionTitle}>{t.moviesSectionTitle}</Text>
       <FlatList
         horizontal
         data={movieSeries}

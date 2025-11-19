@@ -1,10 +1,14 @@
 import { useMediaStore } from '@/store/useMediaStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 export default function ReviewList({ mediaId }: { mediaId: string }) {
     const { reviews, getReviewsByMediaId } = useMediaStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -23,7 +27,7 @@ export default function ReviewList({ mediaId }: { mediaId: string }) {
         return (
             <View style={{ alignItems: 'center', marginTop: 10 }}>
                 <Ionicons name="chatbubble-outline" size={30} color="#888" />
-                <Text style={{ color: '#aaa', marginTop: 6, fontStyle: 'italic' }}>Chưa có đánh giá nào</Text>
+                <Text style={{ color: '#aaa', marginTop: 6, fontStyle: 'italic' }}>{t.noReviews}</Text>
             </View>
         );
     }

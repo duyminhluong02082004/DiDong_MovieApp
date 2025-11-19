@@ -1,0 +1,114 @@
+export const translations = {
+    en: {
+        // Home Screen
+        discoverSubtitle: 'Discover movies, series and your favorites',
+        
+        // New & Hot
+        upcomingSubtitle: 'Upcoming movies – watch trailers & summaries',
+        
+        // Reviews
+        noReviews: 'No reviews yet',
+        
+        // Upcoming Details
+        release: 'Release: ',
+        upcomingNote: 'Note: "Upcoming" section only allows viewing trailers and descriptions. No full video available.',
+        
+        // Profile
+        loggedOut: 'Logged Out',
+        loggedOutMessage: 'You have been successfully logged out.',
+        notLoggedIn: 'You are not logged in',
+        editProfile: 'Edit Profile',
+        logout: 'Logout',
+        login: 'Login',
+        language: 'Language',
+        english: 'English',
+        vietnamese: 'Vietnamese',
+        
+        // Continue Watching
+        yourNextWatch: 'Your Next Watch',
+        
+        // Media Info
+        seasons: 'seasons',
+        play: 'Play',
+        
+        // Filter
+        all: 'All',
+        tvShows: 'TV Shows',
+        movies: 'Movies',
+        categories: 'Categories',
+        
+        // Section Titles
+        moviesSectionTitle: 'Movies',
+        tvSeriesSectionTitle: 'TV Series',
+        series: 'Series',
+        
+        // Media List Sections (mediaList.json)
+        oscarFilms: 'Oscar Films',
+        bingeworthyTVShows: 'Bingeworthy TV Shows',
+        todaysPicksForYou: "Today's Picks for You",
+        
+        // Upcoming List Sections (upcomingList.json)
+        comingSoon: 'Coming Soon',
+        thisWeek: 'This Week',
+        worthTheHype: 'Worth the Hype',
+        
+        // Accessibility
+        viewDetails: 'View details',
+    },
+    vi: {
+        // Home Screen
+        discoverSubtitle: 'Khám phá phim, series và danh mục yêu thích',
+        
+        // New & Hot
+        upcomingSubtitle: 'Các bộ phim sắp ra mắt – xem trailer & tóm tắt',
+        
+        // Reviews
+        noReviews: 'Chưa có đánh giá nào',
+        
+        // Upcoming Details
+        release: 'Ra mắt: ',
+        upcomingNote: 'Lưu ý: Mục "Sắp ra mắt" chỉ cho phép xem trailer và mô tả. Không có video full.',
+        
+        // Profile
+        loggedOut: 'Đã đăng xuất',
+        loggedOutMessage: 'Bạn đã đăng xuất thành công.',
+        notLoggedIn: 'Bạn chưa đăng nhập',
+        editProfile: 'Chỉnh sửa hồ sơ',
+        logout: 'Đăng xuất',
+        login: 'Đăng nhập',
+        language: 'Ngôn ngữ',
+        english: 'Tiếng Anh',
+        vietnamese: 'Tiếng Việt',
+        
+        // Continue Watching
+        yourNextWatch: 'Xem tiếp',
+        
+        // Media Info
+        seasons: 'mùa',
+        play: 'Phát',
+        
+        // Filter
+        all: 'Tất cả',
+        tvShows: 'Chương trình TV',
+        movies: 'Phim',
+        categories: 'Thể loại',
+        
+        // Section Titles
+        moviesSectionTitle: 'Phim',
+        tvSeriesSectionTitle: 'Phim bộ',
+        series: 'Phim bộ',
+        
+        // Media List Sections (mediaList.json)
+        oscarFilms: 'Phim đoạt giải Oscar',
+        bingeworthyTVShows: 'Phim bộ đáng xem',
+        todaysPicksForYou: 'Gợi ý hôm nay',
+        
+        // Upcoming List Sections (upcomingList.json)
+        comingSoon: 'Sắp ra mắt',
+        thisWeek: 'Tuần này',
+        worthTheHype: 'Đáng mong đợi',
+        
+        // Accessibility
+        viewDetails: 'Xem chi tiết',
+    }
+};

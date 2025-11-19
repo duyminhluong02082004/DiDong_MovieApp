@@ -4,6 +4,9 @@ import MovieSeriesList from '@/app/components/MovieSeriesList';
 import TVSeriesList from '@/app/components/TVSeriesList';
 import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
+import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -19,6 +22,8 @@ const normalize = (arr: any[]) =>
 
 export default function HomeScreen() {
   const { user } = useAuthStore();
+  const { language } = useLanguageStore();
+  const t = translations[language];
   const [filterText, setFilterText] = useState<string>('All');
 
   const handleFilterPress = (text: string) => {
@@ -33,15 +38,20 @@ export default function HomeScreen() {
           <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
           <Feather name="search" size={22} color="white" />
         </View>
-        <Text style={styles.subtitle}>Khám phá phim, series và danh mục yêu thích</Text>
+        <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
 
         {/* Filter buttons */}
         <View style={styles.filterContainer}>
-          {['All', 'TV Shows', 'Movies', 'Categories'].map((label) => (
+          {[
+            { key: 'All', label: t.all },
+            { key: 'TV Shows', label: t.tvShows },
+            { key: 'Movies', label: t.movies },
+            { key: 'Categories', label: t.categories }
+          ].map(({ key, label }) => (
             <Text
-              key={label}
-              style={[styles.filterText, filterText === label && styles.filterTextActive]}
-              onPress={() => handleFilterPress(label)}
+              key={key}
+              style={[styles.filterText, filterText === key && styles.filterTextActive]}
+              onPress={() => handleFilterPress(key)}
             >
               {label}
             </Text>
@@ -62,7 +72,7 @@ export default function HomeScreen() {
         {/* Danh sách media theo section */}
         {mediaList.map((section) => (
           <View key={section.id} style={{ marginBottom: 16 }}>
-            <Text style={styles.sectionTitle}>{section.title}</Text>
+            <Text style={styles.sectionTitle}>{getSectionTitle(section.title, language)}</Text>
             <FlatList
               horizontal
               data={normalize(section.data)}
