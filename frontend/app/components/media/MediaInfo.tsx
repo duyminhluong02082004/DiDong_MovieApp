@@ -1,4 +1,6 @@
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -17,6 +19,8 @@ type MediaInfoProps = {
 export default function MediaInfo(props: MediaInfoProps) {
     const { title, releaseYear, ageRestriction, duration, description, type, nrOfSeasons, onPlayMediaPressed } = props;
     const { user } = useAuthStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
     const router = useRouter();
 
     return (
@@ -27,7 +31,7 @@ export default function MediaInfo(props: MediaInfoProps) {
                 <Text style={styles.metaInfoText}>{releaseYear}</Text>
                 <Text style={styles.age}>{ageRestriction}</Text>
                 <Text style={styles.metaInfoText}>
-                    {type === 'MOVIE' ? `${duration}min` : `${nrOfSeasons} seasons`}
+                    {type === 'MOVIE' ? `${duration}min` : `${nrOfSeasons} ${t.seasons}`}
                 </Text>
             </View>
 
@@ -45,7 +49,7 @@ export default function MediaInfo(props: MediaInfoProps) {
             >
                 <FontAwesome name={user ? 'play' : 'sign-in'} size={20} color={user ? 'black' : 'white'} />
                 <Text style={[{ fontWeight: '600' }, { color: user ? 'black' : 'white' }]}>
-                    {user ? 'Play' : 'Login'}
+                    {user ? t.play : t.login}
                 </Text>
             </Pressable>
         </View>

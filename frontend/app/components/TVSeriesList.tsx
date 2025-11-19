@@ -1,10 +1,14 @@
 import { useMediaStore } from '@/store/useMediaStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Link } from 'expo-router';
 import React, { useEffect } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function TVSeriesList() {
   const { tvSeries, getTVSeries } = useMediaStore();
+  const { language } = useLanguageStore();
+  const t = translations[language];
 
   useEffect(() => {
     getTVSeries(1, 6);
@@ -22,11 +26,11 @@ export default function TVSeriesList() {
         style={styles.posterWrap}
         android_ripple={{ color: 'rgba(255,255,255,0.15)' }}
         accessibilityRole="button"
-        accessibilityLabel={`Xem chi tiết ${mediaItem.title || 'TV series'}`}
+        accessibilityLabel={`${t.viewDetails} ${mediaItem.title || 'TV series'}`}
       >
         <Image source={{ uri: mediaItem.thumbnail }} style={styles.poster} resizeMode="cover" />
         <View style={styles.badge}>
-          <Text style={styles.badgeText}>Series</Text>
+          <Text style={styles.badgeText}>{t.series}</Text>
         </View>
       </Pressable>
     </Link>
@@ -34,7 +38,7 @@ export default function TVSeriesList() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>TV Series</Text>
+      <Text style={styles.sectionTitle}>{t.tvSeriesSectionTitle}</Text>
       <FlatList
         horizontal
         data={tvSeries}

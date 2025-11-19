@@ -1,5 +1,7 @@
 import { usePlaybackStore } from '@/store/usePlaybackStore';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Link } from 'expo-router';
 import React, { useMemo } from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +9,8 @@ import mediaDetailedList from '@/assets/data/mediaDetailedList.json';
 
 export default function ContinueWatchingList() {
   const { user } = useAuthStore();
+  const { language } = useLanguageStore();
+  const t = translations[language];
   const progressMap = usePlaybackStore((s) => s.progressMap);
   const getPercentForMedia = usePlaybackStore((s) => s.getPercentForMedia);
 
@@ -57,7 +61,7 @@ export default function ContinueWatchingList() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.sectionTitle}>Your Next Watch</Text>
+      <Text style={styles.sectionTitle}>{t.yourNextWatch}</Text>
       <FlatList
         horizontal
         data={continueWatchingItems}
