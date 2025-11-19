@@ -7,9 +7,10 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 type MediaListItemProps = {
   mediaItem: MediaListData;
+  showProgress?: boolean; // Thêm prop để control hiển thị progress bar
 };
 
-export default function MediaListItem({ mediaItem }: MediaListItemProps) {
+export default function MediaListItem({ mediaItem, showProgress = false }: MediaListItemProps) {
   const percent = usePlaybackStore(
     (s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any)
   );
@@ -39,8 +40,8 @@ export default function MediaListItem({ mediaItem }: MediaListItemProps) {
           </View>
         )}
 
-        {/* Progress bar */}
-        {percent > 0 && user && (
+        {/* Progress bar - Chỉ hiển thị khi showProgress = true */}
+        {showProgress && percent > 0 && user && (
           <View style={localStyles.progressContainer}>
             <View
               style={{
