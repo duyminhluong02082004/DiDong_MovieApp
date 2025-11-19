@@ -24,6 +24,9 @@ export default function SubtitleOverlay({ text, isFullscreen }: SubtitleOverlayP
                 <Text 
                     style={[styles.text, isFullscreen && styles.fullscreenText]}
                     numberOfLines={2}
+                    ellipsizeMode="clip"
+                    adjustsFontSizeToFit
+                    minimumFontScale={0.8}
                 >
                     {text}
                 </Text>
@@ -56,10 +59,12 @@ const styles = StyleSheet.create({
         color: 'white',
         fontSize: 16,
         textAlign: 'center',
-        lineHeight: 22,
+        lineHeight: 24,
+        fontWeight: '600',
     },
     fullscreenText: {
         fontSize: 20,
-        lineHeight: 28,
+        lineHeight: 30,
+        fontWeight: '600',
     },
 });
