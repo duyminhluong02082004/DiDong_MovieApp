@@ -22,7 +22,8 @@
     "duration": 131,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie11.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Top+Gun-+Maverick+-+Official+Trailer+(2022)+-+Paramount+Pictures.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Phi+C%C3%B4ng+Si%C3%AAu+%C4%90%E1%BA%B3ng-+Maverick.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Phi+C%C3%B4ng+Si%C3%AAu+%C4%90%E1%BA%B3ng-+Maverick.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Top.Gun.Maverick.2022.1080p.WEB-DL.DDP5.1.Atmos.H.264-CMRG.srt"
   },
   {
     "id": "media-3",
@@ -34,7 +35,8 @@
     "duration": 155,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie12.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/GLADIATOR+-+Official+Trailer+-+Paramount+Movies.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Gladator+movie.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Gladator+movie.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Gladiator+(2000)+Extended+Cut+1080p.srt"
   },
   {
     "id": "media-4",
@@ -46,7 +48,8 @@
     "duration": 148,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie(1).mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie(1).mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Inception+2010+Hybrid+1080p+UHD+BluRay+DD+5+1+DV+HDR+x265-HiDt.srt"
   },
   {
     "id": "media-5",
@@ -58,7 +61,8 @@
     "duration": 178,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+(1995)+Trailer+%231+-+Movieclips+Classic+Trailers.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+movie.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+movie.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Braveheart.1995.UHD.BluRay.2160p.HEVC.REMUX.TrueHD.Atmos.7.1.%2B.DTS-HD.MA.7.1.-.DOLBY.VISION.srt"
   },
   {
     "id": "media-6",
@@ -70,7 +74,8 @@
     "duration": 100,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Hangover+-+Official+Trailer+%5BHD%5D.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+hangover+movie.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hangover+novietsub.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Hangover.2009.Theatrical.Cut.720p.BluRay.x264-HDxT.srt"
   },
   {
     "id": "media-7",
@@ -92,7 +97,8 @@
             "episodeNumber": 1,
             "duration": 81,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep4.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Last.of.Us.S01E01.Episode.1.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-SMURF.vie.srt"
           },
           {
             "id": "the-last-of-us-s1e1-s1e2",
@@ -101,7 +107,8 @@
             "episodeNumber": 2,
             "duration": 53,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep5.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Last.of.Us.S01E02.Infected.1080p.HMAX.WEB-DL.DDP5.1.Atmos.H.264-playWEB.vie.srt"
           }
         ]
       },
@@ -115,7 +122,8 @@
             "episodeNumber": 1,
             "duration": 59,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep6.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p1s2.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The+Last+of+Us+S02E01+HBO.vi.srt"
           },
           {
             "id": "the-last-of-us-s1e1-s2e2",
@@ -124,7 +132,8 @@
             "episodeNumber": 2,
             "duration": 57,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/ep7.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+last+of+us+p2s2.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/the.last.of.us.s02e02.1080p.web.h264-successfulcrab.srt"
           }
         ]
       }
@@ -150,7 +159,8 @@
             "episodeNumber": 1,
             "duration": 44,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+mirror+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Blackmirror+novietsub.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Black.Mirror.S01.The.National.Anthem.WEBRip.Netflix.vi.srt"
           },
           {
             "id": "black-miror-s1e2",
@@ -159,7 +169,8 @@
             "episodeNumber": 2,
             "duration": 62,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+mirror+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+mirror+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Black.Mirror.S01.Fifteen.Million.Merits.WEBRip.Netflix.vi.srt"
           }
         ]
       }
@@ -185,7 +196,8 @@
             "episodeNumber": 1,
             "duration": 47,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Stranger.Things.S01E01.720p.BRRip.MkvCage.srt"
           },
           {
             "id": "stranger-things-s1e2",
@@ -194,7 +206,8 @@
             "episodeNumber": 2,
             "duration": 55,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Stranger.Things.S01E02.720p.WEBRip.x264-SKGTV.CaveTeam.srt"
           }
         ]
       },
@@ -208,7 +221,8 @@
             "episodeNumber": 1,
             "duration": 48,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s2.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+things+p1s2.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Stranger.Things.S02E01.Vietsub-BlogDaoLeMinh.srt"
           }
         ]
       }
@@ -234,7 +248,8 @@
             "episodeNumber": 1,
             "duration": 57,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p1s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Narcos.S01E01.Descenso.1080p.10bit.BluRay.AAC5.1.HEVC-Vyndros.srt"
           },
           {
             "id": "narcos-s1e2",
@@ -243,7 +258,8 @@
             "episodeNumber": 2,
             "duration": 46,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Nacos+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Narcos.S01E02.WEBRip.Netflix.vi.srt"
           }
         ]
       }
@@ -269,7 +285,8 @@
             "episodeNumber": 1,
             "duration": 58,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p1s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Breaking.Bad.S01E01.Pilot.WEBRip.Netflix.vi.srt"
           },
           {
             "id": "breaking-bad-s1e2",
@@ -278,7 +295,8 @@
             "episodeNumber": 2,
             "duration": 48,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+bad+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Breaking.Bad.S01E02.The.Cat's.in.the.Bag.WEBRip.Netflix.vi.srt"
           }
         ]
       }
@@ -294,7 +312,8 @@
     "duration": 175,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/THE+GODFATHER+-+50th+Anniversary+Trailer+-+Paramount+Pictures+-+YouTube.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Godfather+movie.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Godfather+movie.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Godfather.1972.NF.WEBRip.vi.srt"
   },
   {
     "id": "media-13",
@@ -316,7 +335,8 @@
             "episodeNumber": 1,
             "duration": 59,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p1s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p1s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Sopranos.S01E01.720p.BluRay.DD5.1.x264-DON.srt"
           },
           {
             "id": "sopranos-s1e2",
@@ -325,7 +345,8 @@
             "episodeNumber": 2,
             "duration": 50,
             "episodeThumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
-            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p2s1.mp4"
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Sopranos+p2s1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/The.Sopranos.S01E02.720p.BluRay.DD5.1.x264-DON.srt"
           }
         ]
       }
@@ -341,7 +362,8 @@
     "duration": 139,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie18.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Hacksaw+Ridge+(2016)+2160p+Blu-ray+Remux+Dolby+Vision+HEVC+Atmos+7.1-BRAVIA.srt"
   },
   {
     "id": "media-15",
@@ -353,6 +375,7 @@
     "duration": 155,
     "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie16.jpg",
     "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune+Official+Trailer+-+YouTube.mp4",
-    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune.mp4"
+    "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune+novietsub.mp4",
+    "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Dune.WEBRip.Netflix.vi.srt"
   }
 ]
