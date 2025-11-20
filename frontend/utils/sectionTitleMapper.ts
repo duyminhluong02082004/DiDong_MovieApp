@@ -7,18 +7,18 @@ type Language = 'en' | 'vi';
  */
 export const getSectionTitle = (originalTitle: string, language: Language): string => {
     const t = translations[language];
-    
-    // Map for mediaList.json sections
+
     const titleMap: { [key: string]: string } = {
+        // Map for mediaList.json sections
         'Oscar Films': t.oscarFilms,
         'Bingeworthy TV Shows': t.bingeworthyTVShows,
         "Today's Picks for You": t.todaysPicksForYou,
-        
+
         // Map for upcomingList.json sections
         'Coming Soon': t.comingSoon,
         'This Week': t.thisWeek,
         'Worth the Hype': t.worthTheHype,
     };
-    
+
     return titleMap[originalTitle] || originalTitle;
 };

@@ -1,80 +1,69 @@
-import { callGetAllMedias, callGetMediaById, callGetReviewsByMediaId } from '@/api/media.api';
-import { IMedia, IReview } from '@/types/backend';
+import { callGetAllMedias, callGetReviewsByMediaId } from '@/api/media.api';
+import { IMedia, IModelPaginate, IReview } from '@/types/backend';
 import { create } from 'zustand';
 
 interface MediaState {
-    media: IMedia[];
-    movieSeries: IMedia[];
-    tvSeries: IMedia[];
-    mediaDetail: IMedia | null;
+    medias: IMedia[];
+    mediaPagination: IModelPaginate<IMedia> | null;
     reviews: IReview[];
+    isLoading: boolean;
+    isLoadingReviews: boolean;
+    error: string | null;
+    reviewsError: string | null;
 
-    getAll: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
-    getMovieSeries: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
-    getTVSeries: (page: number, limit: number, type?: string) => Promise<{ success: boolean; message: string }>;
-    getMediaDetail: (id: string) => Promise<{ success: boolean; message: string }>;
+    getAllMedia: (page: number, limit: number, type?: string, genre?: string) => Promise<{ success: boolean; message: string }>;
     getReviewsByMediaId: (mediaId: string) => Promise<{ success: boolean; message: string }>;
+    clearMedia: () => void;
+    clearReviews: () => void;
+    clearErrors: () => void;
 }
 
 export const useMediaStore = create<MediaState>((set) => ({
-    media: [],
-    movieSeries: [],
-    tvSeries: [],
-    mediaDetail: null,
+    medias: [],
+    mediaPagination: null,
     reviews: [],
+    isLoading: false,
+    isLoadingReviews: false,
+    error: null,
+    reviewsError: null,
 
-    getAll: async (page: number, limit: number, type?: string) => {
+    getAllMedia: async (page: number = 1, limit: number = 10, type?: string, genre?: string) => {
+        set({ isLoading: true, error: null });
         try {
-            const response = await callGetAllMedias(page, limit, type);
-            set({ media: response.data.data?.result });
+            const response = await callGetAllMedias(page, limit, type, genre);
+            const paginationData = response.data.data;
+
+            set({
+                medias: paginationData?.result || [],
+                mediaPagination: paginationData || null,
+                isLoading: false,
+            });
+
             return { success: true, message: response.data.message };
         } catch (error: any) {
-            const message = error.response?.data?.message || error.message || 'Registration failed';
-            return { success: false, message: message || 'Registration failed' };
-        }
-    },
-
-    getMovieSeries: async (page: number, limit: number, type?: string) => {
-        try {
-            const response = await callGetAllMedias(page, limit, 'MOVIE');
-            set({ movieSeries: response.data.data?.result });
-            return { success: true, message: response.data.message };
-        } catch (error: any) {
-            const message = error.response?.data?.message || error.message || 'Registration failed';
-            return { success: false, message: message || 'Registration failed' };
-        }
-    },
-
-    getTVSeries: async (page: number, limit: number, type?: string) => {
-        try {
-            const response = await callGetAllMedias(page, limit, 'TV_SERIES');
-            set({ tvSeries: response.data.data?.result });
-            return { success: true, message: response.data.message };
-        } catch (error: any) {
-            const message = error.response?.data?.message || error.message || 'Registration failed';
-            return { success: false, message: message || 'Registration failed' };
-        }
-    },
-
-    getMediaDetail: async (id: string) => {
-        try {
-            const response = await callGetMediaById(id);
-            set({ mediaDetail: response.data.data });
-            return { success: true, message: response.data.message };
-        } catch (error: any) {
-            const message = error.response?.data?.message || error.message || 'Registration failed';
-            return { success: false, message: message || 'Registration failed' };
+            const message = error.response?.data?.message || error.message || 'Failed to fetch media';
+            set({ error: message, isLoading: false });
+            return { success: false, message };
         }
     },
 
     getReviewsByMediaId: async (mediaId: string) => {
+        set({ isLoadingReviews: true, reviewsError: null });
         try {
             const response = await callGetReviewsByMediaId(mediaId);
-            set({ reviews: response.data.data });
+            set({
+                reviews: response.data.data || [],
+                isLoadingReviews: false,
+            });
             return { success: true, message: response.data.message };
         } catch (error: any) {
             const message = error.response?.data?.message || error.message || 'Failed to fetch reviews';
-            return { success: false, message: message || 'Failed to fetch reviews' };
+            set({ reviewsError: message, isLoadingReviews: false });
+            return { success: false, message };
         }
     },
+
+    clearMedia: () => set({ medias: [], mediaPagination: null, error: null }),
+    clearReviews: () => set({ reviews: [], reviewsError: null }),
+    clearErrors: () => set({ error: null, reviewsError: null }),
 }));

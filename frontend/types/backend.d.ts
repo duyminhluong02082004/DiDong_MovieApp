@@ -48,21 +48,24 @@ export interface IUser {
 
 export interface IMedia {
     _id: string;
+    category: string;
     type: string;
     title: string;
     description: string;
     releaseYear: number;
     ageRestriction: string;
+    genres: string[];
     thumbnail?: string;
     trailer?: string;
 
-    genres?: any[];
-    seasons?: any[];
-    reviews?: { user: string; rating: number; comment: string }[];
-    uploadedBy: { _id: string; username: string; email: string };
+    episode?: IEpisode;
 
+    seasons?: Season[];
+    reviews?: { user: string; rating: number; comment: string }[];
     likes?: { _id: string; username: string }[];
     saved?: { _id: string; username: string }[];
+
+    uploadedBy: { _id: string; username: string; email: string };
 
     createdAt?: Date;
     updatedAt?: Date;
@@ -76,20 +79,23 @@ export interface Season {
 
 export interface IEpisode {
     _id: string;
-    title: string;
-    description: string;
-    number: number;
+    title?: string;
+    description?: string;
+    number?: number;
+    thumbnail?: string;
+
     duration: string;
-    thumbnail: string;
+    subtitle: string;
     videoUrl: string;
 
+    views: number;
     likes?: number;
     saved?: number;
     comments?: { username: string; content: string }[];
 
     createdAt?: Date;
     updatedAt?: Date;
-};
+}
 
 export interface IReview {
     _id: string;

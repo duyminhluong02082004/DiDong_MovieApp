@@ -7,7 +7,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 
 type MediaListItemProps = {
   mediaItem: MediaListData;
-  showProgress?: boolean; // Thêm prop để control hiển thị progress bar
+  showProgress?: boolean;
 };
 
 export default function MediaListItem({ mediaItem, showProgress = false }: MediaListItemProps) {
