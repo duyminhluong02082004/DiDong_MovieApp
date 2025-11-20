@@ -105,55 +105,57 @@ export default function ContinueWatchingList() {
 }
 
 const styles = StyleSheet.create({
-    container: {
-        marginBottom: 16,
-    },
-    sectionTitle: {
-        fontSize: 20,
-        color: 'white',
-        fontWeight: '700',
-        paddingVertical: 12,
-        paddingHorizontal: 10,
-    },
-    posterWrap: {
-        width: 130,
-        height: 190,
-        borderRadius: 10,
-        overflow: 'hidden',
-        position: 'relative',
-        backgroundColor: '#222',
-    },
-    poster: {
-        width: '100%',
-        height: '100%',
-    },
-    badge: {
-        position: 'absolute',
-        bottom: 6,
-        left: 6,
-        backgroundColor: 'rgba(0,0,0,0.6)',
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
-    },
-    badgeText: {
-        color: 'white',
-        fontSize: 10,
-        fontWeight: '700',
-    },
-    progressContainer: {
-        position: 'absolute',
-        bottom: 0,
-        left: 0,
-        right: 0,
-        height: 4,
-        backgroundColor: '#2f2f2f',
-        borderRadius: 3,
-        overflow: 'hidden',
-    },
-    progressBar: {
-        height: '100%',
-        backgroundColor: '#e50914',
-        borderRadius: 3,
-    },
+  container: {
+    marginBottom: 16,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    color: '#FFD700', // Gold color for Christmas
+    fontWeight: '700',
+    paddingVertical: 12,
+    paddingHorizontal: 10,
+  },
+  posterWrap: {
+    width: 130,
+    height: 190,
+    borderRadius: 10,
+    overflow: 'hidden',
+    position: 'relative',
+    backgroundColor: '#222',
+    borderWidth: 2,
+    borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
+  },
+  poster: {
+    width: '100%',
+    height: '100%',
+  },
+  badge: {
+    position: 'absolute',
+    bottom: 6,
+    left: 6,
+    backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
+  },
+  badgeText: {
+    color: '#FFD700', // Gold text
+    fontSize: 10,
+    fontWeight: '700',
+  },
+  progressContainer: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: '#2f2f2f',
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  progressBar: {
+    height: '100%',
+    backgroundColor: '#e50914',
+    borderRadius: 3,
+  },
 });

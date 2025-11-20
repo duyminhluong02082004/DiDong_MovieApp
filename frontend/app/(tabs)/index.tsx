@@ -1,4 +1,8 @@
 import ContinueWatchingList from '@/app/components/ContinueWatchingList';
+import MediaListItem from '@/app/components/MediaListItem';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import ChristmasDecoration from '@/app/components/ChristmasDecoration';
+import mediaList from '@/assets/data/mediaList.json';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
@@ -7,20 +11,17 @@ import { getAllGenres, getGenreTranslation } from '@/utils/categoryMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
-import { useEffect, useState } from 'react';
-import {
-    ActivityIndicator,
-    Dimensions,
-    Modal,
-    Platform,
-    Pressable,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
-} from 'react-native';
-import SectionMediaList from '../components/SectionMediaList';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useMemo, useState } from 'react';
+import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+const normalize = (arr: any[]) =>
+    arr.map((it) => ({
+        id: String(it?.id ?? ''),
+        image: String(it?.image ?? ''),
+        type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
+        categories: it?.categories || [],
+    }));
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
@@ -86,19 +87,22 @@ export default function HomeScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.safeArea}>
-            <View style={styles.container}>
-                {/* Header */}
-                <View style={styles.header}>
-                    <View style={styles.headerTop}>
-                        <View style={styles.welcomeSection}>
-                            <Text style={styles.title}>{user?.username ? `Hi ${user.username}!` : 'Welcome back'}</Text>
-                            <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
-                        </View>
-                        <Pressable style={styles.searchButton}>
-                            <Feather name="search" size={24} color="white" />
-                        </Pressable>
+        <View style={{ flex: 1 }}>
+            {/* Christmas Effects */}
+            <ChristmasSnowfall />
+            <ChristmasDecoration />
+            
+            {/* Header */}
+            <View style={styles.header}>
+                <View style={styles.headerTop}>
+                    <View style={styles.titleContainer}>
+                        <MaterialCommunityIcons name="pine-tree" size={20} color="#2d7a2d" style={{ marginRight: 6 }} />
+                        <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
+                        <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" style={{ marginLeft: 6 }} />
                     </View>
+                    <Feather name="search" size={22} color="white" />
+                </View>
+                <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
 
                     {/* Filter buttons */}
                     <ScrollView
@@ -264,6 +268,10 @@ const styles = StyleSheet.create({
     welcomeSection: {
         flex: 1,
     },
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
     title: {
         color: 'white',
         fontSize: Math.min(Dimensions.get('window').width * 0.06, 24),
@@ -332,18 +340,18 @@ const styles = StyleSheet.create({
         fontWeight: '600',
     },
     filterTextActive: {
-        color: '#e50914',
-        fontWeight: 'bold',
+        borderColor: '#2d7a2d', // Christmas green
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
+        color: '#FFD700', // Gold color
     },
 
     // ── Section title ───────────────────────────────────────────────
     sectionTitle: {
-        fontSize: 20,
-        color: 'white',
-        fontWeight: 'bold',
-        paddingVertical: 16,
-        paddingHorizontal: 20,
-        marginBottom: 8,
+        fontSize: 18,
+        color: '#FFD700', // Gold color for Christmas
+        fontWeight: '700',
+        paddingVertical: 12,
+        paddingHorizontal: 10,
     },
 
     // ── Poster (Movie / Series) ─────────────────────────────────────
@@ -457,8 +465,9 @@ const styles = StyleSheet.create({
         borderColor: 'rgba(255, 255, 255, 0.05)',
     },
     categoryItemActive: {
-        backgroundColor: 'rgba(229, 9, 20, 0.1)',
-        borderColor: '#e50914',
+        backgroundColor: '#1a3a1a', // Dark green
+        borderWidth: 1,
+        borderColor: '#2d7a2d', // Christmas green
     },
     categoryText: {
         color: '#ccc',
@@ -466,7 +475,7 @@ const styles = StyleSheet.create({
         fontWeight: '500',
     },
     categoryTextActive: {
-        color: '#fff',
+        color: '#FFD700', // Gold
         fontWeight: 'bold',
     },
 
