@@ -13,7 +13,7 @@ const episodeSchema = new mongoose.Schema(
 
         views: { type: Number, default: 0 },
 
-        // optional reference to Season (for TV series). If absent, episode may be standalone (movie)
+        //For TV_SERIES
         season: { type: mongoose.Schema.Types.ObjectId, ref: 'Season' },
 
         likes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },

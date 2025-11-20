@@ -1,4 +1,3 @@
-// app/(tabs)/news-and-hot.tsx
 import React, { useCallback } from 'react';
 import { FlatList, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';

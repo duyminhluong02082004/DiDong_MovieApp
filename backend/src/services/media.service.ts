@@ -226,17 +226,14 @@ const remove = async (id: string) => {
 const getAll = async (query: any) => {
     const filter: any = {};
 
-    if (query.uploadedBy) {
-        filter.uploadedBy = query.uploadedBy;
+    if (query.genre) {
+        filter.genres = { $in: [query.genre] };
     }
     if (query.type) {
         filter.type = query.type;
     }
     if (query.title) {
         filter.title = { $regex: query.title, $options: 'i' };
-    }
-    if (query.releaseYear) {
-        filter.releaseYear = Number(query.releaseYear);
     }
 
     const page = parseInt(query.page) || 1;
@@ -245,9 +242,14 @@ const getAll = async (query: any) => {
 
     const medias = await Media.find(filter)
         .populate('uploadedBy', 'username email')
+        .populate({ path: 'episode' })
         .populate({
             path: 'seasons',
-            select: 'seasonName',
+            select: 'seasonName episodes',
+            populate: {
+                path: 'episodes',
+                model: 'Episode',
+            },
         })
         .sort({ createdAt: -1 })
         .skip(skip)

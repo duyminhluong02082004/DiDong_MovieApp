@@ -3,7 +3,7 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
 import { FontAwesome } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type MediaInfoProps = {
     title: string;
@@ -35,10 +35,10 @@ export default function MediaInfo(props: MediaInfoProps) {
                 </Text>
             </View>
 
-            <Text style={{ color: 'white' }}>{description}</Text>
+            <Text style={styles.description}>{description}</Text>
 
             <Pressable
-                style={[styles.playButton, { backgroundColor: user ? 'lightgrey' : 'red' }]}
+                style={[styles.playButton, !user && styles.playButtonDisabled]}
                 onPress={() => {
                     if (user) {
                         onPlayMediaPressed();
@@ -47,10 +47,8 @@ export default function MediaInfo(props: MediaInfoProps) {
                     }
                 }}
             >
-                <FontAwesome name={user ? 'play' : 'sign-in'} size={20} color={user ? 'black' : 'white'} />
-                <Text style={[{ fontWeight: '600' }, { color: user ? 'black' : 'white' }]}>
-                    {user ? t.play : t.login}
-                </Text>
+                <FontAwesome name={user ? 'play' : 'sign-in'} size={20} color="white" />
+                <Text style={{ fontWeight: '600', color: 'white' }}>{user ? t.play : t.login}</Text>
             </Pressable>
         </View>
     );
@@ -59,33 +57,60 @@ export default function MediaInfo(props: MediaInfoProps) {
 const styles = StyleSheet.create({
     title: {
         color: 'white',
-        fontSize: 18,
-        fontWeight: '600',
+        fontSize: 24,
+        fontWeight: 'bold',
         letterSpacing: 0.5,
+        marginBottom: 8,
     },
     headerContainer: {
         flexDirection: 'row',
-        gap: 5,
+        gap: 12,
+        alignItems: 'center',
+        marginBottom: 12,
     },
     metaInfoText: {
-        color: 'white',
-        fontSize: 12,
+        color: '#ccc',
+        fontSize: 14,
+        fontWeight: '500',
     },
     age: {
         color: 'white',
-        fontSize: 9,
-        padding: 2,
-        backgroundColor: '#636363',
-        borderRadius: 2,
+        fontSize: 12,
+        paddingVertical: 4,
+        paddingHorizontal: 8,
+        backgroundColor: '#E50914',
+        borderRadius: 4,
+        fontWeight: 'bold',
+    },
+    description: {
+        color: '#ddd',
+        fontSize: 16,
+        lineHeight: 24,
+        marginBottom: 20,
     },
     playButton: {
-        backgroundColor: 'lightgrey',
-        borderRadius: 3,
-        padding: 7,
+        backgroundColor: '#E50914',
+        borderRadius: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
         justifyContent: 'center',
         flexDirection: 'row',
         gap: 8,
         marginVertical: 10,
         alignItems: 'center',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#E50914',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.3,
+                shadowRadius: 8,
+            },
+            android: {
+                elevation: 6,
+            },
+        }),
+    },
+    playButtonDisabled: {
+        backgroundColor: '#666',
     },
 });

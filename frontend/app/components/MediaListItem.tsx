@@ -1,60 +1,50 @@
-// app/components/MediaListItem.tsx
-import { Link } from 'expo-router';
-import { Image, Pressable, View, Text, StyleSheet } from 'react-native';
-import { usePlaybackStore } from '@/store/usePlaybackStore';
-import { MediaListData } from './types';
 import { useAuthStore } from '@/store/useAuthStore';
+import { usePlaybackStore } from '@/store/usePlaybackStore';
+import { Link } from 'expo-router';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 type MediaListItemProps = {
-  mediaItem: MediaListData;
-  showProgress?: boolean; // Thêm prop để control hiển thị progress bar
+    mediaItem: any;
+    showProgress?: boolean;
 };
 
 export default function MediaListItem({ mediaItem, showProgress = false }: MediaListItemProps) {
-  const percent = usePlaybackStore(
-    (s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any)
-  );
-  const { user } = useAuthStore();
+    const percent = usePlaybackStore((s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any));
+    const { user } = useAuthStore();
 
-  return (
-    <Link
-      href={{
-        pathname: '/mediaDetails/[id]',
-        params: { id: mediaItem.id },
-      }}
-      asChild
-    >
-      <Pressable style={localStyles.posterWrap}>
-        <Image
-          source={{ uri: mediaItem.image }}
-          style={localStyles.poster}
-          resizeMode="cover"
-        />
+    return (
+        <Link
+            href={{
+                pathname: '/mediaDetails/[id]',
+                params: { id: mediaItem.id },
+            }}
+            asChild
+        >
+            <Pressable style={localStyles.posterWrap}>
+                <Image source={{ uri: mediaItem.image }} style={localStyles.poster} resizeMode="cover" />
 
-        {/* Badge: Series / Movie */}
-        {mediaItem.type && (
-          <View style={localStyles.badge}>
-            <Text style={localStyles.badgeText}>
-              {mediaItem.type === 'TV_SERIES' ? 'Series' : 'Movie'}
-            </Text>
-          </View>
-        )}
+                {/* Badge: Series / Movie */}
+                {mediaItem.type && (
+                    <View style={localStyles.badge}>
+                        <Text style={localStyles.badgeText}>{mediaItem.type === 'TV_SERIES' ? 'Series' : 'Movie'}</Text>
+                    </View>
+                )}
 
-        {/* Progress bar - Chỉ hiển thị khi showProgress = true */}
-        {showProgress && percent > 0 && user && (
-          <View style={localStyles.progressContainer}>
-            <View
-              style={{
-                height: '100%',
-                width: `${percent}%`,
-                backgroundColor: '#E50914',
-              }}
-            />
-          </View>
-        )}
-      </Pressable>
-    </Link>
-  );
+                {/* Progress bar - Chỉ hiển thị khi showProgress = true */}
+                {showProgress && percent > 0 && user && (
+                    <View style={localStyles.progressContainer}>
+                        <View
+                            style={{
+                                height: '100%',
+                                width: `${percent}%`,
+                                backgroundColor: '#E50914',
+                            }}
+                        />
+                    </View>
+                )}
+            </Pressable>
+        </Link>
+    );
 }
 
 const localStyles = StyleSheet.create({

@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { View, StyleSheet, Pressable, Text } from 'react-native';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { VideoPlayer } from 'expo-video';
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
+import React, { useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import CCButton from './CCButton';
 import FullscreenButton from './FullscreenButton';
 import Slider from '@react-native-community/slider';
@@ -78,11 +78,11 @@ export default function InlineVideoControls({
 
     const handleProgressBarPress = (event: any) => {
         if (progressBarWidth === 0) return;
-        
+
         const { locationX } = event.nativeEvent;
         const percent = Math.max(0, Math.min(1, locationX / progressBarWidth));
         const newTime = percent * duration;
-        
+
         player.currentTime = newTime;
         setShowControls(true);
     };
@@ -142,11 +142,7 @@ export default function InlineVideoControls({
                         </Pressable>
 
                         <Pressable onPress={togglePlayPause} style={styles.playPauseButton}>
-                            <MaterialIcons
-                                name={isPlaying ? 'pause' : 'play-arrow'}
-                                size={48}
-                                color="white"
-                            />
+                            <MaterialIcons name={isPlaying ? 'pause' : 'play-arrow'} size={48} color="white" />
                         </Pressable>
 
                         <Pressable onPress={seekForward} style={styles.seekButton}>
@@ -158,14 +154,8 @@ export default function InlineVideoControls({
                     {/* Bottom Controls - Fixed at bottom */}
                     <View style={styles.bottomControlsFixed}>
                         {/* Progress Bar */}
-                        <Pressable 
-                            style={styles.progressContainer}
-                            onPress={handleProgressBarPress}
-                        >
-                            <View 
-                                style={styles.progressBackground}
-                                onLayout={handleProgressBarLayout}
-                            >
+                        <Pressable style={styles.progressContainer} onPress={handleProgressBarPress}>
+                            <View style={styles.progressBackground} onLayout={handleProgressBarLayout}>
                                 <View style={[styles.progressBar, { width: `${progressPercent}%` }]} />
                             </View>
                         </Pressable>
@@ -205,15 +195,9 @@ export default function InlineVideoControls({
                                 </View>
 
                                 {onToggleSubtitles && (
-                                    <CCButton
-                                        enabled={subtitlesEnabled}
-                                        onToggle={onToggleSubtitles}
-                                    />
+                                    <CCButton enabled={subtitlesEnabled} onToggle={onToggleSubtitles} />
                                 )}
-                                <FullscreenButton
-                                    isFullscreen={isFullscreen}
-                                    onToggle={onFullscreen}
-                                />
+                                <FullscreenButton isFullscreen={isFullscreen} onToggle={onFullscreen} />
                             </View>
                         </View>
                     </View>
@@ -257,6 +241,17 @@ const styles = StyleSheet.create({
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 12,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.2,
+                shadowRadius: 2,
+            },
+            android: {
+                elevation: 2,
+            },
+        }),
     },
     offsetText: {
         color: 'white',
@@ -278,9 +273,20 @@ const styles = StyleSheet.create({
     },
     seekButton: {
         alignItems: 'center',
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
         borderRadius: 40,
         padding: 12,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
     },
     seekText: {
         color: 'white',
@@ -289,9 +295,20 @@ const styles = StyleSheet.create({
         marginTop: 2,
     },
     playPauseButton: {
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
         borderRadius: 50,
         padding: 16,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.4,
+                shadowRadius: 6,
+            },
+            android: {
+                elevation: 6,
+            },
+        }),
     },
     bottomControlsFixed: {
         position: 'absolute',

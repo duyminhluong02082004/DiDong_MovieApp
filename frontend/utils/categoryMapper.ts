@@ -2,13 +2,10 @@ import { translations } from './translations';
 
 type Language = 'en' | 'vi';
 
-/**
- * Maps category names to their translated versions
- */
-export const getCategoryTranslation = (category: string, language: Language): string => {
+export const getGenreTranslation = (genre: string, language: Language): string => {
     const t = translations[language];
 
-    const categoryMap: { [key: string]: string } = {
+    const genreMap: { [key: string]: string } = {
         Action: t.action,
         Drama: t.drama,
         Thriller: t.thriller,
@@ -17,13 +14,13 @@ export const getCategoryTranslation = (category: string, language: Language): st
         Comedy: t.comedy,
     };
 
-    return categoryMap[category] || category;
+    return genreMap[genre] || genre;
 };
 
 /**
- * Get all categories with translations
+ * Get all genres with translations
  */
-export const getAllCategories = (language: Language) => {
+export const getAllGenres = (language: Language) => {
     const t = translations[language];
 
     return [
