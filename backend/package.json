@@ -3,7 +3,7 @@
     "version": "1.0.0",
     "main": "index.js",
     "scripts": {
-        "dev": "node scripts/update-frontend-ip.js && nodemon src/index.ts",
+        "dev": "nodemon src/utils/update-frontend-ip.ts && nodemon src/index.ts",
         "build": "tsc",
         "start": "node dist/index.js",
         "import-data": "ts-node src/utils/importData.ts"
