@@ -1,6 +1,3 @@
-import ChristmasDecoration from '@/app/components/ChristmasDecoration';
-import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
-import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
@@ -24,6 +21,9 @@ import {
     View,
 } from 'react-native';
 import SectionMediaList from '../components/SectionMediaList';
+import ChristmasSnowfall from '../components/ChristmasSnowfall';
+import ChristmasDecoration from '../components/ChristmasDecoration';
+import ContinueWatchingList from '../components/ContinueWatchingList';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();

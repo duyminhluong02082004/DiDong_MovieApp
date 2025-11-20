@@ -23,12 +23,12 @@ const ChristmasDecoration = () => {
 const styles = StyleSheet.create({
     container: {
         ...StyleSheet.absoluteFillObject,
-        zIndex: 0,
+        zIndex: 1000,
     },
     topLeft: {
         position: 'absolute',
         top: 10,
-        left: 10,
+        left: 40,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
     topRight: {
         position: 'absolute',
         top: 10,
-        right: 10,
+        right: 40,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
