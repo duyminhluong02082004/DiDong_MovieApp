@@ -1,19 +1,27 @@
 import { Document, Types } from 'mongoose';
 
 export interface IMedia extends Document {
-    type: string;
+    category: string;
+    type: 'MOVIE' | 'TV_SERIES';
     title: string;
     description: string;
     releaseYear: number;
     ageRestriction: string;
-    thumbnail?: string;
-    trailer?: string;
-    genres?: Array<{ name: string }>;
+    genres: string[];
+    thumbnail: string;
+    trailer: string;
+
+    // for MOVIE
+    episode?: Types.ObjectId;
+
+    // for TV_SERIES
     seasons?: Types.ObjectId[];
     reviews?: Types.ObjectId[];
-    uploadedBy: Types.ObjectId;
     likes?: Types.ObjectId[];
     saved?: Types.ObjectId[];
+
+    uploadedBy: Types.ObjectId;
+
     createdAt: Date;
     updatedAt: Date;
 }
