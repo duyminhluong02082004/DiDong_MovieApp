@@ -3,6 +3,7 @@ import User from '../models/User.model';
 import { Request, NextFunction, Response } from 'express';
 
 export interface AuthenticatedRequest extends Request {
+    token?: string;
     user?: any;
 }
 
@@ -20,6 +21,7 @@ const protectedRoute = async (req: AuthenticatedRequest, res: Response, next: Ne
             return res.status(401).json({ error: 'User does not exist' });
         }
 
+        req.token = token;
         req.user = user;
         return next();
     } catch (error) {

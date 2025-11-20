@@ -1,8 +1,8 @@
 import { useAuthStore } from '@/store/useAuthStore';
-import { Feather } from '@expo/vector-icons';
+import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 export default function FormSignUp() {
     const [formData, setFormData] = useState({
@@ -24,7 +24,7 @@ export default function FormSignUp() {
         try {
             const { success, message } = await register(username, email, password);
             if (success) {
-                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/screens/auth/Login') }]);
+                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/Screens/auth/Login') }]);
             } else {
                 Alert.alert('Error', message);
             }
@@ -36,69 +36,204 @@ export default function FormSignUp() {
     return (
         <View style={styles.pageContainer}>
             <View style={styles.header}>
-                <Feather name="chevron-left" size={30} color="white" onPress={() => router.back()} />
+                <Pressable style={styles.backButton} onPress={() => router.back()}>
+                    <Feather name="chevron-left" size={24} color="white" />
+                </Pressable>
                 <Image style={styles.headerImage} source={require('../../../assets/images/Logo.jpg')} />
-                <Text style={styles.headerText}>Help</Text>
+                <Pressable style={styles.helpButton}>
+                    <Text style={styles.headerText}>Help</Text>
+                </Pressable>
             </View>
 
             <View style={styles.formContainer}>
-                <TextInput
-                    style={styles.formInput}
-                    placeholder="Username"
-                    placeholderTextColor="grey"
-                    onChangeText={(text) => setFormData({ ...formData, username: text })}
-                />
-                <TextInput
-                    style={styles.formInput}
-                    placeholder="Email"
-                    placeholderTextColor="grey"
-                    onChangeText={(text) => setFormData({ ...formData, email: text })}
-                />
-                <TextInput
-                    style={styles.formInput}
-                    placeholder="Password"
-                    placeholderTextColor="grey"
-                    secureTextEntry
-                    onChangeText={(text) => setFormData({ ...formData, password: text })}
-                />
+                <View style={styles.welcomeSection}>
+                    <Text style={styles.welcomeTitle}>Create Account</Text>
+                    <Text style={styles.welcomeSubtitle}>Join us and start watching</Text>
+                </View>
 
-                <TouchableOpacity style={styles.formButton} onPress={handleSignUp}>
-                    <Text style={styles.formButtonText}>SIGN UP</Text>
-                </TouchableOpacity>
+                <View style={styles.inputContainer}>
+                    <View style={styles.inputWrapper}>
+                        <Feather name="user" size={20} color="#ccc" style={styles.inputIcon} />
+                        <TextInput
+                            style={styles.formInput}
+                            placeholder="Username"
+                            placeholderTextColor="#888"
+                            autoCapitalize="none"
+                            onChangeText={(text) => setFormData({ ...formData, username: text })}
+                        />
+                    </View>
 
-                <TouchableOpacity style={styles.recoverBtn} onPress={() => router.replace('/screens/auth/Login')}>
-                    <Text style={styles.headerText}>Already have an account? Sign In</Text>
-                </TouchableOpacity>
+                    <View style={styles.inputWrapper}>
+                        <MaterialIcons name="email" size={20} color="#ccc" style={styles.inputIcon} />
+                        <TextInput
+                            style={styles.formInput}
+                            placeholder="Email address"
+                            placeholderTextColor="#888"
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            onChangeText={(text) => setFormData({ ...formData, email: text })}
+                        />
+                    </View>
+
+                    <View style={styles.inputWrapper}>
+                        <Feather name="lock" size={20} color="#ccc" style={styles.inputIcon} />
+                        <TextInput
+                            style={styles.formInput}
+                            placeholder="Password"
+                            placeholderTextColor="#888"
+                            secureTextEntry
+                            onChangeText={(text) => setFormData({ ...formData, password: text })}
+                        />
+                    </View>
+                </View>
+
+                <Pressable style={styles.formButton} onPress={handleSignUp}>
+                    <Text style={styles.formButtonText}>Create Account</Text>
+                    <Ionicons name="person-add" size={20} color="white" />
+                </Pressable>
+
+                <View style={styles.divider}>
+                    <View style={styles.dividerLine} />
+                    <Text style={styles.dividerText}>or</Text>
+                    <View style={styles.dividerLine} />
+                </View>
+
+                <Pressable style={styles.signinBtn} onPress={() => router.replace('/Screens/auth/Login')}>
+                    <Text style={styles.signinText}>
+                        Already have an account? <Text style={styles.signinLink}>Sign In</Text>
+                    </Text>
+                </Pressable>
             </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    pageContainer: { flex: 1, backgroundColor: 'black', padding: 20 },
-    header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    headerImage: { width: 120, height: 50, resizeMode: 'contain' },
-    headerText: { color: 'white', fontSize: 16 },
-    formContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    formInput: {
-        width: '100%',
-        height: 50,
-        backgroundColor: '#333',
-        borderRadius: 5,
-        marginVertical: 10,
-        padding: 10,
-        color: 'grey',
+    pageContainer: {
+        flex: 1,
+        backgroundColor: '#0f0f23',
+        paddingHorizontal: 20,
+        paddingTop: 50,
+        paddingBottom: 20,
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 40,
+    },
+    backButton: {
+        padding: 8,
+        borderRadius: 20,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    headerImage: {
+        width: 100,
+        height: 32,
+        resizeMode: 'contain',
+        opacity: 0.8,
+        borderRadius: 8,
+    },
+    helpButton: {
+        padding: 8,
+    },
+    headerText: {
+        color: '#fff',
         fontSize: 16,
+        fontWeight: '500',
+    },
+    formContainer: {
+        flex: 1,
+        justifyContent: 'center',
+    },
+    welcomeSection: {
+        alignItems: 'center',
+        marginBottom: 40,
+    },
+    welcomeTitle: {
+        fontSize: 32,
+        fontWeight: '700',
+        color: '#fff',
+        marginBottom: 8,
+        textAlign: 'center',
+    },
+    welcomeSubtitle: {
+        fontSize: 16,
+        color: '#ccc',
+        textAlign: 'center',
+    },
+    inputContainer: {
+        width: '100%',
+        marginBottom: 30,
+    },
+    inputWrapper: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        borderRadius: 16,
+        marginBottom: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 4,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    inputIcon: {
+        marginRight: 12,
+    },
+    formInput: {
+        flex: 1,
+        height: 48,
+        color: '#fff',
+        fontSize: 16,
+        paddingVertical: 8,
     },
     formButton: {
-        width: '100%',
-        height: 50,
-        backgroundColor: '#e50914',
-        borderRadius: 5,
-        justifyContent: 'center',
+        flexDirection: 'row',
         alignItems: 'center',
-        marginVertical: 10,
+        justifyContent: 'center',
+        backgroundColor: '#e50914',
+        borderRadius: 16,
+        paddingVertical: 16,
+        paddingHorizontal: 24,
+        marginBottom: 24,
+        shadowColor: '#e50914',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+        elevation: 4,
     },
-    formButtonText: { color: 'white', fontSize: 16, fontWeight: 'bold' },
-    recoverBtn: { marginVertical: 30 },
+    formButtonText: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: '600',
+        marginRight: 8,
+    },
+    divider: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 32,
+    },
+    dividerLine: {
+        flex: 1,
+        height: 1,
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    },
+    dividerText: {
+        color: '#ccc',
+        fontSize: 14,
+        marginHorizontal: 16,
+        fontWeight: '500',
+    },
+    signinBtn: {
+        alignSelf: 'center',
+    },
+    signinText: {
+        color: '#ccc',
+        fontSize: 16,
+        textAlign: 'center',
+    },
+    signinLink: {
+        color: '#e50914',
+        fontWeight: '600',
+    },
 });

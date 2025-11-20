@@ -1,4 +1,4 @@
-import { Foundation, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLanguageStore } from '@/store/useLanguageStore';
@@ -7,7 +7,7 @@ import { translations } from '@/utils/translations';
 export default function TabsLayout() {
     const { language } = useLanguageStore();
     const t = translations[language];
-    
+
     return (
         <SafeAreaView style={{ flex: 1 }}>
             <Tabs

@@ -1,17 +1,21 @@
 import { Document, Types } from 'mongoose';
 
 export interface IEpisode extends Document {
-    title: string;
-    description: string;
-    number: number;
-    duration: string;
+    // for TV_SERIES
+    title?: string;
+    description?: string;
+    number?: number;
     thumbnail?: string;
-    videoUrl?: string;
+
+    duration: number;
+    videoUrl: string;
+    subtitle?: string;
+
     views: number;
-    season: Types.ObjectId;
-    likes: Types.ObjectId[];
-    saved: Types.ObjectId[];
-    comments: Types.ObjectId[];
+    likes?: Types.ObjectId[];
+    saved?: Types.ObjectId[];
+    comments?: Types.ObjectId[];
+
     createdAt?: Date;
     updatedAt?: Date;
 }

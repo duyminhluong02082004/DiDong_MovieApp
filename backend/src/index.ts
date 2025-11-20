@@ -35,5 +35,3 @@ app.listen(PORT, () => {
     connectDB();
     connectCloudinary();
 });
-
-// branch: Main

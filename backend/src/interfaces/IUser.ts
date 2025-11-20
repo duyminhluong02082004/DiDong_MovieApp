@@ -5,14 +5,17 @@ export interface IUser extends Document {
     email: string;
     password: string;
     profileImage: string;
+
     uploadedMedias?: string[];
     likedMedias?: string[];
     savedMedias?: string[];
     watchedMedias?: string[];
+
     likedEpisodes?: string[];
     savedEpisodes?: string[];
     watchedEpisodes?: string[];
     comments?: string[];
+
     createdAt: Date;
     updatedAt: Date;
 

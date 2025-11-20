@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import { registerSchema, loginSchema } from '../validations/auth.validation';
 import { register as registerUser, login as loginUser } from '../services/auth.service';
+import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 
 const register = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -44,4 +45,24 @@ const login = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { register, login };
+const checkAuth = async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
+    try {
+        if (!req.user) {
+            throw Object.assign(new Error('User not authenticated'), { statusCode: 400 });
+        }
+
+        res.status(200).json({
+            token: req.token,
+            user: {
+                id: req.user._id,
+                username: req.user.username,
+                email: req.user.email,
+                profileImage: req.user.profileImage,
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { register, login, checkAuth };
