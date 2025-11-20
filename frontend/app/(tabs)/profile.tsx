@@ -12,7 +12,7 @@ export default function Profile() {
     const t = translations[language];
 
     useEffect(() => {
-        checkAuth(); // Cập nhật lại dữ liệu người dùng khi màn hình được load
+        checkAuth();
     }, []);
 
     const handleLogout = async () => {
@@ -22,11 +22,11 @@ export default function Profile() {
     };
 
     const handleLogin = () => {
-        router.replace('/screens/auth/Login');
+        router.push('/Screens/auth/Login');
     };
 
     const handleEditProfile = () => {
-        router.push('/screens/profile/Edit');
+        router.push('/Screens/profile/Edit');
     };
 
     const toggleLanguage = () => {
@@ -39,53 +39,75 @@ export default function Profile() {
     return (
         <View style={styles.container}>
             {user ? (
-                <>
+                <View style={styles.profileCard}>
                     <View style={styles.avatarContainer}>
                         <Image source={{ uri: avatarUri }} style={styles.avatar} />
+                        <View style={styles.avatarOverlay} />
                     </View>
 
-                    <Text style={styles.username}>{user.username}</Text>
-                    <Text style={styles.email}>{user.email}</Text>
+                    <View style={styles.userInfo}>
+                        <Text style={styles.username}>{user.username}</Text>
+                        <Text style={styles.email}>{user.email}</Text>
+                    </View>
 
                     {/* Language Toggle */}
-                    <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
-                        <View style={styles.languageOption}>
-                            <Text style={[styles.languageText, language === 'en' && styles.activeLanguage]}>EN</Text>
-                        </View>
-                        <Ionicons name="swap-horizontal" size={20} color="#e50914" />
-                        <View style={styles.languageOption}>
-                            <Text style={[styles.languageText, language === 'vi' && styles.activeLanguage]}>VI</Text>
-                        </View>
-                    </Pressable>
+                    <View style={styles.section}>
+                        <Text style={styles.sectionTitle}>Language</Text>
+                        <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
+                            <View style={[styles.languageOption, language === 'en' && styles.activeLanguageOption]}>
+                                <Text style={[styles.languageText, language === 'en' && styles.activeLanguageText]}>
+                                    EN
+                                </Text>
+                            </View>
+                            <Ionicons name="swap-horizontal" size={20} color="#e50914" />
+                            <View style={[styles.languageOption, language === 'vi' && styles.activeLanguageOption]}>
+                                <Text style={[styles.languageText, language === 'vi' && styles.activeLanguageText]}>
+                                    VI
+                                </Text>
+                            </View>
+                        </Pressable>
+                    </View>
 
                     <View style={styles.buttonContainer}>
                         <Pressable style={styles.editButton} onPress={handleEditProfile}>
+                            <Ionicons name="person-outline" size={20} color="#fff" />
                             <Text style={styles.buttonText}>{t.editProfile}</Text>
                         </Pressable>
 
                         <Pressable style={styles.logoutButton} onPress={handleLogout}>
+                            <Ionicons name="log-out-outline" size={20} color="#fff" />
                             <Text style={styles.buttonText}>{t.logout}</Text>
                         </Pressable>
                     </View>
-                </>
+                </View>
             ) : (
-                <>
-                    {/* Language Toggle for non-logged in users */}
-                    <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
-                        <View style={styles.languageOption}>
-                            <Text style={[styles.languageText, language === 'en' && styles.activeLanguage]}>EN</Text>
-                        </View>
-                        <Ionicons name="swap-horizontal" size={20} color="#e50914" />
-                        <View style={styles.languageOption}>
-                            <Text style={[styles.languageText, language === 'vi' && styles.activeLanguage]}>VI</Text>
-                        </View>
-                    </Pressable>
+                <View style={styles.guestCard}>
+                    {/* Language Toggle */}
+                    <View style={styles.languageContainer}>
+                        <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
+                            <View style={[styles.languageOption, language === 'en' && styles.activeLanguageOption]}>
+                                <Text style={[styles.languageText, language === 'en' && styles.activeLanguageText]}>
+                                    EN
+                                </Text>
+                            </View>
+                            <Ionicons name="swap-horizontal" size={24} color="#e50914" style={styles.icon} />
+                            <View style={[styles.languageOption, language === 'vi' && styles.activeLanguageOption]}>
+                                <Text style={[styles.languageText, language === 'vi' && styles.activeLanguageText]}>
+                                    VI
+                                </Text>
+                            </View>
+                        </Pressable>
+                    </View>
 
+                    {/* Title */}
                     <Text style={styles.title}>{t.notLoggedIn}</Text>
+
+                    {/* Login Button */}
                     <Pressable style={styles.loginButton} onPress={handleLogin}>
+                        <Ionicons name="log-in-outline" size={24} color="#fff" />
                         <Text style={styles.buttonText}>{t.login}</Text>
                     </Pressable>
-                </>
+                </View>
             )}
         </View>
     );
@@ -96,86 +118,193 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#000',
-        paddingHorizontal: 20,
+        backgroundColor: '#0f0f23',
+        paddingHorizontal: 16,
+        paddingVertical: 20,
+    },
+    profileCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        borderRadius: 24,
+        padding: 24,
+        width: '95%',
+        maxWidth: 400,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.25,
+        shadowRadius: 16,
+        elevation: 8,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
     },
     avatarContainer: {
-        borderWidth: 3,
-        borderColor: '#e50914',
-        borderRadius: 80,
-        padding: 4,
-        marginBottom: 20,
+        position: 'relative',
+        marginBottom: 24,
     },
     avatar: {
-        width: 120,
-        height: 120,
-        borderRadius: 60,
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        borderWidth: 3,
+        borderColor: '#e50914',
+    },
+    avatarOverlay: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        borderRadius: 50,
+        backgroundColor: 'rgba(229, 9, 20, 0.08)',
+    },
+    userInfo: {
+        alignItems: 'center',
+        marginBottom: 32,
+        width: '100%',
     },
     username: {
         color: '#fff',
         fontSize: 24,
-        fontWeight: 'bold',
+        fontWeight: '700',
         marginBottom: 6,
+        textAlign: 'center',
     },
     email: {
-        color: '#aaa',
-        fontSize: 16,
-        marginBottom: 25,
+        color: '#ccc',
+        fontSize: 14,
+        textAlign: 'center',
     },
-    title: {
-        color: 'white',
-        fontSize: 22,
-        marginBottom: 20,
+    section: {
+        width: '100%',
+        marginBottom: 32,
+    },
+    sectionTitle: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+        marginBottom: 16,
+        textAlign: 'center',
+        opacity: 0.9,
     },
     languageToggle: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
-        marginBottom: 20,
-        paddingVertical: 12,
-        paddingHorizontal: 20,
-        backgroundColor: '#1a1a1a',
-        borderRadius: 8,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 20,
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        alignSelf: 'center',
         borderWidth: 1,
-        borderColor: '#333',
+        borderColor: 'rgba(255, 255, 255, 0.2)',
     },
     languageOption: {
-        paddingVertical: 4,
-        paddingHorizontal: 8,
+        paddingVertical: 6,
+        paddingHorizontal: 16,
+        borderRadius: 16,
+        minWidth: 40,
+        alignItems: 'center',
+    },
+    activeLanguageOption: {
+        backgroundColor: '#e50914',
+        shadowColor: '#e50914',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.3,
+        shadowRadius: 4,
+        elevation: 3,
+        borderRadius: 16,
     },
     languageText: {
-        color: '#666',
-        fontSize: 16,
-        fontWeight: 'bold',
+        fontSize: 14,
+        color: '#ccc',
+        fontWeight: '500',
+        textAlign: 'center',
     },
-    activeLanguage: {
+    activeLanguageText: {
         color: '#fff',
+        fontWeight: '600',
     },
     buttonContainer: {
-        flexDirection: 'row',
+        width: '100%',
         gap: 12,
     },
     editButton: {
-        backgroundColor: '#444',
-        paddingVertical: 12,
-        paddingHorizontal: 24,
-        borderRadius: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        borderRadius: 16,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+        elevation: 4,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
     },
     logoutButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#e50914',
-        paddingVertical: 12,
-        paddingHorizontal: 24,
-        borderRadius: 6,
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        borderRadius: 16,
+        shadowColor: '#e50914',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+    },
+    guestCard: {
+        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        borderRadius: 24,
+        padding: 32,
+        width: '95%',
+        maxWidth: 400,
+        alignItems: 'center',
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.25,
+        shadowRadius: 16,
+        elevation: 8,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    languageContainer: {
+        marginBottom: 32,
+    },
+    icon: {
+        marginHorizontal: 8,
+    },
+    title: {
+        fontSize: 20,
+        fontWeight: '700',
+        textAlign: 'center',
+        marginBottom: 32,
+        color: '#fff',
+        opacity: 0.9,
     },
     loginButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
         backgroundColor: '#e50914',
-        paddingVertical: 12,
-        paddingHorizontal: 30,
-        borderRadius: 6,
+        paddingVertical: 16,
+        paddingHorizontal: 32,
+        borderRadius: 16,
+        shadowColor: '#e50914',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+        elevation: 4,
+        minWidth: 200,
     },
     buttonText: {
         color: '#fff',
         fontSize: 16,
         fontWeight: '600',
+        marginLeft: 8,
     },
 });

@@ -1,6 +1,8 @@
 import { Types } from 'mongoose';
 import Season from '../models/Season.model';
 import Media from '../models/Media.model';
+import Episode from '../models/Episode.model';
+import { deleteFromCloudinary } from './cloud.service';
 
 const add = async (req: any) => {
     const { seasonName, mediaId } = req.body;
@@ -27,120 +29,71 @@ const add = async (req: any) => {
     }
 };
 
-// const update = async (req: any) => {
-//     const mediaId = req.params.id;
-//     const media = await Media.findById(mediaId);
-//     if (!media) throw Object.assign(new Error('Media not found'), { statusCode: 404 });
+const getAll = async (query: any) => {
+    const filter: any = {};
+    if (query.mediaId) filter.media = query.mediaId;
 
-//     const thumbnail = req.files?.thumbnail?.[0];
-//     const trailer = req.files?.trailer?.[0];
+    const page = parseInt(query.page) || 1;
+    const limit = parseInt(query.limit) || 10;
+    const skip = (page - 1) * limit;
 
-//     try {
-//         if (thumbnail) {
-//             const thumbnailUrl = await uploadToCloudinary(thumbnail, 'image');
-//             media.thumbnail = thumbnailUrl;
-//         }
-//         if (trailer) {
-//             const trailerUrl = await uploadToCloudinary(trailer, 'video');
-//             media.trailer = trailerUrl;
-//         }
+    const seasons = await Season.find(filter)
+        .populate('media', 'title')
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit);
 
-//         if (req.body.type) media.type = req.body.type;
-//         if (req.body.title) media.title = req.body.title;
-//         if (req.body.description) media.description = req.body.description;
-//         if (req.body.releaseYear) media.releaseYear = Number(req.body.releaseYear);
-//         if (req.body.ageRestriction) media.ageRestriction = req.body.ageRestriction;
+    const total = await Season.countDocuments(filter);
 
-//         if (req.body.genres) {
-//             media.genres = req.body.genres.split(',').map((g: string) => ({ name: g.trim() }));
-//         }
+    return {
+        result: seasons,
+        pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
+};
 
-//         await media.save();
-//         return { updatedMedia: media };
-//     } catch (error) {
-//         throw error;
-//     }
-// };
+const getById = async (id: string) => {
+    const season = await Season.findById(id).populate({ path: 'episodes' }).populate('media', 'title');
+    if (!season) throw Object.assign(new Error('Season not found'), { statusCode: 404 });
+    return season;
+};
 
-// const remove = async (id: string) => {
-//     const media = await Media.findById(id);
-//     if (!media) throw Object.assign(new Error('Media not found'), { statusCode: 404 });
+const update = async (req: any) => {
+    const seasonId = req.params.id;
+    const { seasonName } = req.body;
+    const season = await Season.findById(seasonId);
+    if (!season) throw Object.assign(new Error('Season not found'), { statusCode: 404 });
 
-//     try {
-//         if (media.thumbnail) {
-//             await deleteFromCloudinary(media.thumbnail, 'image');
-//         }
-//         if (media.trailer) {
-//             await deleteFromCloudinary(media.trailer, 'video');
-//         }
-//         await media.deleteOne();
+    if (seasonName) season.seasonName = seasonName;
+    await season.save();
+    return { updatedSeason: season };
+};
 
-//         return { message: 'Media deleted successfully' };
-//     } catch (error) {
-//         throw error;
-//     }
-// };
+const remove = async (id: string) => {
+    const season = await Season.findById(id);
+    if (!season) throw Object.assign(new Error('Season not found'), { statusCode: 404 });
 
-// const getAll = async (query: any) => {
-//     const filter: any = {};
+    // delete episodes and their files
+    if (season.episodes && season.episodes.length > 0) {
+        const eps = await Episode.find({ _id: { $in: season.episodes } });
+        for (const e of eps) {
+            if (e.thumbnail) await deleteFromCloudinary(e.thumbnail, 'image');
+            if (e.videoUrl) await deleteFromCloudinary(e.videoUrl, 'video');
+            if (e.subtitle) await deleteFromCloudinary(e.subtitle, 'video');
+            await e.deleteOne();
+        }
+    }
 
-//     if (query.uploadedBy) {
-//         filter.uploadedBy = query.uploadedBy;
-//     }
-//     if (query.type) {
-//         filter.type = query.type;
-//     }
-//     if (query.title) {
-//         filter.title = { $regex: query.title, $options: 'i' };
-//     }
-//     if (query.releaseYear) {
-//         filter.releaseYear = Number(query.releaseYear);
-//     }
+    // remove season from media
+    if (season.media) {
+        const media = await Media.findById(season.media);
+        if (media && media.seasons) {
+            media.seasons = (media.seasons as Types.ObjectId[]).filter((s) => s.toString() !== id);
+            await media.save();
+        }
+    }
 
-//     const page = parseInt(query.page) || 1;
-//     const limit = parseInt(query.limit) || 10;
-//     const skip = (page - 1) * limit;
+    await season.deleteOne();
+    return { message: 'Season deleted' };
+};
 
-//     const medias = await Media.find(filter)
-//         .populate('uploadedBy', 'username email')
-//         .sort({ createdAt: -1 })
-//         .skip(skip)
-//         .limit(limit);
-
-//     const total = await Media.countDocuments(filter);
-
-//     return {
-//         result: medias,
-//         pagination: {
-//             page,
-//             limit,
-//             total,
-//             totalPages: Math.ceil(total / limit),
-//         },
-//     };
-// };
-
-// const getById = async (id: string) => {
-//     try {
-//         const media = await Media.findById(id)
-//             .populate('uploadedBy', 'username email')
-//             .populate({
-//                 path: 'seasons',
-//                 select: 'title seasonNumber episodes',
-//             })
-//             .populate({
-//                 path: 'reviews',
-//                 populate: { path: 'user', select: 'username email' },
-//             });
-
-//         if (!media) {
-//             throw Object.assign(new Error('Media not found'), { statusCode: 404 });
-//         }
-
-//         return media;
-//     } catch (error) {
-//         throw error;
-//     }
-// };
-
-export { add };
+export { add, getAll, getById, update, remove };

@@ -1,6 +1,6 @@
-const fs = require('fs');
-const path = require('path');
-const os = require('os');
+import fs from 'fs';
+import path from 'path';
+import os from 'os';
 
 function getLocalIpAddress() {
     const interfaces = os.networkInterfaces();
@@ -19,10 +19,10 @@ function getLocalIpAddress() {
 
 function updateFrontendConfig() {
     const ipAddress = getLocalIpAddress();
-    const port = process.env.PORT || 3000;
+    const port = process.env['PORT'] || 3000;
     const backendUrl = `http://${ipAddress}:${port}`;
 
-    const frontendAppJsonPath = path.join(__dirname, '..', '..', 'frontend', 'app.json');
+    const frontendAppJsonPath = path.join(__dirname, '..', '..', '..', 'frontend', 'app.json');
 
     try {
         // Read the app.json file
