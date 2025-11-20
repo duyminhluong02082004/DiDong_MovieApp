@@ -1,16 +1,16 @@
 import mediaList from '@/assets/data/mediaList.json';
 import MediaListItem from '@/app/components/MediaListItem';
-import MovieSeriesList from '@/app/components/MovieSeriesList';
-import TVSeriesList from '@/app/components/TVSeriesList';
 import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
+import { getCategoryTranslation, getAllCategories } from '@/utils/categoryMapper';
 import Feather from '@expo/vector-icons/Feather';
-import { useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState, useMemo } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, View, Modal, Pressable } from 'react-native';
 import { Link } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
 // Chuẩn hóa dữ liệu media item
 const normalize = (arr: any[]) =>
@@ -18,6 +18,7 @@ const normalize = (arr: any[]) =>
     id: String(it?.id ?? ''),
     image: String(it?.image ?? ''),
     type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
+    categories: it?.categories || [],
   }));
 
 export default function HomeScreen() {
@@ -25,10 +26,77 @@ export default function HomeScreen() {
   const { language } = useLanguageStore();
   const t = translations[language];
   const [filterText, setFilterText] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+
+  // Get translated categories list
+  const categoriesList = getAllCategories(language);
 
   const handleFilterPress = (text: string) => {
-    setFilterText(text);
+    if (text === 'Categories') {
+      setShowCategoryModal(true);
+    } else {
+      setFilterText(text);
+      setSelectedCategory('');
+    }
   };
+
+  const handleCategorySelect = (category: string) => {
+    setSelectedCategory(category);
+    setFilterText('Categories');
+    setShowCategoryModal(false);
+  };
+
+  // Lọc dữ liệu theo filter
+  const filteredMediaList = useMemo(() => {
+    // Nếu đang lọc theo category, gộp tất cả phim từ các section
+    if (filterText === 'Categories' && selectedCategory) {
+      const allFilteredData = mediaList.flatMap(section => 
+        section.data.filter(item => item.categories?.includes(selectedCategory))
+      );
+      
+      if (allFilteredData.length === 0) return [];
+      
+      return [{
+        id: 'filtered-category',
+        title: selectedCategory,
+        data: allFilteredData
+      }];
+    }
+    
+    // Nếu lọc theo Movies, gộp tất cả movies
+    if (filterText === 'Movies') {
+      const allMovies = mediaList.flatMap(section => 
+        section.data.filter(item => item.type === 'MOVIE')
+      );
+      
+      if (allMovies.length === 0) return [];
+      
+      return [{
+        id: 'filtered-movies',
+        title: 'Movies',
+        data: allMovies
+      }];
+    }
+    
+    // Nếu lọc theo TV Shows, gộp tất cả TV series
+    if (filterText === 'TV Shows') {
+      const allTVShows = mediaList.flatMap(section => 
+        section.data.filter(item => item.type === 'TV_SERIES')
+      );
+      
+      if (allTVShows.length === 0) return [];
+      
+      return [{
+        id: 'filtered-tvshows',
+        title: 'TV Shows',
+        data: allTVShows
+      }];
+    }
+    
+    // All - Hiển thị theo cấu trúc mediaList gốc
+    return mediaList;
+  }, [filterText, selectedCategory]);
 
   return (
     <View style={{ flex: 1 }}>
@@ -46,7 +114,7 @@ export default function HomeScreen() {
             { key: 'All', label: t.all },
             { key: 'TV Shows', label: t.tvShows },
             { key: 'Movies', label: t.movies },
-            { key: 'Categories', label: t.categories }
+            { key: 'Categories', label: selectedCategory ? getCategoryTranslation(selectedCategory, language) : t.categories }
           ].map(({ key, label }) => (
             <Text
               key={key}
@@ -59,20 +127,67 @@ export default function HomeScreen() {
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        {/* Your Next Watch - Chỉ hiển thị phim đang xem */}
-        <ContinueWatchingList />
+      {/* Category Selection Modal */}
+      <Modal
+        visible={showCategoryModal}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setShowCategoryModal(false)}
+      >
+        <Pressable 
+          style={styles.modalOverlay}
+          onPress={() => setShowCategoryModal(false)}
+        >
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>{t.categories}</Text>
+              <Pressable onPress={() => setShowCategoryModal(false)}>
+                <Ionicons name="close" size={24} color="#fff" />
+              </Pressable>
+            </View>
+            <ScrollView style={styles.categoryList}>
+              {categoriesList.map((category) => (
+                <Pressable
+                  key={category.key}
+                  style={[
+                    styles.categoryItem,
+                    selectedCategory === category.key && styles.categoryItemActive
+                  ]}
+                  onPress={() => handleCategorySelect(category.key)}
+                >
+                  <Text style={[
+                    styles.categoryText,
+                    selectedCategory === category.key && styles.categoryTextActive
+                  ]}>
+                    {category.label}
+                  </Text>
+                  {selectedCategory === category.key && (
+                    <Ionicons name="checkmark" size={20} color="#e50914" />
+                  )}
+                </Pressable>
+              ))}
+            </ScrollView>
+          </View>
+        </Pressable>
+      </Modal>
 
-        {/* Các list đặc biệt */}
-        <View style={{ marginBottom: 10 }}>
-          <MovieSeriesList />
-          <TVSeriesList />
-        </View>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Your Next Watch - Chỉ hiển thị phim đang xem khi không lọc */}
+        {filterText === 'All' && <ContinueWatchingList />}
 
         {/* Danh sách media theo section */}
-        {mediaList.map((section) => (
+        {filteredMediaList.map((section) => (
           <View key={section.id} style={{ marginBottom: 16 }}>
-            <Text style={styles.sectionTitle}>{getSectionTitle(section.title, language)}</Text>
+            <Text style={styles.sectionTitle}>
+              {filterText === 'All' 
+                ? getSectionTitle(section.title, language)
+                : filterText === 'Categories' && selectedCategory
+                  ? getCategoryTranslation(section.title, language)
+                  : filterText === 'Movies'
+                    ? t.moviesSectionTitle
+                    : t.tvSeriesSectionTitle
+              }
+            </Text>
             <FlatList
               horizontal
               data={normalize(section.data)}
@@ -83,6 +198,15 @@ export default function HomeScreen() {
             />
           </View>
         ))}
+        
+        {/* Hiển thị thông báo khi không có kết quả */}
+        {filteredMediaList.length === 0 && (
+          <View style={{ padding: 20, alignItems: 'center' }}>
+            <Text style={{ color: '#aaa', fontSize: 16 }}>
+              {t.noMoviesFound}
+            </Text>
+          </View>
+        )}
       </ScrollView>
     </View>
   );
@@ -181,5 +305,60 @@ const styles = StyleSheet.create({
     backgroundColor: '#2f2f2f',
     borderRadius: 3,
     overflow: 'hidden',
+  },
+
+  // ── Category Modal ──────────────────────────────────────────────
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    backgroundColor: '#1a1a1a',
+    borderRadius: 12,
+    width: '80%',
+    maxHeight: '60%',
+    padding: 20,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#333',
+  },
+  modalTitle: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
+  categoryList: {
+    maxHeight: 300,
+  },
+  categoryItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    marginVertical: 4,
+    borderRadius: 8,
+    backgroundColor: '#2a2a2a',
+  },
+  categoryItemActive: {
+    backgroundColor: '#3a3a3a',
+    borderWidth: 1,
+    borderColor: '#e50914',
+  },
+  categoryText: {
+    color: '#ccc',
+    fontSize: 16,
+  },
+  categoryTextActive: {
+    color: '#fff',
+    fontWeight: 'bold',
   },
 });

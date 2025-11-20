@@ -1,5 +1,10 @@
 export const translations = {
     en: {
+        // Tab Navigation
+        home: 'Home',
+        newAndHot: 'New & Hot',
+        profile: 'Profile',
+        
         // Home Screen
         discoverSubtitle: 'Discover movies, series and your favorites',
         
@@ -37,6 +42,15 @@ export const translations = {
         movies: 'Movies',
         categories: 'Categories',
         
+        // Categories
+        action: 'Action',
+        drama: 'Drama',
+        thriller: 'Thriller',
+        sciFi: 'Sci-Fi',
+        horror: 'Horror',
+        comedy: 'Comedy',
+        noMoviesFound: 'No movies found in this category',
+        
         // Section Titles
         moviesSectionTitle: 'Movies',
         tvSeriesSectionTitle: 'TV Series',
@@ -56,6 +70,11 @@ export const translations = {
         viewDetails: 'View details',
     },
     vi: {
+        // Tab Navigation
+        home: 'Trang chủ',
+        newAndHot: 'Mới & Hot',
+        profile: 'Hồ sơ',
+        
         // Home Screen
         discoverSubtitle: 'Khám phá phim, series và danh mục yêu thích',
         
@@ -92,6 +111,15 @@ export const translations = {
         tvShows: 'Chương trình TV',
         movies: 'Phim',
         categories: 'Thể loại',
+        
+        // Categories
+        action: 'Hành động',
+        drama: 'Kịch tính',
+        thriller: 'Giật gân',
+        sciFi: 'Khoa học viễn tưởng',
+        horror: 'Kinh dị',
+        comedy: 'Hài kịch',
+        noMoviesFound: 'Không tìm thấy phim trong thể loại này',
         
         // Section Titles
         moviesSectionTitle: 'Phim',

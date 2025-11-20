@@ -81,13 +81,6 @@ export default function Detail() {
                     </Text>
                     <Text style={{ color: '#bbb' }}>Genres: {mediaDetail.genres?.join(', ')}</Text>
                     <Text style={{ color: '#ccc', marginTop: 8, lineHeight: 20 }}>{mediaDetail.description}</Text>
-
-                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 }}>
-                        <Ionicons name="heart" color="tomato" size={22} />
-                        <Text style={{ color: 'white' }}>{mediaDetail.likes?.length ?? 0} Likes</Text>
-                        <Ionicons name="bookmark" color="gold" size={22} />
-                        <Text style={{ color: 'white' }}>{mediaDetail.saved?.length ?? 0} Saved</Text>
-                    </View>
                 </View>
 
                 {mediaDetail.type === 'TV_SERIES' && (
