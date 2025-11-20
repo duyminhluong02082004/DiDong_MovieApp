@@ -1,7 +1,6 @@
 import { Entypo } from '@expo/vector-icons';
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
-import { Menu } from 'react-native-paper';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, Modal, View, FlatList } from 'react-native';
 import { Season } from '../types';
 
 type SeasonSelectorProps = {
@@ -12,66 +11,63 @@ type SeasonSelectorProps = {
 
 export default function SeasonSelector(props: SeasonSelectorProps) {
     const { selectedSeason, seasons, setSelectedSeason } = props;
+    const [isVisible, setIsVisible] = useState(false);
 
-    const [isMenuVisible, setIsMenuVisible] = useState(false);
-    // NEW: giữ lựa chọn tạm cho tới khi menu đóng hẳn
-    const [pendingSeason, setPendingSeason] = useState<string | null>(null);
-    // NEW: trạng thái đang áp dụng để khoá click spam
-    const [applying, setApplying] = useState(false);
-
-    const onPick = (newSeason: string) => {
-        if (applying || pendingSeason) return; // chặn double-tap nhanh
-        setPendingSeason(newSeason);
-        setIsMenuVisible(false); // đóng menu trước (để animation mượt)
+    const handleSelect = (seasonName: string) => {
+        setIsVisible(false);
+        // Delay nhẹ để animation đóng modal trước
+        setTimeout(() => setSelectedSeason(seasonName), 100);
     };
 
-    // Khi menu đóng hoàn toàn mới apply update nặng cho parent
-    useEffect(() => {
-        if (!isMenuVisible && pendingSeason) {
-            setApplying(true);
-            // để Portal/animation kịp kết thúc frame cuối
-            requestAnimationFrame(() => {
-                setSelectedSeason(pendingSeason);
-                setPendingSeason(null);
-                // đợi thêm 1 frame nữa rồi mở khoá
-                requestAnimationFrame(() => setApplying(false));
-            });
-        }
-    }, [isMenuVisible, pendingSeason, setSelectedSeason]);
-
     return (
-        <Menu
-            visible={isMenuVisible}
-            onDismiss={() => setIsMenuVisible(false)}
-            contentStyle={styles.menuContent}
-            anchorPosition="bottom"
-            anchor={
-                <Pressable style={styles.anchorContainer} onPress={() => !applying && setIsMenuVisible(true)}>
-                    <Text style={styles.selectedSeasonText}>{selectedSeason}</Text>
-                    <Entypo name="chevron-thin-down" size={15} color="#b7b7b7" />
+        <View>
+            <Pressable
+                style={styles.anchorContainer}
+                onPress={() => setIsVisible(true)}
+            >
+                <Text style={styles.selectedSeasonText}>{selectedSeason}</Text>
+                <Entypo name="chevron-thin-down" size={15} color="#b7b7b7" />
+            </Pressable>
+
+            <Modal
+                visible={isVisible}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setIsVisible(false)}
+            >
+                <Pressable style={styles.backdrop} onPress={() => setIsVisible(false)}>
+                    <View style={styles.dropdown}>
+                        <FlatList
+                            data={seasons}
+                            keyExtractor={(item) => item.seasonName}
+                            renderItem={({ item }) => (
+                                <Pressable
+                                    onPress={() => handleSelect(item.seasonName)}
+                                    style={({ pressed }) => [
+                                        styles.item,
+                                        item.seasonName === selectedSeason && styles.itemSelected,
+                                        pressed && styles.itemPressed,
+                                    ]}
+                                >
+                                    <Text
+                                        style={[
+                                            styles.itemText,
+                                            item.seasonName === selectedSeason && styles.itemTextSelected,
+                                        ]}
+                                    >
+                                        {item.seasonName}
+                                    </Text>
+                                </Pressable>
+                            )}
+                        />
+                    </View>
                 </Pressable>
-            }
-        >
-            {seasons?.map((season) => (
-                <Menu.Item
-                    key={season.seasonName}
-                    title={season.seasonName}
-                    titleStyle={styles.menuTitle}
-                    style={{ height: 40, opacity: applying ? 0.5 : 1 }}
-                    disabled={applying}
-                    onPress={() => onPick(season.seasonName)}
-                />
-            ))}
-        </Menu>
+            </Modal>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
-    menuContent: {
-        backgroundColor: '#282828',
-        marginTop: 5,
-        borderRadius: 10,
-    },
     anchorContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -87,9 +83,36 @@ const styles = StyleSheet.create({
         color: '#b7b7b7',
         fontWeight: '500',
     },
-    menuTitle: {
-        color: 'white',
-        fontWeight: '500',
+    backdrop: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    dropdown: {
+        backgroundColor: '#282828',
+        borderRadius: 10,
+        minWidth: 200,
+        maxHeight: 400,
+    },
+    item: {
+        padding: 15,
+        borderBottomWidth: 1,
+        borderBottomColor: '#444',
+    },
+    itemSelected: {
+        backgroundColor: '#404040',
+    },
+    itemPressed: {
+        backgroundColor: '#505050',
+    },
+    itemText: {
+        color: '#b7b7b7',
         fontSize: 14,
+        fontWeight: '500',
+    },
+    itemTextSelected: {
+        color: '#fff',
+        fontWeight: '600',
     },
 });
