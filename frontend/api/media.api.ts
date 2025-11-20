@@ -1,9 +1,9 @@
 import axios from '../config/axios-customize';
 import { IBackendRes, IMedia, IModelPaginate, IReview } from '../types/backend';
 
-export const callGetAllMedias = async (page: number, limit: number, type?: string) => {
+export const callGetAllMedias = async (page: number, limit: number, type?: string, genre?: string) => {
     return await axios.get<IBackendRes<IModelPaginate<IMedia>>>('/api/medias/', {
-        params: { page, limit, type },
+        params: { page, limit, type, genre },
     });
 };
 

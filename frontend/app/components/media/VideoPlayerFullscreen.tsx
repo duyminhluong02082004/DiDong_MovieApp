@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Modal, StyleSheet, View, Pressable, StatusBar } from 'react-native';
-import { VideoView, VideoPlayer } from 'expo-video';
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-import SubtitleOverlay from './SubtitleOverlay';
-import CCButton from './CCButton';
+import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import * as ScreenOrientation from 'expo-screen-orientation';
+import { VideoPlayer, VideoView } from 'expo-video';
+import React, { useEffect, useRef, useState } from 'react';
+import { Modal, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import CCButton from './CCButton';
+import SubtitleOverlay from './SubtitleOverlay';
 
 interface VideoPlayerFullscreenProps {
     visible: boolean;
@@ -35,7 +35,7 @@ export default function VideoPlayerFullscreen({
             // Don't force landscape, let user choose orientation
             ScreenOrientation.unlockAsync();
             StatusBar.setHidden(true);
-            
+
             return () => {
                 ScreenOrientation.unlockAsync();
                 StatusBar.setHidden(false);
@@ -61,7 +61,7 @@ export default function VideoPlayerFullscreen({
             if (controlsTimeoutRef.current) {
                 clearTimeout(controlsTimeoutRef.current);
             }
-            
+
             controlsTimeoutRef.current = setTimeout(() => {
                 setShowControls(false);
             }, 3000);
@@ -118,9 +118,7 @@ export default function VideoPlayerFullscreen({
                 {/* Interactive overlay - for controls */}
                 <Pressable style={StyleSheet.absoluteFill} onPress={toggleControls}>
                     {/* Subtitle Overlay */}
-                    {subtitlesEnabled && subtitleText && (
-                        <SubtitleOverlay text={subtitleText} isFullscreen={true} />
-                    )}
+                    {subtitlesEnabled && subtitleText && <SubtitleOverlay text={subtitleText} isFullscreen={true} />}
 
                     {/* Controls Overlay */}
                     {showControls && (
@@ -132,28 +130,19 @@ export default function VideoPlayerFullscreen({
                                 </Pressable>
 
                                 {onToggleSubtitles && (
-                                    <CCButton
-                                        enabled={subtitlesEnabled}
-                                        onToggle={onToggleSubtitles}
-                                    />
+                                    <CCButton enabled={subtitlesEnabled} onToggle={onToggleSubtitles} />
                                 )}
                             </View>
 
                             {/* Center Play/Pause Button */}
                             <View style={styles.centerControls}>
                                 <Pressable onPress={togglePlayPause} style={styles.playPauseButton}>
-                                    <MaterialIcons
-                                        name={isPlaying ? 'pause' : 'play-arrow'}
-                                        size={64}
-                                        color="white"
-                                    />
+                                    <MaterialIcons name={isPlaying ? 'pause' : 'play-arrow'} size={64} color="white" />
                                 </Pressable>
                             </View>
 
                             {/* Bottom Controls */}
-                            <View style={styles.bottomControls}>
-                                {/* Add progress bar, time, etc if needed */}
-                            </View>
+                            <View style={styles.bottomControls}>{/* Add progress bar, time, etc if needed */}</View>
                         </View>
                     )}
                 </Pressable>
@@ -177,10 +166,23 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         paddingHorizontal: 20,
-        paddingTop: 20,
+        paddingTop: Platform.OS === 'ios' ? 50 : 30,
     },
     closeButton: {
-        padding: 8,
+        padding: 12,
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+        borderRadius: 25,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
     },
     centerControls: {
         flex: 1,
@@ -188,12 +190,23 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     playPauseButton: {
-        backgroundColor: 'rgba(0, 0, 0, 0.6)',
+        backgroundColor: 'rgba(255, 255, 255, 0.2)',
         borderRadius: 50,
-        padding: 16,
+        padding: 20,
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.4,
+                shadowRadius: 8,
+            },
+            android: {
+                elevation: 8,
+            },
+        }),
     },
     bottomControls: {
         paddingHorizontal: 20,
-        paddingBottom: 20,
+        paddingBottom: 30,
     },
 });
