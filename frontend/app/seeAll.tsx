@@ -3,7 +3,7 @@ import { getGenreTranslation } from '@/utils/categoryMapper';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Dimensions, FlatList, Image, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
@@ -78,29 +78,39 @@ export default function SeeAllScreen() {
                     data={currentItems}
                     keyExtractor={(item) => item.id}
                     renderItem={({ item }) => (
-                        <View style={styles.itemContainer}>
-                            <View style={styles.itemRow}>
-                                <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="cover" />
-                                <View style={styles.itemDetails}>
-                                    <Text style={styles.itemTitle}>{item.title || 'No Title'}</Text>
-                                    <Text style={styles.itemType}>
-                                        {item.type === 'TV_SERIES' ? 'Series' : 'Movie'}
-                                    </Text>
-                                    {item.genres && item.genres.length > 0 && (
-                                        <Text style={styles.itemGenres}>Genres: {item.genres.join(', ')}</Text>
-                                    )}
-                                    {item.releaseYear && <Text style={styles.itemYear}>Year: {item.releaseYear}</Text>}
-                                    {item.ageRestriction && (
-                                        <Text style={styles.itemAge}>Age: {item.ageRestriction}</Text>
-                                    )}
-                                    {item.description && (
-                                        <Text style={styles.itemDescription} numberOfLines={2}>
-                                            {item.description}
+                        <Link
+                            href={{
+                                pathname: '/mediaDetails/[id]',
+                                params: { id: item.id },
+                            }}
+                            asChild
+                        >
+                            <Pressable style={styles.itemContainer}>
+                                <View style={styles.itemRow}>
+                                    <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="cover" />
+                                    <View style={styles.itemDetails}>
+                                        <Text style={styles.itemTitle}>{item.title || 'No Title'}</Text>
+                                        <Text style={styles.itemType}>
+                                            {item.type === 'TV_SERIES' ? 'Series' : 'Movie'}
                                         </Text>
-                                    )}
+                                        {item.genres && item.genres.length > 0 && (
+                                            <Text style={styles.itemGenres}>Genres: {item.genres.join(', ')}</Text>
+                                        )}
+                                        {item.releaseYear && (
+                                            <Text style={styles.itemYear}>Year: {item.releaseYear}</Text>
+                                        )}
+                                        {item.ageRestriction && (
+                                            <Text style={styles.itemAge}>Age: {item.ageRestriction}</Text>
+                                        )}
+                                        {item.description && (
+                                            <Text style={styles.itemDescription} numberOfLines={2}>
+                                                {item.description}
+                                            </Text>
+                                        )}
+                                    </View>
                                 </View>
-                            </View>
-                        </View>
+                            </Pressable>
+                        </Link>
                     )}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}

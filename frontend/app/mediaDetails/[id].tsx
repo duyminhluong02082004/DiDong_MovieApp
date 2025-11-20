@@ -1,50 +1,36 @@
+import * as mediaLikeAPI from '@/api/mediaLike.api';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
+import { translations } from '@/utils/translations';
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, InteractionManager, Text, View, Pressable, Alert, StyleSheet } from 'react-native';
+import { Alert, FlatList, InteractionManager, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import mediaDetailedList from '../../assets/data/mediaDetailedList.json';
+import CommentSection from '../components/CommentSection';
 import EpisodeListItem from '../components/EpisodeListItem';
+import InlineVideoControls from '../components/media/InlineVideoControls';
 import MediaHeader from '../components/media/MediaHeader';
 import MediaInfo from '../components/media/MediaInfo';
 import SeasonSelector from '../components/media/SeasonSelector';
-import InlineVideoControls from '../components/media/InlineVideoControls';
 import SubtitleOverlay from '../components/media/SubtitleOverlay';
-import CommentSection from '../components/CommentSection';
-import { Episode } from '../components/types';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useLanguageStore } from '@/store/useLanguageStore';
-import { translations } from '@/utils/translations';
-import { getMediaTranslation, getEpisodeTranslation } from '@/utils/mediaTranslationHelpers';
-import * as mediaLikeAPI from '@/api/mediaLike.api';
+import { IEpisode } from '@/types/backend';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
 
 // NEW: Subtitle support
+import { useMediaStore } from '@/store/useMediaStore';
 import { fetchAndParseSRT, getCurrentSubtitle, SubtitleCue } from '@/utils/srtParser';
 
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
     const { user, token } = useAuthStore();
     const { language } = useLanguageStore();
+    const { currentMedia, getMediaById } = useMediaStore();
     const t = translations[language];
-
-    // ====== Lấy mediaItem theo id ======
-    const mediaItem = useMemo(() => mediaDetailedList.find((media) => media.id === id), [id]);
-
-    if (!mediaItem) {
-        return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
-    }
-
-    // Get translated content
-    const mediaTranslation = getMediaTranslation(mediaItem.id, language);
-    const title = mediaTranslation.title || mediaItem.title;
-    const description = mediaTranslation.description || mediaItem.description;
-
-    const { releaseYear, ageRestriction, duration, type, seasons, trailer, videoUrl, thumbnail, subtitle } =
-        mediaItem;
 
     // ====== Subtitle State ======
     const [subtitleCues, setSubtitleCues] = useState<SubtitleCue[]>([]);
@@ -52,14 +38,48 @@ export default function MediaDetails() {
     const [subtitlesEnabled, setSubtitlesEnabled] = useState<boolean>(true);
     const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
     const [currentSubtitleUrl, setCurrentSubtitleUrl] = useState<string | undefined>(undefined);
-    
+
     // ====== Like State ======
     const [isLiked, setIsLiked] = useState(false);
     const [likeCount, setLikeCount] = useState(0);
 
+    // ====== Season & Episodes ======
+    const [selectedSeason, setSelectedSeason] = useState<string>(() => {
+        // ưu tiên season đầu tiên nếu có, fallback "Season 1"
+        return seasons?.[0]?.seasonName ?? 'Season 1';
+    });
+
+    // Trailer hiển thị phủ trên media chính lúc đầu
+    const [showTrailer, setShowTrailer] = useState<boolean>(true);
+
+    // Video refs
+    const videoViewRef = useRef<VideoView | null>(null);
+
+    // Episode đầu của season đang chọn -> lưu trong ref để không làm callback tái tạo mỗi lần đổi season
+    const firstEpRef = useRef<{ id?: string; url?: string }>({});
+
+    // Get translated content
+    const mediaTranslation = getMediaTranslation(currentMedia?._id || '', language);
+    const title = mediaTranslation.title || currentMedia?.title;
+    const description = mediaTranslation.description || currentMedia?.description;
+
+    const { category, type, releaseYear, ageRestriction, genres, thumbnail, trailer, episode, seasons } =
+        currentMedia || {};
+
+    // ====== Lấy mediaItem theo id ======
+    // const mediaItem = useMemo(() => mediaDetailedList.find((media) => media.id === id), [id]);
+    useEffect(() => {
+        const fetchData = async () => {
+            await getMediaById(id as string);
+        };
+        if (id) {
+            fetchData();
+        }
+    }, [id, getMediaById]);
+
     // Load subtitles if available (for MOVIE or current episode)
     useEffect(() => {
-        const subtitleToLoad = currentSubtitleUrl || subtitle;
+        const subtitleToLoad = currentSubtitleUrl || episode?.subtitle;
         if (subtitleToLoad) {
             const loadSubtitles = async () => {
                 const cues = await fetchAndParseSRT(subtitleToLoad);
@@ -69,8 +89,8 @@ export default function MediaDetails() {
         } else {
             setSubtitleCues([]);
         }
-    }, [currentSubtitleUrl, subtitle]);
-    
+    }, [currentSubtitleUrl, episode?.subtitle]);
+
     // ====== Fetch Like Status ======
     useEffect(() => {
         const fetchLikeStatus = async () => {
@@ -86,7 +106,45 @@ export default function MediaDetails() {
         };
         fetchLikeStatus();
     }, [id, user, token]);
-    
+
+    // Tính danh sách tập theo season đã chọn
+    const seasonEpisodes: IEpisode[] = useMemo(() => {
+        if (type !== 'TV_SERIES') return [];
+        const found = seasons?.find((s) => s.seasonName === selectedSeason);
+        return found?.episodes ?? [];
+    }, [type, seasons, selectedSeason]);
+
+    useEffect(() => {
+        if (type === 'TV_SERIES') {
+            const ep = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
+            firstEpRef.current = { id: ep?._id, url: ep?.videoUrl };
+        } else {
+            firstEpRef.current = {};
+        }
+    }, [type, seasonEpisodes, seasons]);
+
+    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (ổn định 1 lần)
+    const initialPlayerSourceRef = useRef<string | undefined>(undefined);
+    if (initialPlayerSourceRef.current === undefined) {
+        if (type === 'MOVIE') {
+            initialPlayerSourceRef.current = episode?.videoUrl;
+        } else if (type === 'TV_SERIES') {
+            const firstSeasonFirstEpisode = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
+            initialPlayerSourceRef.current = firstSeasonFirstEpisode;
+        }
+    }
+
+    // ====== Players ======
+    const trailerPlayer = useVideoPlayer(trailer || '', (player) => {
+        player.currentTime = 10;
+        player.play(); // Trailer auto-play (không lưu tiến trình)
+    });
+
+    // Player chính được khởi tạo MỘT LẦN với source ổn định
+    const mediaPlayer = useVideoPlayer(initialPlayerSourceRef.current || '', (player) => {
+        player.showNowPlayingNotification = true;
+    });
+
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
         if (!user || !token) {
@@ -103,63 +161,6 @@ export default function MediaDetails() {
             Alert.alert('Error', 'Failed to toggle like');
         }
     };
-
-    // ====== Season & Episodes ======
-    const [selectedSeason, setSelectedSeason] = useState<string>(() => {
-        // ưu tiên season đầu tiên nếu có, fallback "Season 1"
-        return seasons?.[0]?.seasonName ?? 'Season 1';
-    });
-
-    // Tính danh sách tập theo season đã chọn
-    const seasonEpisodes: Episode[] = useMemo(() => {
-        if (type !== 'TV_SERIES') return [];
-        const found = seasons?.find((s) => s.seasonName === selectedSeason);
-        return found?.episodes ?? [];
-    }, [type, seasons, selectedSeason]);
-
-    // Trailer hiển thị phủ trên media chính lúc đầu
-    const [showTrailer, setShowTrailer] = useState<boolean>(true);
-
-    // Video refs
-    const videoViewRef = useRef<VideoView | null>(null);
-
-    // Episode đầu của season đang chọn -> lưu trong ref để không làm callback tái tạo mỗi lần đổi season
-    const firstEpRef = useRef<{ id?: string; url?: string }>({});
-
-    useEffect(() => {
-        if (type === 'TV_SERIES') {
-            const ep = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
-            firstEpRef.current = { id: ep?.id, url: ep?.videoUrl };
-        } else {
-            firstEpRef.current = {};
-        }
-    }, [type, seasonEpisodes, seasons]);
-
-    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (ổn định 1 lần)
-    const initialPlayerSourceRef = useRef<string | undefined>(undefined);
-    if (initialPlayerSourceRef.current === undefined) {
-        if (type === 'MOVIE') {
-            initialPlayerSourceRef.current = videoUrl;
-        } else if (type === 'TV_SERIES') {
-            const firstSeasonFirstEpisode = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
-            initialPlayerSourceRef.current = firstSeasonFirstEpisode;
-        }
-    }
-
-    if (!initialPlayerSourceRef.current) {
-        return <Text style={{ color: 'white' }}>Video Source Was Not Found!</Text>;
-    }
-
-    // ====== Players ======
-    const trailerPlayer = useVideoPlayer(trailer, (player) => {
-        player.currentTime = 10;
-        player.play(); // Trailer auto-play (không lưu tiến trình)
-    });
-
-    // Player chính được khởi tạo MỘT LẦN với source ổn định
-    const mediaPlayer = useVideoPlayer(initialPlayerSourceRef.current, (player) => {
-        player.showNowPlayingNotification = true;
-    });
 
     // Update subtitle text based on current playback time (every 100ms for smooth subtitle updates)
     useEffect(() => {
@@ -189,7 +190,7 @@ export default function MediaDetails() {
     useEffect(() => {
         try {
             if (type === 'MOVIE') {
-                const key = progressKeyForMovie(mediaItem.id);
+                const key = progressKeyForMovie(currentMedia?._id || '');
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     mediaPlayer.currentTime = saved.position;
@@ -201,7 +202,7 @@ export default function MediaDetails() {
             if (type === 'TV_SERIES') {
                 const baseEpisodeId = currentEpisodeId ?? seasons?.[0]?.episodes?.[0]?.id;
                 if (!baseEpisodeId) return;
-                const key = progressKeyForEpisode(mediaItem.id, baseEpisodeId);
+                const key = progressKeyForEpisode(currentMedia?._id || '', baseEpisodeId);
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     mediaPlayer.currentTime = saved.position;
@@ -209,7 +210,7 @@ export default function MediaDetails() {
             }
         } catch {}
         // ❗ Không phụ thuộc seasons để tránh seek khi chỉ đổi season
-    }, [mediaItem.id, type, currentEpisodeId, getProgress, mediaPlayer]);
+    }, [currentMedia?._id, type, currentEpisodeId, getProgress, mediaPlayer]);
 
     // ====== Định kỳ lưu tiến trình media chính (2s/lần). Không đụng trailer ======
     const progressTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -227,7 +228,7 @@ export default function MediaDetails() {
                 if (!dur || dur < 1) return; // tránh lưu khi chưa có duration
 
                 if (type === 'MOVIE') {
-                    const key = progressKeyForMovie(mediaItem.id);
+                    const key = progressKeyForMovie(currentMedia?._id || '');
                     const percent = cur / dur;
 
                     // gần xong -> xoá tiến trình
@@ -245,7 +246,7 @@ export default function MediaDetails() {
                 } else if (type === 'TV_SERIES') {
                     const epId = currentEpisodeId ?? seasons?.[0]?.episodes?.[0]?.id;
                     if (!epId) return;
-                    const key = progressKeyForEpisode(mediaItem.id, epId);
+                    const key = progressKeyForEpisode(currentMedia?._id || '', epId);
                     const percent = cur / dur;
 
                     if (percent >= 0.98) {
@@ -271,7 +272,7 @@ export default function MediaDetails() {
             }
         };
         // ❗ Không phụ thuộc seasons để tránh reset timer khi chỉ đổi season
-    }, [mediaItem.id, type, currentEpisodeId, removeProgress, saveProgress, mediaPlayer]);
+    }, [currentMedia?._id, type, currentEpisodeId, removeProgress, saveProgress, mediaPlayer]);
 
     // ====== Play hành vi: ẩn trailer, thay source khi cần, rồi fullscreen + play ======
     const [isSwitching, setIsSwitching] = useState(false);
@@ -299,7 +300,7 @@ export default function MediaDetails() {
                 const firstEp = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
                 if (firstEp) {
                     setIsSwitching(true);
-                    setCurrentEpisodeId(firstEp.id);
+                    setCurrentEpisodeId(firstEp._id);
                     setCurrentSubtitleUrl(firstEp.subtitle);
                     try {
                         await mediaPlayer.replaceAsync(firstEp.videoUrl);
@@ -320,7 +321,7 @@ export default function MediaDetails() {
     );
 
     // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
-    const listRef = useRef<FlatList<Episode>>(null);
+    const listRef = useRef<FlatList<IEpisode>>(null);
 
     const handleSeasonChange = useCallback((newSeason: string) => {
         // Đợi RN xử lý xong toàn bộ tương tác/animation (Portal của Menu) rồi mới set state nặng
@@ -335,9 +336,14 @@ export default function MediaDetails() {
 
     // renderItem ổn định
     const renderItem = useCallback(
-        ({ item }: { item: Episode }) => (
-            user && <EpisodeListItem episode={item} onPlayMediaPressed={onPlayMediaPressed} isEpisodeLoading={isSwitching} />
-        ),
+        ({ item }: { item: IEpisode }) =>
+            user && (
+                <EpisodeListItem
+                    episode={item}
+                    onPlayMediaPressed={onPlayMediaPressed}
+                    isEpisodeLoading={isSwitching}
+                />
+            ),
         [onPlayMediaPressed, isSwitching, user],
     );
 
@@ -346,16 +352,16 @@ export default function MediaDetails() {
         () => (
             <>
                 <MediaInfo
-                    title={title}
-                    releaseYear={releaseYear}
-                    ageRestriction={ageRestriction}
-                    duration={duration}
-                    description={description}
-                    type={type}
+                    title={title || ''}
+                    releaseYear={releaseYear || 18}
+                    ageRestriction={ageRestriction || ''}
+                    description={description || ''}
+                    duration={Number(currentMedia?.episode?.duration) || 0}
+                    type={type || ''}
                     nrOfSeasons={seasons?.length}
                     onPlayMediaPressed={onPlayMediaPressed}
                 />
-                
+
                 {/* Like Button */}
                 <Pressable onPress={handleToggleLike} style={styles.likeButton}>
                     <Ionicons
@@ -368,7 +374,7 @@ export default function MediaDetails() {
                     </Text>
                 </Pressable>
 
-                {type === 'TV_SERIES' && !!seasons && user &&(
+                {type === 'TV_SERIES' && !!seasons && user && (
                     <SeasonSelector
                         seasons={seasons}
                         selectedSeason={selectedSeason}
@@ -381,7 +387,7 @@ export default function MediaDetails() {
             title,
             releaseYear,
             ageRestriction,
-            duration,
+            currentMedia?.episode?.duration,
             description,
             type,
             seasons,
@@ -396,42 +402,39 @@ export default function MediaDetails() {
             t.likes,
         ],
     );
-    
+
     // Comment section riêng biệt để không bị re-render khi đổi season
-    const commentSection = useMemo(
-        () => id ? <CommentSection mediaId={id as string} /> : null,
-        [id],
-    );
+    const commentSection = useMemo(() => (id ? <CommentSection mediaId={id as string} /> : null), [id]);
 
     // Header ổn định
-    const listHeader = useMemo(
-        () => (
-            <View style={{ padding: 10, gap: 5 }}>
-                {headerContent}
-            </View>
-        ),
-        [headerContent],
-    );
-    
+    const listHeader = useMemo(() => <View style={{ padding: 10, gap: 5 }}>{headerContent}</View>, [headerContent]);
+
     // Footer với comment section
-    const listFooter = useMemo(
-        () => commentSection,
-        [commentSection],
-    );
+    const listFooter = useMemo(() => commentSection, [commentSection]);
+
+    if (!currentMedia) {
+        return <Text style={{ color: 'white' }}>Media Item Was Not Found!</Text>;
+    }
+
+    if (!initialPlayerSourceRef.current) {
+        return <Text style={{ color: 'white' }}>Video Source Was Not Found!</Text>;
+    }
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
             {/* Single VideoView - luôn mounted, chỉ thay đổi size */}
-            <View style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: isFullscreen ? 0 : undefined,
-                height: isFullscreen ? '100%' : 226,
-                zIndex: isFullscreen ? 9999 : (showTrailer ? 0 : 2),
-                backgroundColor: 'black',
-            }}>
+            <View
+                style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: isFullscreen ? 0 : undefined,
+                    height: isFullscreen ? '100%' : 226,
+                    zIndex: isFullscreen ? 9999 : showTrailer ? 0 : 2,
+                    backgroundColor: 'black',
+                }}
+            >
                 {/* VideoView luôn hiển thị khi không phải trailer */}
                 {!showTrailer && (
                     <VideoView
@@ -450,7 +453,11 @@ export default function MediaDetails() {
                             player={mediaPlayer}
                             onFullscreen={() => setIsFullscreen(!isFullscreen)}
                             subtitlesEnabled={subtitlesEnabled}
-                            onToggleSubtitles={(subtitle || currentSubtitleUrl) ? () => setSubtitlesEnabled(!subtitlesEnabled) : undefined}
+                            onToggleSubtitles={
+                                currentMedia?.episode?.subtitle || currentSubtitleUrl
+                                    ? () => setSubtitlesEnabled(!subtitlesEnabled)
+                                    : undefined
+                            }
                             showTrailer={showTrailer}
                             isFullscreen={isFullscreen}
                         />
@@ -461,17 +468,13 @@ export default function MediaDetails() {
                 )}
             </View>
 
-            <MediaHeader
-                thumbnail={thumbnail}
-                trailerPlayer={trailerPlayer}
-                showTrailer={showTrailer}
-            />
+            <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
 
             <FlatList
                 ref={listRef}
                 data={seasonEpisodes}
                 extraData={selectedSeason}
-                keyExtractor={(item) => item.id}
+                keyExtractor={(item) => item._id}
                 renderItem={renderItem}
                 ListHeaderComponent={listHeader}
                 ListFooterComponent={listFooter}
@@ -486,6 +489,17 @@ export default function MediaDetails() {
 }
 
 const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+        backgroundColor: '#0f0f23',
+    },
+    container: {
+        flex: 1,
+        backgroundColor: 'linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%)',
+    },
+    flatListContent: {
+        paddingBottom: 20,
+    },
     likeButton: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -494,11 +508,22 @@ const styles = StyleSheet.create({
         marginBottom: 8,
         paddingVertical: 10,
         paddingHorizontal: 16,
-        backgroundColor: '#1a1a1a',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
         borderRadius: 25,
         alignSelf: 'flex-start',
         borderWidth: 1,
-        borderColor: '#333',
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
     },
     likeText: {
         color: '#fff',

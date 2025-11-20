@@ -32,7 +32,7 @@ export const translations = {
         vietnamese: 'Vietnamese',
 
         // Continue Watching
-        yourNextWatch: 'Your Next Watch',
+        History: 'History',
 
         // Media Info
         seasons: 'seasons',
@@ -117,7 +117,7 @@ export const translations = {
         vietnamese: 'Tiếng Việt',
 
         // Continue Watching
-        yourNextWatch: 'Xem tiếp',
+        History: 'Lịch sử xem',
 
         // Media Info
         seasons: 'mùa',

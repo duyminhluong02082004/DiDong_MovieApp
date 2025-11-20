@@ -20,7 +20,7 @@ export type MediaList = {
 
 export type Episode = {
     id: string;
-    episodeTitle: string;
+    title: string;
     episodeDescription: string;
     episodeNumber: number;
     duration: number;

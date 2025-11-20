@@ -1,17 +1,24 @@
-import { callGetAllMedias, callGetReviewsByMediaId } from '@/api/media.api';
+import { callGetAllMedias, callGetMediaById, callGetReviewsByMediaId } from '@/api/media.api';
 import { IMedia, IModelPaginate, IReview } from '@/types/backend';
 import { create } from 'zustand';
 
 interface MediaState {
     medias: IMedia[];
     mediaPagination: IModelPaginate<IMedia> | null;
+    currentMedia: IMedia | null;
     reviews: IReview[];
     isLoading: boolean;
     isLoadingReviews: boolean;
     error: string | null;
     reviewsError: string | null;
 
-    getAllMedia: (page: number, limit: number, type?: string, genre?: string) => Promise<{ success: boolean; message: string }>;
+    getAllMedia: (
+        page: number,
+        limit: number,
+        type?: string,
+        genre?: string,
+    ) => Promise<{ success: boolean; message: string }>;
+    getMediaById: (id: string) => Promise<{ success: boolean; message: string }>;
     getReviewsByMediaId: (mediaId: string) => Promise<{ success: boolean; message: string }>;
     clearMedia: () => void;
     clearReviews: () => void;
@@ -21,6 +28,7 @@ interface MediaState {
 export const useMediaStore = create<MediaState>((set) => ({
     medias: [],
     mediaPagination: null,
+    currentMedia: null,
     reviews: [],
     isLoading: false,
     isLoadingReviews: false,
@@ -47,6 +55,22 @@ export const useMediaStore = create<MediaState>((set) => ({
         }
     },
 
+    getMediaById: async (id: string) => {
+        set({ isLoading: true, error: null });
+        try {
+            const response = await callGetMediaById(id);
+            set({
+                currentMedia: response.data.data,
+                isLoading: false,
+            });
+            return { success: true, message: response.data.message };
+        } catch (error: any) {
+            const message = error.response?.data?.message || error.message || 'Failed to fetch media';
+            set({ error: message, isLoading: false });
+            return { success: false, message };
+        }
+    },
+
     getReviewsByMediaId: async (mediaId: string) => {
         set({ isLoadingReviews: true, reviewsError: null });
         try {
@@ -63,7 +87,7 @@ export const useMediaStore = create<MediaState>((set) => ({
         }
     },
 
-    clearMedia: () => set({ medias: [], mediaPagination: null, error: null }),
+    clearMedia: () => set({ medias: [], mediaPagination: null, currentMedia: null, error: null }),
     clearReviews: () => set({ reviews: [], reviewsError: null }),
     clearErrors: () => set({ error: null, reviewsError: null }),
 }));
