@@ -1,8 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, InteractionManager, Text, View } from 'react-native';
+import { FlatList, InteractionManager, Text, View, Pressable, Alert, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import mediaDetailedList from '../../assets/data/mediaDetailedList.json';
 import EpisodeListItem from '../components/EpisodeListItem';
 import MediaHeader from '../components/media/MediaHeader';
@@ -10,10 +11,13 @@ import MediaInfo from '../components/media/MediaInfo';
 import SeasonSelector from '../components/media/SeasonSelector';
 import InlineVideoControls from '../components/media/InlineVideoControls';
 import SubtitleOverlay from '../components/media/SubtitleOverlay';
+import CommentSection from '../components/CommentSection';
 import { Episode } from '../components/types';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { getMediaTranslation, getEpisodeTranslation } from '@/utils/mediaTranslationHelpers';
+import * as mediaLikeAPI from '@/api/mediaLike.api';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
@@ -23,8 +27,9 @@ import { fetchAndParseSRT, getCurrentSubtitle, SubtitleCue } from '@/utils/srtPa
 
 export default function MediaDetails() {
     const { id } = useLocalSearchParams();
-    const { user } = useAuthStore();
+    const { user, token } = useAuthStore();
     const { language } = useLanguageStore();
+    const t = translations[language];
 
     // ====== Lấy mediaItem theo id ======
     const mediaItem = useMemo(() => mediaDetailedList.find((media) => media.id === id), [id]);
@@ -47,6 +52,10 @@ export default function MediaDetails() {
     const [subtitlesEnabled, setSubtitlesEnabled] = useState<boolean>(true);
     const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
     const [currentSubtitleUrl, setCurrentSubtitleUrl] = useState<string | undefined>(undefined);
+    
+    // ====== Like State ======
+    const [isLiked, setIsLiked] = useState(false);
+    const [likeCount, setLikeCount] = useState(0);
 
     // Load subtitles if available (for MOVIE or current episode)
     useEffect(() => {
@@ -61,6 +70,39 @@ export default function MediaDetails() {
             setSubtitleCues([]);
         }
     }, [currentSubtitleUrl, subtitle]);
+    
+    // ====== Fetch Like Status ======
+    useEffect(() => {
+        const fetchLikeStatus = async () => {
+            if (user && token && id) {
+                try {
+                    const response = await mediaLikeAPI.getMediaLikeStatus(id as string, token);
+                    setIsLiked(response.data.isLiked);
+                    setLikeCount(response.data.likeCount);
+                } catch (error) {
+                    console.error('Error fetching like status:', error);
+                }
+            }
+        };
+        fetchLikeStatus();
+    }, [id, user, token]);
+    
+    // ====== Handle Toggle Like ======
+    const handleToggleLike = async () => {
+        if (!user || !token) {
+            Alert.alert(t.loginToLike);
+            return;
+        }
+
+        try {
+            const response = await mediaLikeAPI.toggleMediaLike(id as string, token);
+            setIsLiked(!isLiked);
+            setLikeCount(response.data.likeCount);
+        } catch (error) {
+            console.error('Error toggling like:', error);
+            Alert.alert('Error', 'Failed to toggle like');
+        }
+    };
 
     // ====== Season & Episodes ======
     const [selectedSeason, setSelectedSeason] = useState<string>(() => {
@@ -299,10 +341,10 @@ export default function MediaDetails() {
         [onPlayMediaPressed, isSwitching, user],
     );
 
-    // Header ổn định
-    const listHeader = useMemo(
+    // Header ổn định - tách Comment section ra để không re-render khi đổi season
+    const headerContent = useMemo(
         () => (
-            <View style={{ padding: 10, gap: 5 }}>
+            <>
                 <MediaInfo
                     title={title}
                     releaseYear={releaseYear}
@@ -313,6 +355,18 @@ export default function MediaDetails() {
                     nrOfSeasons={seasons?.length}
                     onPlayMediaPressed={onPlayMediaPressed}
                 />
+                
+                {/* Like Button */}
+                <Pressable onPress={handleToggleLike} style={styles.likeButton}>
+                    <Ionicons
+                        name={isLiked ? 'heart' : 'heart-outline'}
+                        size={28}
+                        color={isLiked ? '#E50914' : '#fff'}
+                    />
+                    <Text style={[styles.likeText, isLiked && styles.likedText]}>
+                        {likeCount} {likeCount === 1 ? t.like : t.likes}
+                    </Text>
+                </Pressable>
 
                 {type === 'TV_SERIES' && !!seasons && user &&(
                     <SeasonSelector
@@ -321,7 +375,7 @@ export default function MediaDetails() {
                         setSelectedSeason={handleSeasonChange}
                     />
                 )}
-            </View>
+            </>
         ),
         [
             title,
@@ -334,8 +388,35 @@ export default function MediaDetails() {
             selectedSeason,
             onPlayMediaPressed,
             handleSeasonChange,
-            user
+            user,
+            isLiked,
+            likeCount,
+            handleToggleLike,
+            t.like,
+            t.likes,
         ],
+    );
+    
+    // Comment section riêng biệt để không bị re-render khi đổi season
+    const commentSection = useMemo(
+        () => id ? <CommentSection mediaId={id as string} /> : null,
+        [id],
+    );
+
+    // Header ổn định
+    const listHeader = useMemo(
+        () => (
+            <View style={{ padding: 10, gap: 5 }}>
+                {headerContent}
+            </View>
+        ),
+        [headerContent],
+    );
+    
+    // Footer với comment section
+    const listFooter = useMemo(
+        () => commentSection,
+        [commentSection],
     );
 
     return (
@@ -387,21 +468,44 @@ export default function MediaDetails() {
             />
 
             <FlatList
-                // key={selectedSeason} // ← Nếu thiết bị yếu vẫn đơ, bật dòng này để force remount list mỗi lần đổi season
                 ref={listRef}
                 data={seasonEpisodes}
-                extraData={selectedSeason} // cập nhật list mà KHÔNG remount
+                extraData={selectedSeason}
                 keyExtractor={(item) => item.id}
                 renderItem={renderItem}
                 ListHeaderComponent={listHeader}
-                // ====== Tối ưu hiệu năng (an toàn) ======
+                ListFooterComponent={listFooter}
                 initialNumToRender={6}
                 maxToRenderPerBatch={10}
                 windowSize={7}
                 updateCellsBatchingPeriod={16}
-                // removeClippedSubviews // ← tạm tháo để tránh white-screen/hard-freeze khi swap nhanh
-                // getItemLayout={...}   // ← bỏ vì item không chắc chắn fixed-height
+                removeClippedSubviews={true}
             />
         </SafeAreaView>
     );
 }
+
+const styles = StyleSheet.create({
+    likeButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginTop: 12,
+        marginBottom: 8,
+        paddingVertical: 10,
+        paddingHorizontal: 16,
+        backgroundColor: '#1a1a1a',
+        borderRadius: 25,
+        alignSelf: 'flex-start',
+        borderWidth: 1,
+        borderColor: '#333',
+    },
+    likeText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    likedText: {
+        color: '#E50914',
+    },
+});

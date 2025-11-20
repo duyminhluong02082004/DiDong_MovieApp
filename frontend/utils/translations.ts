@@ -68,6 +68,20 @@ export const translations = {
         
         // Accessibility
         viewDetails: 'View details',
+        
+        // Comments & Likes
+        comments: 'Comments',
+        comment: 'Comment',
+        writeComment: 'Write a comment...',
+        postComment: 'Post',
+        deleteComment: 'Delete',
+        likes: 'Likes',
+        like: 'Like',
+        liked: 'Liked',
+        noComments: 'No comments yet. Be the first to comment!',
+        commentDeleted: 'Comment deleted',
+        loginToComment: 'Login to comment',
+        loginToLike: 'Login to like',
     },
     vi: {
         // Tab Navigation
@@ -138,5 +152,19 @@ export const translations = {
         
         // Accessibility
         viewDetails: 'Xem chi tiết',
+        
+        // Comments & Likes
+        comments: 'Bình luận',
+        comment: 'Bình luận',
+        writeComment: 'Viết bình luận...',
+        postComment: 'Đăng',
+        deleteComment: 'Xóa',
+        likes: 'Lượt thích',
+        like: 'Thích',
+        liked: 'Đã thích',
+        noComments: 'Chưa có bình luận nào. Hãy là người đầu tiên!',
+        commentDeleted: 'Đã xóa bình luận',
+        loginToComment: 'Đăng nhập để bình luận',
+        loginToLike: 'Đăng nhập để thích',
     }
 };
