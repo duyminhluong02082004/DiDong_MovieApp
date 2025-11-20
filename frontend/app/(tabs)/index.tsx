@@ -1,8 +1,6 @@
-import ContinueWatchingList from '@/app/components/ContinueWatchingList';
-import MediaListItem from '@/app/components/MediaListItem';
-import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import ChristmasDecoration from '@/app/components/ChristmasDecoration';
-import mediaList from '@/assets/data/mediaList.json';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
@@ -12,16 +10,20 @@ import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-
-const normalize = (arr: any[]) =>
-    arr.map((it) => ({
-        id: String(it?.id ?? ''),
-        image: String(it?.image ?? ''),
-        type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
-        categories: it?.categories || [],
-    }));
+import { useEffect, useState } from 'react';
+import {
+    ActivityIndicator,
+    Dimensions,
+    Modal,
+    Platform,
+    Pressable,
+    SafeAreaView,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
+import SectionMediaList from '../components/SectionMediaList';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
@@ -87,11 +89,11 @@ export default function HomeScreen() {
     };
 
     return (
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }}>
             {/* Christmas Effects */}
             <ChristmasSnowfall />
             <ChristmasDecoration />
-            
+
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.headerTop}>
@@ -104,128 +106,123 @@ export default function HomeScreen() {
                 </View>
                 <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
 
-                    {/* Filter buttons */}
-                    <ScrollView
-                        horizontal
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={styles.filterContainer}
-                    >
-                        {[
-                            { key: 'All', label: t.all, icon: 'grid' },
-                            { key: 'TV Shows', label: t.tvShows, icon: 'tv' },
-                            { key: 'Movies', label: t.movies, icon: 'film' },
-                            {
-                                key: 'Genres',
-                                label: selectedGenre ? getGenreTranslation(selectedGenre, language) : t.genres,
-                                icon: 'menu',
-                            },
-                        ].map(({ key, label, icon }) => (
-                            <Pressable
-                                key={key}
-                                style={[styles.filterButton, filterText === key && styles.filterButtonActive]}
-                                onPress={() => handleFilterPress(key)}
-                            >
-                                <Ionicons
-                                    name={icon as any}
-                                    size={16}
-                                    color={filterText === key ? '#e50914' : '#ccc'}
-                                    style={styles.filterIcon}
-                                />
-                                <Text style={[styles.filterText, filterText === key && styles.filterTextActive]}>
-                                    {label}
-                                </Text>
-                            </Pressable>
-                        ))}
-                    </ScrollView>
-                </View>
-
-                {/* Category Selection Modal */}
-                <Modal
-                    visible={showGenreModal}
-                    transparent={true}
-                    animationType="fade"
-                    onRequestClose={() => setShowGenreModal(false)}
+                {/* Filter buttons */}
+                <ScrollView
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={styles.filterContainer}
                 >
-                    <Pressable style={styles.modalOverlay} onPress={() => setShowGenreModal(false)}>
-                        <View style={styles.modalContent}>
-                            <View style={styles.modalHeader}>
-                                <Text style={styles.modalTitle}>{t.genres}</Text>
-                                <Pressable onPress={() => setShowGenreModal(false)}>
-                                    <Ionicons name="close" size={24} color="#fff" />
-                                </Pressable>
-                            </View>
-                            <ScrollView style={styles.categoryList}>
-                                {genresList.map((genre) => (
-                                    <Pressable
-                                        key={genre.key}
-                                        style={[
-                                            styles.categoryItem,
-                                            selectedGenre === genre.key && styles.categoryItemActive,
-                                        ]}
-                                        onPress={() => handleGenreSelect(genre.key)}
-                                    >
-                                        <Text
-                                            style={[
-                                                styles.categoryText,
-                                                selectedGenre === genre.key && styles.categoryTextActive,
-                                            ]}
-                                        >
-                                            {genre.label}
-                                        </Text>
-                                        {selectedGenre === genre.key && (
-                                            <Ionicons name="checkmark" size={20} color="#e50914" />
-                                        )}
-                                    </Pressable>
-                                ))}
-                            </ScrollView>
-                        </View>
-                    </Pressable>
-                </Modal>
-
-                <ScrollView showsVerticalScrollIndicator={false}>
-                    {isLoading ? (
-                        <View style={styles.loadingContainer}>
-                            <ActivityIndicator size="large" color="#e50914" />
-                            <Text style={styles.loadingText}>Loading...</Text>
-                        </View>
-                    ) : (
-                        <>
-                            {/* Your Next Watch - Chỉ hiển thị phim đang xem khi không lọc */}
-                            {filterText === 'All' && <ContinueWatchingList />}
-
-                            {(filterText === 'Movies' ||
-                                filterText === 'TV Shows' ||
-                                (filterText === 'Genres' && selectedGenre)) && (
-                                <SectionMediaList
-                                    filterText={filterText}
-                                    selectedGenre={selectedGenre}
-                                    mediaSections={medias}
-                                />
-                            )}
-
-                            {filterText === 'All' &&
-                                mediaSections.map((section, index) => (
-                                    <SectionMediaList
-                                        key={index}
-                                        filterText={section.title}
-                                        mediaSections={section.data}
-                                    />
-                                ))}
-
-                            {/* Hiển thị thông báo khi không có kết quả */}
-                            {mediaSections.length === 0 && (
-                                <View style={styles.emptyState}>
-                                    <Ionicons name="search" size={64} color="#666" style={styles.emptyIcon} />
-                                    <Text style={styles.emptyTitle}>No movies found</Text>
-                                    <Text style={styles.emptySubtitle}>
-                                        Try adjusting your filters or search for something else
-                                    </Text>
-                                </View>
-                            )}
-                        </>
-                    )}
+                    {[
+                        { key: 'All', label: t.all, icon: 'grid' },
+                        { key: 'TV Shows', label: t.tvShows, icon: 'tv' },
+                        { key: 'Movies', label: t.movies, icon: 'film' },
+                        {
+                            key: 'Genres',
+                            label: selectedGenre ? getGenreTranslation(selectedGenre, language) : t.genres,
+                            icon: 'menu',
+                        },
+                    ].map(({ key, label, icon }) => (
+                        <Pressable
+                            key={key}
+                            style={[styles.filterButton, filterText === key && styles.filterButtonActive]}
+                            onPress={() => handleFilterPress(key)}
+                        >
+                            <Ionicons
+                                name={icon as any}
+                                size={16}
+                                color={filterText === key ? '#e50914' : '#ccc'}
+                                style={styles.filterIcon}
+                            />
+                            <Text style={[styles.filterText, filterText === key && styles.filterTextActive]}>
+                                {label}
+                            </Text>
+                        </Pressable>
+                    ))}
                 </ScrollView>
             </View>
+
+            {/* Category Selection Modal */}
+            <Modal
+                visible={showGenreModal}
+                transparent={true}
+                animationType="fade"
+                onRequestClose={() => setShowGenreModal(false)}
+            >
+                <Pressable style={styles.modalOverlay} onPress={() => setShowGenreModal(false)}>
+                    <View style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>{t.genres}</Text>
+                            <Pressable onPress={() => setShowGenreModal(false)}>
+                                <Ionicons name="close" size={24} color="#fff" />
+                            </Pressable>
+                        </View>
+                        <ScrollView style={styles.categoryList}>
+                            {genresList.map((genre) => (
+                                <Pressable
+                                    key={genre.key}
+                                    style={[
+                                        styles.categoryItem,
+                                        selectedGenre === genre.key && styles.categoryItemActive,
+                                    ]}
+                                    onPress={() => handleGenreSelect(genre.key)}
+                                >
+                                    <Text
+                                        style={[
+                                            styles.categoryText,
+                                            selectedGenre === genre.key && styles.categoryTextActive,
+                                        ]}
+                                    >
+                                        {genre.label}
+                                    </Text>
+                                    {selectedGenre === genre.key && (
+                                        <Ionicons name="checkmark" size={20} color="#e50914" />
+                                    )}
+                                </Pressable>
+                            ))}
+                        </ScrollView>
+                    </View>
+                </Pressable>
+            </Modal>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+                {isLoading ? (
+                    <View style={styles.loadingContainer}>
+                        <ActivityIndicator size="large" color="#e50914" />
+                        <Text style={styles.loadingText}>Loading...</Text>
+                    </View>
+                ) : (
+                    <>
+                        {/* Your Next Watch - Chỉ hiển thị phim đang xem khi không lọc */}
+                        {filterText === 'All' && <ContinueWatchingList />}
+
+                        {(filterText === 'Movies' ||
+                            filterText === 'TV Shows' ||
+                            (filterText === 'Genres' && selectedGenre)) && (
+                            <SectionMediaList
+                                filterText={filterText}
+                                selectedGenre={selectedGenre}
+                                mediaSections={medias}
+                            />
+                        )}
+
+                        {filterText === 'All' &&
+                            mediaSections.map((section, index) => (
+                                <SectionMediaList key={index} filterText={section.title} mediaSections={section.data} />
+                            ))}
+
+                        {/* Hiển thị thông báo khi không có kết quả */}
+                        {mediaSections.length === 0 && (
+                            <View style={styles.emptyState}>
+                                <Ionicons name="search" size={64} color="#666" style={styles.emptyIcon} />
+                                <Text style={styles.emptyTitle}>No movies found</Text>
+                                <Text style={styles.emptySubtitle}>
+                                    Try adjusting your filters or search for something else
+                                </Text>
+                            </View>
+                        )}
+                    </>
+                )}
+            </ScrollView>
         </SafeAreaView>
     );
 }
