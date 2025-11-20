@@ -64,6 +64,8 @@ const localStyles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     position: 'relative',
+    borderWidth: 2,
+    borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
   },
   poster: {
     width: '100%',
@@ -73,13 +75,13 @@ const localStyles = StyleSheet.create({
     position: 'absolute',
     bottom: 6,
     left: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 6,
   },
   badgeText: {
-    color: 'white',
+    color: '#FFD700', // Gold text
     fontSize: 10,
     fontWeight: '700',
   },

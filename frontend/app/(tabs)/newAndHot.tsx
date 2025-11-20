@@ -6,6 +6,8 @@ import upcomingList from '@/assets/data/upcomingList.json';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 // Kiểu item kỳ vọng cho FlatList
 type UpcomingItem = { id: string; image: string; type: 'MOVIE' | 'TV_SERIES' };
@@ -43,8 +45,15 @@ export default function NewsAndHotScreen() {
 
   return (
     <View style={{ flex: 1 }}>
+      {/* Christmas Effects */}
+      <ChristmasSnowfall />
+      
       <View style={styles.header}>
-        <Text style={styles.title}>New & Hot</Text>
+        <View style={styles.titleContainer}>
+          <MaterialCommunityIcons name="gift" size={24} color="#c41e3a" style={{ marginRight: 8 }} />
+          <Text style={styles.title}>New & Hot</Text>
+          <MaterialCommunityIcons name="star" size={20} color="#FFD700" style={{ marginLeft: 8 }} />
+        </View>
         <Text style={styles.subtitle}>{t.upcomingSubtitle}</Text>
       </View>
 
@@ -68,18 +77,53 @@ export default function NewsAndHotScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { paddingHorizontal: 16, paddingVertical: 12, gap: 4 },
-  title: { color: 'white', fontSize: 22, fontWeight: '800' },
-  subtitle: { color: 'lightgrey', fontSize: 12 },
-  sectionTitle: {
-    fontSize: 18, color: 'white', fontWeight: '700',
-    paddingVertical: 12, paddingHorizontal: 10,
+  header: { 
+    paddingHorizontal: 16, 
+    paddingVertical: 12, 
+    gap: 4,
+    alignItems: 'center',
   },
-  posterWrap: { width: 130, height: 190, borderRadius: 10, overflow: 'hidden' },
+  titleContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  title: { 
+    color: 'white', 
+    fontSize: 22, 
+    fontWeight: '800',
+  },
+  subtitle: { 
+    color: 'lightgrey', 
+    fontSize: 12,
+  },
+  sectionTitle: {
+    fontSize: 18, 
+    color: '#FFD700', // Gold color for Christmas
+    fontWeight: '700',
+    paddingVertical: 12, 
+    paddingHorizontal: 10,
+  },
+  posterWrap: { 
+    width: 130, 
+    height: 190, 
+    borderRadius: 10, 
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'rgba(45, 122, 45, 0.3)', // Subtle green border
+  },
   poster: { width: '100%', height: '100%' },
   badge: {
-    position: 'absolute', bottom: 6, left: 6,
-    backgroundColor: 'rgba(0,0,0,0.6)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6
+    position: 'absolute', 
+    bottom: 6, 
+    left: 6,
+    backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
+    paddingHorizontal: 8, 
+    paddingVertical: 4, 
+    borderRadius: 6,
   },
-  badgeText: { color: 'white', fontSize: 10, fontWeight: '700' },
+  badgeText: { 
+    color: '#FFD700', // Gold text
+    fontSize: 10, 
+    fontWeight: '700',
+  },
 });

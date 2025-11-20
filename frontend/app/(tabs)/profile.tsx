@@ -1,7 +1,8 @@
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
-import { Ionicons } from '@expo/vector-icons';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -38,11 +39,18 @@ export default function Profile() {
 
     return (
         <View style={styles.container}>
+            {/* Christmas Effect */}
+            <ChristmasSnowfall />
+            
             {user ? (
                 <View style={styles.profileCard}>
                     <View style={styles.avatarContainer}>
                         <Image source={{ uri: avatarUri }} style={styles.avatar} />
                         <View style={styles.avatarOverlay} />
+                        {/* Christmas hat decoration on avatar */}
+                        <View style={styles.christmasHat}>
+                            <MaterialCommunityIcons name="hat-fedora" size={32} color="#c41e3a" />
+                        </View>
                     </View>
 
                     <View style={styles.userInfo}>
@@ -90,7 +98,7 @@ export default function Profile() {
                                     EN
                                 </Text>
                             </View>
-                            <Ionicons name="swap-horizontal" size={24} color="#e50914" style={styles.icon} />
+                            <Ionicons name="swap-horizontal" size={24} color="#2d7a2d" style={styles.icon} />
                             <View style={[styles.languageOption, language === 'vi' && styles.activeLanguageOption]}>
                                 <Text style={[styles.languageText, language === 'vi' && styles.activeLanguageText]}>
                                     VI
@@ -146,7 +154,7 @@ const styles = StyleSheet.create({
         height: 100,
         borderRadius: 50,
         borderWidth: 3,
-        borderColor: '#e50914',
+        borderColor: '#2d7a2d', // Christmas green border
     },
     avatarOverlay: {
         position: 'absolute',
@@ -155,7 +163,13 @@ const styles = StyleSheet.create({
         right: 0,
         bottom: 0,
         borderRadius: 50,
-        backgroundColor: 'rgba(229, 9, 20, 0.08)',
+        backgroundColor: 'rgba(45, 122, 45, 0.1)', // Green overlay
+    },
+    christmasHat: {
+        position: 'absolute',
+        top: -10,
+        right: -5,
+        transform: [{ rotate: '15deg' }],
     },
     userInfo: {
         alignItems: 'center',
@@ -205,8 +219,8 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     activeLanguageOption: {
-        backgroundColor: '#e50914',
-        shadowColor: '#e50914',
+        backgroundColor: '#2d7a2d', // Christmas green
+        shadowColor: '#2d7a2d',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.3,
         shadowRadius: 4,
@@ -220,7 +234,7 @@ const styles = StyleSheet.create({
         textAlign: 'center',
     },
     activeLanguageText: {
-        color: '#fff',
+        color: '#FFD700', // Gold
         fontWeight: '600',
     },
     buttonContainer: {
@@ -247,11 +261,11 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#e50914',
+        backgroundColor: '#c41e3a', // Christmas red
         paddingVertical: 16,
         paddingHorizontal: 20,
         borderRadius: 16,
-        shadowColor: '#e50914',
+        shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.25,
         shadowRadius: 8,
@@ -283,18 +297,24 @@ const styles = StyleSheet.create({
         fontWeight: '700',
         textAlign: 'center',
         marginBottom: 32,
-        color: '#fff',
+        color: '#FFD700',
         opacity: 0.9,
+    },
+    guestTitleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 32,
     },
     loginButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#e50914',
+        backgroundColor: '#c41e3a',
         paddingVertical: 16,
         paddingHorizontal: 32,
         borderRadius: 16,
-        shadowColor: '#e50914',
+        shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.25,
         shadowRadius: 8,

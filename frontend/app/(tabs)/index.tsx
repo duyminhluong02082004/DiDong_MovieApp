@@ -1,5 +1,7 @@
 import ContinueWatchingList from '@/app/components/ContinueWatchingList';
 import MediaListItem from '@/app/components/MediaListItem';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import ChristmasDecoration from '@/app/components/ChristmasDecoration';
 import mediaList from '@/assets/data/mediaList.json';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
@@ -8,6 +10,7 @@ import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo, useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -98,10 +101,18 @@ export default function HomeScreen() {
 
     return (
         <View style={{ flex: 1 }}>
+            {/* Christmas Effects */}
+            <ChristmasSnowfall />
+            <ChristmasDecoration />
+            
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.headerTop}>
-                    <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
+                    <View style={styles.titleContainer}>
+                        <MaterialCommunityIcons name="pine-tree" size={20} color="#2d7a2d" style={{ marginRight: 6 }} />
+                        <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
+                        <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" style={{ marginLeft: 6 }} />
+                    </View>
                     <Feather name="search" size={22} color="white" />
                 </View>
                 <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
@@ -222,6 +233,10 @@ const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
     },
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
     title: {
         color: 'white',
         fontSize: 22,
@@ -250,14 +265,15 @@ const styles = StyleSheet.create({
         paddingHorizontal: 14,
     },
     filterTextActive: {
-        borderColor: 'red',
-        color: 'red',
+        borderColor: '#2d7a2d', // Christmas green
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
+        color: '#FFD700', // Gold color
     },
 
     // ── Section title ───────────────────────────────────────────────
     sectionTitle: {
         fontSize: 18,
-        color: 'white',
+        color: '#FFD700', // Gold color for Christmas
         fontWeight: '700',
         paddingVertical: 12,
         paddingHorizontal: 10,
@@ -346,16 +362,16 @@ const styles = StyleSheet.create({
         backgroundColor: '#2a2a2a',
     },
     categoryItemActive: {
-        backgroundColor: '#3a3a3a',
+        backgroundColor: '#1a3a1a', // Dark green
         borderWidth: 1,
-        borderColor: '#e50914',
+        borderColor: '#2d7a2d', // Christmas green
     },
     categoryText: {
         color: '#ccc',
         fontSize: 16,
     },
     categoryTextActive: {
-        color: '#fff',
+        color: '#FFD700', // Gold
         fontWeight: 'bold',
     },
 });

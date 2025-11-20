@@ -1,5 +1,6 @@
 import { useAuthStore } from '@/store/useAuthStore';
-import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -35,6 +36,9 @@ export default function FormSignUp() {
 
     return (
         <View style={styles.pageContainer}>
+            {/* Christmas Effects */}
+            <ChristmasSnowfall />
+            
             <View style={styles.header}>
                 <Pressable style={styles.backButton} onPress={() => router.back()}>
                     <Feather name="chevron-left" size={24} color="white" />
@@ -47,7 +51,11 @@ export default function FormSignUp() {
 
             <View style={styles.formContainer}>
                 <View style={styles.welcomeSection}>
-                    <Text style={styles.welcomeTitle}>Create Account</Text>
+                    <View style={styles.christmasTitle}>
+                        <MaterialCommunityIcons name="gift" size={28} color="#c41e3a" />
+                        <Text style={styles.welcomeTitle}>Create Account</Text>
+                        <MaterialCommunityIcons name="star" size={24} color="#FFD700" />
+                    </View>
                     <Text style={styles.welcomeSubtitle}>Join us and start watching</Text>
                 </View>
 
@@ -150,11 +158,16 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 40,
     },
+    christmasTitle: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginBottom: 8,
+    },
     welcomeTitle: {
         fontSize: 32,
         fontWeight: '700',
-        color: '#fff',
-        marginBottom: 8,
+        color: '#FFD700',
         textAlign: 'center',
     },
     welcomeSubtitle: {
@@ -174,8 +187,8 @@ const styles = StyleSheet.create({
         marginBottom: 16,
         paddingHorizontal: 16,
         paddingVertical: 4,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
     },
     inputIcon: {
         marginRight: 12,
@@ -191,12 +204,12 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#e50914',
+        backgroundColor: '#c41e3a',
         borderRadius: 16,
         paddingVertical: 16,
         paddingHorizontal: 24,
         marginBottom: 24,
-        shadowColor: '#e50914',
+        shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
