@@ -4,6 +4,7 @@ import { VideoPlayer } from 'expo-video';
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import CCButton from './CCButton';
 import FullscreenButton from './FullscreenButton';
+import Slider from '@react-native-community/slider';
 
 interface InlineVideoControlsProps {
     player: VideoPlayer;
@@ -27,6 +28,8 @@ export default function InlineVideoControls({
     const [duration, setDuration] = useState(0);
     const [showControls, setShowControls] = useState(true);
     const [progressBarWidth, setProgressBarWidth] = useState(0);
+    const [volume, setVolume] = useState(1);
+    const [showVolumeSlider, setShowVolumeSlider] = useState(false);
     const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Update playback state - reduce frequency to reduce lag
@@ -93,6 +96,29 @@ export default function InlineVideoControls({
         setShowControls(!showControls);
     };
 
+    const handleVolumeChange = (value: number) => {
+        setVolume(value);
+        player.volume = value;
+        setShowControls(true);
+    };
+
+    const toggleMute = () => {
+        if (volume > 0) {
+            player.volume = 0;
+            setVolume(0);
+        } else {
+            player.volume = 1;
+            setVolume(1);
+        }
+        setShowControls(true);
+    };
+
+    const getVolumeIcon = () => {
+        if (volume === 0) return 'volume-mute';
+        if (volume < 0.5) return 'volume-low';
+        return 'volume-high';
+    };
+
     const formatTime = (seconds: number) => {
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
@@ -144,13 +170,40 @@ export default function InlineVideoControls({
                             </View>
                         </Pressable>
 
-                        {/* Time and Fullscreen */}
+                        {/* Time and Controls */}
                         <View style={styles.bottomRow}>
                             <Text style={styles.timeText}>
                                 {formatTime(currentTime)} / {formatTime(duration)}
                             </Text>
 
                             <View style={styles.rightControls}>
+                                {/* Volume Control */}
+                                <View style={styles.volumeContainer}>
+                                    <Pressable
+                                        onPress={toggleMute}
+                                        onLongPress={() => setShowVolumeSlider(!showVolumeSlider)}
+                                        style={styles.volumeButton}
+                                    >
+                                        <Ionicons name={getVolumeIcon()} size={24} color="white" />
+                                    </Pressable>
+                                    
+                                    {showVolumeSlider && (
+                                        <View style={styles.volumeSliderContainer}>
+                                            <Slider
+                                                style={styles.volumeSlider}
+                                                minimumValue={0}
+                                                maximumValue={1}
+                                                value={volume}
+                                                onValueChange={handleVolumeChange}
+                                                minimumTrackTintColor="#e50914"
+                                                maximumTrackTintColor="rgba(255, 255, 255, 0.3)"
+                                                thumbTintColor="#fff"
+                                            />
+                                            <Text style={styles.volumeText}>{Math.round(volume * 100)}%</Text>
+                                        </View>
+                                    )}
+                                </View>
+
                                 {onToggleSubtitles && (
                                     <CCButton
                                         enabled={subtitlesEnabled}
@@ -274,6 +327,34 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         gap: 12,
+    },
+    volumeContainer: {
+        position: 'relative',
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    volumeButton: {
+        padding: 4,
+    },
+    volumeSliderContainer: {
+        position: 'absolute',
+        bottom: 35,
+        right: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        borderRadius: 8,
+        padding: 8,
+        minWidth: 120,
+        alignItems: 'center',
+    },
+    volumeSlider: {
+        width: 100,
+        height: 30,
+    },
+    volumeText: {
+        color: 'white',
+        fontSize: 11,
+        fontWeight: '600',
+        marginTop: 4,
     },
     timeText: {
         color: 'white',

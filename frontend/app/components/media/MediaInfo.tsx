@@ -43,7 +43,7 @@ export default function MediaInfo(props: MediaInfoProps) {
                     if (user) {
                         onPlayMediaPressed();
                     } else {
-                        router.replace('/screens/auth/Login');
+                        router.replace('/Screens/auth/Login');
                     }
                 }}
             >
