@@ -7,16 +7,16 @@ type Language = 'en' | 'vi';
  */
 export const getCategoryTranslation = (category: string, language: Language): string => {
     const t = translations[language];
-    
+
     const categoryMap: { [key: string]: string } = {
-        'Action': t.action,
-        'Drama': t.drama,
-        'Thriller': t.thriller,
+        Action: t.action,
+        Drama: t.drama,
+        Thriller: t.thriller,
         'Sci-Fi': t.sciFi,
-        'Horror': t.horror,
-        'Comedy': t.comedy,
+        Horror: t.horror,
+        Comedy: t.comedy,
     };
-    
+
     return categoryMap[category] || category;
 };
 
@@ -25,7 +25,7 @@ export const getCategoryTranslation = (category: string, language: Language): st
  */
 export const getAllCategories = (language: Language) => {
     const t = translations[language];
-    
+
     return [
         { key: 'Action', label: t.action },
         { key: 'Drama', label: t.drama },
