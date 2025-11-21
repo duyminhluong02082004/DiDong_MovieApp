@@ -60,6 +60,9 @@ export default function MediaDetails() {
 
     // Ref để track xem đã resume chưa (tránh seek nhiều lần)
     const hasResumedRef = useRef<string>('');
+    
+    // Ref để lưu resume timeout để có thể cancel nó
+    const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Get translated content
     const mediaTranslation = getMediaTranslation(currentMedia?._id || '', language);
@@ -80,10 +83,20 @@ export default function MediaDetails() {
         }
     }, [id, getMediaById]);
 
-    // Reset resume flag khi chuyển sang media khác
+    // Reset resume flag và player source khi chuyển sang media khác
     useEffect(() => {
         hasResumedRef.current = '';
-        // Reset initialPlayerSourceRef để force reload source mới
+        setCurrentEpisodeId(undefined);
+        setCurrentSubtitleUrl(undefined);
+        setShowTrailer(true); // Reset về trailer khi chuyển media mới
+        
+        // Cancel pending resume timeout
+        if (resumeTimeoutRef.current) {
+            clearTimeout(resumeTimeoutRef.current);
+            resumeTimeoutRef.current = null;
+        }
+        
+        // Force clear để tính lại source mới
         initialPlayerSourceRef.current = undefined;
     }, [id]);
 
@@ -142,16 +155,24 @@ export default function MediaDetails() {
         }
     }, [type, seasonEpisodes, seasons]);
 
-    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (ổn định 1 lần)
+    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (tính lại mỗi khi media thay đổi)
     const initialPlayerSourceRef = useRef<string | undefined>(undefined);
-    if (initialPlayerSourceRef.current === undefined) {
+    
+    // Tính source mới mỗi khi media hoặc type thay đổi
+    useEffect(() => {
+        let newSource: string | undefined;
+        
         if (type === 'MOVIE') {
-            initialPlayerSourceRef.current = episode?.videoUrl;
+            newSource = episode?.videoUrl;
         } else if (type === 'TV_SERIES') {
-            const firstSeasonFirstEpisode = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
-            initialPlayerSourceRef.current = firstSeasonFirstEpisode;
+            newSource = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
         }
-    }
+        
+        // Chỉ update ref nếu source thực sự khác
+        if (newSource !== initialPlayerSourceRef.current) {
+            initialPlayerSourceRef.current = newSource;
+        }
+    }, [id, type, episode?.videoUrl, seasons]);
 
     // ====== Players ======
     const trailerPlayer = useVideoPlayer(trailer || '', (player) => {
@@ -167,31 +188,37 @@ export default function MediaDetails() {
     // Reset player khi chuyển sang media khác (CHỈ khi id thay đổi)
     const prevIdRef = useRef<string | string[] | undefined>(undefined);
     useEffect(() => {
-        // Skip lần đầu mount
-        if (prevIdRef.current === undefined) {
-            prevIdRef.current = id;
-            return;
-        }
-        
-        // Chỉ chạy khi id thực sự thay đổi
-        if (prevIdRef.current !== id && currentMedia) {
-            prevIdRef.current = id;
+        // Chỉ chạy khi id thực sự thay đổi (bỏ qua lần đầu mount)
+        if (prevIdRef.current !== undefined && prevIdRef.current !== id) {
+            const newSource = initialPlayerSourceRef.current;
             
-            // Tính source mới
-            const newSource = type === 'MOVIE' 
-                ? episode?.videoUrl 
-                : seasons?.[0]?.episodes?.[0]?.videoUrl;
+            if (newSource) {
+                console.log('🔄 Media changed, replacing source from', prevIdRef.current, 'to', id);
                 
-            if (newSource && newSource !== initialPlayerSourceRef.current) {
-                initialPlayerSourceRef.current = newSource;
-                
-                // Reset và replace source
                 const replaceSource = async () => {
                     try {
+                        // Clear resume timeout TRƯỚC KHI replace
+                        if (resumeTimeoutRef.current) {
+                            clearTimeout(resumeTimeoutRef.current);
+                            resumeTimeoutRef.current = null;
+                        }
+                        
+                        // Clear progress timer TRƯỚC KHI replace để tránh truy cập player cũ
+                        if (progressTimerRef.current) {
+                            clearInterval(progressTimerRef.current);
+                            progressTimerRef.current = null;
+                        }
+                        
+                        // Pause và reset player
                         mediaPlayer.pause();
                         mediaPlayer.currentTime = 0;
+                        
+                        // Replace với source mới
                         await mediaPlayer.replaceAsync(newSource);
-                        console.log('✅ Replaced media source for new media:', newSource);
+                        console.log('✅ Replaced media source:', newSource);
+                        
+                        // Reset hasResumedRef để cho phép resume lại
+                        hasResumedRef.current = '';
                     } catch (err) {
                         console.error('❌ Error replacing media source:', err);
                     }
@@ -200,7 +227,10 @@ export default function MediaDetails() {
                 replaceSource();
             }
         }
-    }, [id, currentMedia, type, episode?.videoUrl, seasons, mediaPlayer]);
+        
+        // Update prevIdRef
+        prevIdRef.current = id;
+    }, [id, initialPlayerSourceRef.current, mediaPlayer]);
 
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
@@ -237,9 +267,16 @@ export default function MediaDetails() {
         }
 
         const interval = setInterval(() => {
-            const currentTime = mediaPlayer.currentTime ?? 0;
-            const subtitle = getCurrentSubtitle(subtitleCues, currentTime);
-            setCurrentSubtitle(subtitle);
+            try {
+                // Check if player is still valid before accessing
+                if (!mediaPlayer) return;
+                const currentTime = mediaPlayer.currentTime ?? 0;
+                const subtitle = getCurrentSubtitle(subtitleCues, currentTime);
+                setCurrentSubtitle(subtitle);
+            } catch (err) {
+                // Player might be released, silently ignore
+                console.log('Subtitle update skipped: player released');
+            }
         }, 250); // Changed from 100ms to 250ms to reduce lag
 
         return () => clearInterval(interval);
@@ -270,13 +307,18 @@ export default function MediaDetails() {
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     // Đợi một chút để player sẵn sàng
                     timeoutId = setTimeout(() => {
-                        // Double-check vẫn là media này trước khi seek
-                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
-                        if (hasResumedRef.current !== currentKey) {
-                            mediaPlayer.currentTime = saved.position;
-                            hasResumedRef.current = currentKey;
+                        try {
+                            // Double-check vẫn là media này trước khi seek
+                            const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                            if (hasResumedRef.current !== currentKey && mediaPlayer) {
+                                mediaPlayer.currentTime = saved.position;
+                                hasResumedRef.current = currentKey;
+                            }
+                        } catch (err) {
+                            console.log('Resume skipped: player released');
                         }
                     }, 300);
+                    resumeTimeoutRef.current = timeoutId;
                 } else {
                     hasResumedRef.current = mediaKey;
                 }
@@ -293,13 +335,18 @@ export default function MediaDetails() {
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     timeoutId = setTimeout(() => {
-                        // Double-check vẫn là media này trước khi seek
-                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
-                        if (hasResumedRef.current !== currentKey) {
-                            mediaPlayer.currentTime = saved.position;
-                            hasResumedRef.current = currentKey;
+                        try {
+                            // Double-check vẫn là media này trước khi seek
+                            const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                            if (hasResumedRef.current !== currentKey && mediaPlayer) {
+                                mediaPlayer.currentTime = saved.position;
+                                hasResumedRef.current = currentKey;
+                            }
+                        } catch (err) {
+                            console.log('Resume skipped: player released');
                         }
                     }, 300);
+                    resumeTimeoutRef.current = timeoutId;
                 } else {
                     hasResumedRef.current = mediaKey;
                 }
@@ -323,6 +370,9 @@ export default function MediaDetails() {
 
         progressTimerRef.current = setInterval(() => {
             try {
+                // Check if player is still valid before accessing
+                if (!mediaPlayer) return;
+                
                 const cur = mediaPlayer.currentTime ?? 0;
                 const dur = mediaPlayer.duration ?? 0;
                 if (!dur || dur < 1) return; // tránh lưu khi chưa có duration
@@ -370,7 +420,10 @@ export default function MediaDetails() {
                         currentMedia?._id, // Truyền mediaId để update watch history
                     );
                 }
-            } catch {}
+            } catch (err) {
+                // Player might be released, silently ignore
+                console.log('Progress save skipped: player released');
+            }
         }, 2000);
 
         return () => {
