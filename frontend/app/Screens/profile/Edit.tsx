@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/store/useAuthStore';
-import { Feather, Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
@@ -19,6 +19,7 @@ import {
     TextInput,
     View,
 } from 'react-native';
+import ChristmasSnowfall from '../../components/ChristmasSnowfall';
 
 export default function Edit() {
     const { user, updateUser, isLoading } = useAuthStore();
@@ -85,6 +86,7 @@ export default function Edit() {
 
     return (
         <SafeAreaView style={styles.safeArea}>
+            <ChristmasSnowfall />
             <KeyboardAvoidingView
                 style={styles.keyboardAvoidingView}
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -94,6 +96,13 @@ export default function Edit() {
                     <ScrollView style={styles.scrollContainer} showsVerticalScrollIndicator={false}>
                         <View style={styles.formContainer}>
                             <View style={styles.welcomeSection}>
+                                <View style={styles.christmasDecor}>
+                                    <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                                    <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                                    <MaterialCommunityIcons name="star" size={22} color="#FFD700" />
+                                    <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                                    <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                                </View>
                                 <Text style={styles.welcomeTitle}>Update Your Profile</Text>
                                 <Text style={styles.welcomeSubtitle}>Make changes to your account</Text>
                             </View>
@@ -106,6 +115,10 @@ export default function Edit() {
                                     )}
                                     <View style={styles.avatarOverlay}>
                                         <MaterialIcons name="camera-alt" size={24} color="#fff" />
+                                    </View>
+                                    {/* Christmas hat decoration */}
+                                    <View style={styles.christmasHat}>
+                                        <MaterialCommunityIcons name="hat-fedora" size={28} color="#c41e3a" />
                                     </View>
                                 </Pressable>
                                 <Text style={styles.changePhoto}>Tap to change photo</Text>
@@ -144,10 +157,12 @@ export default function Edit() {
                                     onPress={handleSave}
                                     disabled={isLoading || uploading}
                                 >
+                                    <MaterialCommunityIcons name="snowflake" size={18} color="#87CEEB" />
                                     <Text style={styles.saveText}>
                                         {isLoading || uploading ? 'Saving...' : 'Save Changes'}
                                     </Text>
                                     <Ionicons name="checkmark-circle" size={20} color="white" />
+                                    <MaterialCommunityIcons name="star" size={18} color="#FFD700" />
                                 </Pressable>
 
                                 <Pressable style={styles.cancelButton} onPress={() => router.back()}>
@@ -165,14 +180,14 @@ export default function Edit() {
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0f0a',
     },
     keyboardAvoidingView: {
         flex: 1,
     },
     pageContainer: {
         flex: 1,
-        backgroundColor: 'linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%)',
+        backgroundColor: 'linear-gradient(135deg, #0a0f0a 0%, #0f1a0f 100%)',
     },
     header: {
         flexDirection: 'row',
@@ -220,6 +235,13 @@ const styles = StyleSheet.create({
         paddingTop: 20,
         paddingBottom: 40,
     },
+    christmasDecor: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        marginBottom: 20,
+    },
     welcomeSection: {
         alignItems: 'center',
         marginBottom: 40,
@@ -227,16 +249,21 @@ const styles = StyleSheet.create({
     },
     welcomeTitle: {
         fontSize: Math.min(Dimensions.get('window').width * 0.08, 32),
-        fontWeight: 'bold',
-        color: 'white',
+        fontWeight: '900',
+        color: '#FFD700',
         marginBottom: 8,
         textAlign: 'center',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     welcomeSubtitle: {
         fontSize: 16,
-        color: '#ccc',
+        color: '#c9d1c9',
         textAlign: 'center',
         lineHeight: 22,
+        fontWeight: '600',
     },
     avatarSection: {
         alignItems: 'center',
@@ -251,12 +278,12 @@ const styles = StyleSheet.create({
         height: Math.min(Dimensions.get('window').width * 0.25, 120),
         borderRadius: Math.min(Dimensions.get('window').width * 0.125, 60),
         borderWidth: 3,
-        borderColor: '#e50914',
+        borderColor: '#FFD700',
         ...Platform.select({
             ios: {
-                shadowColor: '#e50914',
+                shadowColor: '#FFD700',
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.3,
+                shadowOpacity: 0.6,
                 shadowRadius: 8,
             },
             android: {
@@ -271,21 +298,27 @@ const styles = StyleSheet.create({
         marginLeft: -10,
         marginTop: -10,
     },
+    christmasHat: {
+        position: 'absolute',
+        top: -8,
+        right: -3,
+        transform: [{ rotate: '15deg' }],
+    },
     avatarOverlay: {
         position: 'absolute',
         bottom: 0,
         right: 0,
-        backgroundColor: '#e50914',
+        backgroundColor: '#2d7a2d',
         borderRadius: 20,
         padding: 8,
         borderWidth: 3,
-        borderColor: '#0f0f23',
+        borderColor: '#FFD700',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
+                shadowColor: '#FFD700',
                 shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 3.84,
+                shadowOpacity: 0.5,
+                shadowRadius: 4,
             },
             android: {
                 elevation: 5,
@@ -293,10 +326,10 @@ const styles = StyleSheet.create({
         }),
     },
     changePhoto: {
-        color: '#ccc',
+        color: '#c9d1c9',
         fontSize: 14,
         textAlign: 'center',
-        opacity: 0.8,
+        fontWeight: '600',
     },
     inputContainer: {
         marginBottom: 40,
@@ -304,18 +337,18 @@ const styles = StyleSheet.create({
     inputWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        backgroundColor: 'rgba(45, 122, 45, 0.15)',
         borderRadius: 16,
         marginBottom: 20,
         paddingHorizontal: 20,
         paddingVertical: 16,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.15)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.5)',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
+                shadowColor: '#2d7a2d',
                 shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.1,
+                shadowOpacity: 0.3,
                 shadowRadius: 4,
             },
             android: {
@@ -328,9 +361,10 @@ const styles = StyleSheet.create({
     },
     formInput: {
         flex: 1,
-        color: 'white',
+        color: '#FFD700',
         fontSize: 16,
-        paddingVertical: 0, // Remove default padding
+        fontWeight: '600',
+        paddingVertical: 0,
     },
     buttonContainer: {
         gap: 16,
@@ -339,14 +373,17 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#e50914',
+        gap: 8,
+        backgroundColor: '#c41e3a',
         borderRadius: 16,
         paddingVertical: 18,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
         ...Platform.select({
             ios: {
-                shadowColor: '#e50914',
+                shadowColor: '#c41e3a',
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.4,
+                shadowOpacity: 0.6,
                 shadowRadius: 12,
             },
             android: {
@@ -357,8 +394,8 @@ const styles = StyleSheet.create({
     saveText: {
         color: 'white',
         fontSize: 18,
-        fontWeight: 'bold',
-        marginRight: 8,
+        fontWeight: '900',
+        letterSpacing: 0.5,
     },
     cancelButton: {
         alignItems: 'center',
@@ -367,11 +404,11 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         paddingVertical: 18,
         borderWidth: 2,
-        borderColor: 'rgba(255, 255, 255, 0.3)',
+        borderColor: 'rgba(45, 122, 45, 0.6)',
     },
     cancelText: {
-        color: '#ccc',
+        color: '#c9d1c9',
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '700',
     },
 });

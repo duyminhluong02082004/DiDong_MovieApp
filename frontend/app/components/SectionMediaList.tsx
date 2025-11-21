@@ -2,6 +2,7 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { getGenreTranslation } from '@/utils/categoryMapper';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -42,7 +43,11 @@ const SectionMediaList: React.FC<SectionMediaListProps> = ({ filterText, mediaSe
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.sectionTitle}>{getSectionTitleText()}</Text>
+                <View style={styles.titleRow}>
+                    <MaterialCommunityIcons name="star" size={18} color="#FFD700" style={{ marginRight: 8 }} />
+                    <Text style={styles.sectionTitle}>{getSectionTitleText()}</Text>
+                    <MaterialCommunityIcons name="star" size={18} color="#FFD700" style={{ marginLeft: 8 }} />
+                </View>
                 <Pressable
                     style={styles.viewAllButton}
                     onPress={() =>
@@ -70,31 +75,59 @@ const SectionMediaList: React.FC<SectionMediaListProps> = ({ filterText, mediaSe
 const styles = StyleSheet.create({
     container: {
         marginBottom: 16,
+        backgroundColor: 'rgba(196, 30, 58, 0.03)',
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: 'rgba(196, 30, 58, 0.2)',
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 10,
-        marginBottom: 8,
+        paddingHorizontal: 16,
+        marginBottom: 12,
+    },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     sectionTitle: {
-        fontSize: 20,
-        color: 'white',
-        fontWeight: 'bold',
-        paddingVertical: 16,
+        fontSize: 18,
+        color: '#FFD700',
+        fontWeight: '800',
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
     flatListContent: {
         paddingHorizontal: 10,
         gap: 10,
     },
     viewAllButton: {
-        paddingVertical: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 215, 0, 0.15)',
+        paddingHorizontal: 14,
+        paddingVertical: 7,
+        borderRadius: 18,
+        gap: 4,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 215, 0, 0.4)',
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.4,
+        shadowRadius: 4,
+        elevation: 4,
     },
     viewAllText: {
-        color: '#e50914',
-        fontSize: 14,
-        fontWeight: '600',
+        color: '#FFD700',
+        fontSize: 13,
+        fontWeight: '800',
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
 });
 

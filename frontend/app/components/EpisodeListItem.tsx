@@ -1,7 +1,7 @@
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { IEpisode } from '@/types/backend';
 import { getEpisodeTranslation } from '@/utils/mediaTranslationHelpers';
-import { FontAwesome } from '@expo/vector-icons';
+import { FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import React, { memo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -13,8 +13,7 @@ type EpisodeListItemProps = {
 };
 
 function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: EpisodeListItemProps) {
-    const { _id, thumbnail, description, title, number, duration, videoUrl, subtitle } =
-        episode;
+    const { _id, thumbnail, description, title, number, duration, videoUrl, subtitle } = episode;
     const { language } = useLanguageStore();
 
     // Get translated episode content
@@ -25,6 +24,7 @@ function EpisodeListItemBase({ episode, onPlayMediaPressed, isEpisodeLoading }: 
     return (
         <Pressable style={styles.container} onPress={() => onPlayMediaPressed(videoUrl, _id, subtitle)}>
             <View style={styles.episodeContainer}>
+                <MaterialCommunityIcons name="pine-tree" size={16} color="#2d7a2d" style={styles.decorIcon} />
                 <View style={styles.thumbWrapper}>
                     <Image
                         source={{ uri: thumbnail }}
@@ -67,9 +67,30 @@ export default memo(EpisodeListItemBase, (prev, next) => {
 });
 
 const styles = StyleSheet.create({
-    container: { paddingHorizontal: 15, marginBottom: 15, gap: 5 },
+    container: {
+        paddingHorizontal: 15,
+        marginBottom: 15,
+        gap: 5,
+        backgroundColor: 'rgba(20, 50, 30, 0.3)',
+        borderRadius: 12,
+        padding: 12,
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
+    },
     episodeContainer: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    thumbWrapper: { width: 100, aspectRatio: 3 / 2 },
+    decorIcon: {
+        position: 'absolute',
+        left: -5,
+        top: 0,
+    },
+    thumbWrapper: {
+        width: 100,
+        aspectRatio: 3 / 2,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.4)',
+        borderRadius: 6,
+        overflow: 'hidden',
+    },
     image: { width: '100%', height: '100%', borderRadius: 4 },
     playOverlay: {
         position: 'absolute',
@@ -80,7 +101,21 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
     },
-    episodeText: { color: '#ADADAD', fontWeight: '700' },
-    duration: { color: '#999999', fontSize: 12, fontWeight: '500' },
-    description: { color: '#ADADAD', fontWeight: '500' },
+    episodeText: {
+        color: '#FFD700',
+        fontWeight: '800',
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
+    },
+    duration: {
+        color: '#2d7a2d',
+        fontSize: 12,
+        fontWeight: '700',
+    },
+    description: {
+        color: '#c9d1c9',
+        fontWeight: '500',
+        lineHeight: 18,
+    },
 });

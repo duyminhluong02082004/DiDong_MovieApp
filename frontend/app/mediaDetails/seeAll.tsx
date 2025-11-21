@@ -2,10 +2,11 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { getGenreTranslation } from '@/utils/categoryMapper';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Dimensions, FlatList, Image, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import ChristmasSnowfall from '../components/ChristmasSnowfall';
 
 const normalize = (arr: any[]) =>
     arr.map((it) => ({
@@ -61,14 +62,21 @@ export default function SeeAllScreen() {
 
     return (
         <SafeAreaView style={styles.safeArea}>
+            {/* Christmas Snowfall Effect */}
+            <ChristmasSnowfall />
+
             <View style={styles.container}>
                 {/* Header */}
                 <View style={styles.header}>
                     <View style={styles.headerTop}>
                         <Pressable onPress={() => router.back()} style={styles.backButton}>
-                            <Ionicons name="arrow-back" size={24} color="white" />
+                            <Ionicons name="arrow-back" size={24} color="#FFD700" />
                         </Pressable>
-                        <Text style={styles.title}>{getSectionTitleText()}</Text>
+                        <View style={styles.titleContainer}>
+                            <MaterialCommunityIcons name="star" size={20} color="#FFD700" style={{ marginRight: 8 }} />
+                            <Text style={styles.title}>{getSectionTitleText()}</Text>
+                            <MaterialCommunityIcons name="star" size={20} color="#FFD700" style={{ marginLeft: 8 }} />
+                        </View>
                         <View style={{ width: 40 }} />
                     </View>
                 </View>
@@ -87,20 +95,65 @@ export default function SeeAllScreen() {
                         >
                             <Pressable style={styles.itemContainer}>
                                 <View style={styles.itemRow}>
-                                    <Image source={{ uri: item.image }} style={styles.itemImage} resizeMode="cover" />
+                                    <View style={styles.imageContainer}>
+                                        <Image
+                                            source={{ uri: item.image }}
+                                            style={styles.itemImage}
+                                            resizeMode="cover"
+                                        />
+                                        <View style={styles.typeBadge}>
+                                            <MaterialCommunityIcons
+                                                name={item.type === 'TV_SERIES' ? 'television' : 'movie-open'}
+                                                size={12}
+                                                color="#FFD700"
+                                            />
+                                            <Text style={styles.typeBadgeText}>
+                                                {item.type === 'TV_SERIES' ? 'Series' : 'Movie'}
+                                            </Text>
+                                        </View>
+                                    </View>
                                     <View style={styles.itemDetails}>
-                                        <Text style={styles.itemTitle}>{item.title || 'No Title'}</Text>
-                                        <Text style={styles.itemType}>
-                                            {item.type === 'TV_SERIES' ? 'Series' : 'Movie'}
-                                        </Text>
+                                        <View style={styles.titleRow}>
+                                            <MaterialCommunityIcons
+                                                name="filmstrip"
+                                                size={16}
+                                                color="#FFD700"
+                                                style={{ marginRight: 6 }}
+                                            />
+                                            <Text style={styles.itemTitle}>{item.title || 'No Title'}</Text>
+                                        </View>
                                         {item.genres && item.genres.length > 0 && (
-                                            <Text style={styles.itemGenres}>Genres: {item.genres.join(', ')}</Text>
+                                            <View style={styles.infoRow}>
+                                                <MaterialCommunityIcons
+                                                    name="tag-multiple"
+                                                    size={14}
+                                                    color="#2d7a2d"
+                                                    style={{ marginRight: 6 }}
+                                                />
+                                                <Text style={styles.itemGenres}>{item.genres.join(', ')}</Text>
+                                            </View>
                                         )}
                                         {item.releaseYear && (
-                                            <Text style={styles.itemYear}>Year: {item.releaseYear}</Text>
+                                            <View style={styles.infoRow}>
+                                                <MaterialCommunityIcons
+                                                    name="calendar"
+                                                    size={14}
+                                                    color="#2d7a2d"
+                                                    style={{ marginRight: 6 }}
+                                                />
+                                                <Text style={styles.itemYear}>{item.releaseYear}</Text>
+                                            </View>
                                         )}
                                         {item.ageRestriction && (
-                                            <Text style={styles.itemAge}>Age: {item.ageRestriction}</Text>
+                                            <View style={styles.infoRow}>
+                                                <MaterialCommunityIcons
+                                                    name="account-clock"
+                                                    size={14}
+                                                    color="#c41e3a"
+                                                    style={{ marginRight: 6 }}
+                                                />
+                                                <Text style={styles.itemAge}>{item.ageRestriction}</Text>
+                                            </View>
                                         )}
                                         {item.description && (
                                             <Text style={styles.itemDescription} numberOfLines={2}>
@@ -168,25 +221,25 @@ const styles = StyleSheet.create({
     },
     container: {
         flex: 1,
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0a0f',
     },
     header: {
         marginTop: Platform.OS === 'ios' ? 20 : 30,
-        paddingHorizontal: 10,
+        paddingHorizontal: 16,
         paddingTop: Platform.OS === 'ios' ? 20 : 20,
         paddingBottom: 20,
-        backgroundColor: 'rgba(15, 15, 35, 0.95)',
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(15, 25, 15, 0.98)',
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(45, 122, 45, 0.5)',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 3.84,
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.4,
+                shadowRadius: 8,
             },
             android: {
-                elevation: 5,
+                elevation: 8,
             },
         }),
     },
@@ -197,103 +250,196 @@ const styles = StyleSheet.create({
     },
     backButton: {
         padding: 10,
-        borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 24,
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
+        borderWidth: 1,
+        borderColor: 'rgba(45, 122, 45, 0.4)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
+    },
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
     },
     title: {
-        color: 'white',
+        color: '#FFD700',
         fontSize: Math.min(Dimensions.get('window').width * 0.05, 20),
-        fontWeight: 'bold',
-        flex: 1,
-        textAlign: 'center',
+        fontWeight: '900',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     listContent: {},
     itemContainer: {
-        margin: 10,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-        borderRadius: 10,
-        padding: 10,
+        margin: 12,
+        backgroundColor: 'rgba(45, 122, 45, 0.08)',
+        borderRadius: 16,
+        padding: 14,
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.3,
+                shadowRadius: 6,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
     },
     itemRow: {
         flexDirection: 'row',
     },
+    imageContainer: {
+        position: 'relative',
+    },
     itemImage: {
-        width: 80,
-        height: 120,
+        width: 90,
+        height: 130,
+        borderRadius: 12,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.4)',
+    },
+    typeBadge: {
+        position: 'absolute',
+        bottom: 6,
+        left: 6,
+        right: 6,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(196, 30, 58, 1)',
+        paddingHorizontal: 8,
+        paddingVertical: 4,
         borderRadius: 8,
+        gap: 4,
+        borderWidth: 1,
+        borderColor: '#FFD700',
+    },
+    typeBadgeText: {
+        color: '#FFD700',
+        fontSize: 10,
+        fontWeight: '900',
+        letterSpacing: 0.5,
     },
     itemDetails: {
         flex: 1,
-        marginLeft: 10,
+        marginLeft: 14,
+        justifyContent: 'space-between',
+    },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 8,
     },
     itemTitle: {
-        color: 'white',
-        fontSize: 16,
-        fontWeight: 'bold',
-        marginBottom: 4,
+        flex: 1,
+        color: '#FFD700',
+        fontSize: 17,
+        fontWeight: '800',
+        letterSpacing: 0.3,
+        lineHeight: 22,
     },
-    itemType: {
-        color: '#e50914',
-        fontSize: 14,
-        fontWeight: '600',
-        marginBottom: 2,
+    infoRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 6,
     },
     itemGenres: {
-        color: '#ccc',
-        fontSize: 12,
-        marginBottom: 2,
+        flex: 1,
+        color: 'rgba(255, 255, 255, 0.85)',
+        fontSize: 13,
+        fontWeight: '600',
     },
     itemYear: {
-        color: '#ccc',
-        fontSize: 12,
-        marginBottom: 2,
+        color: 'rgba(255, 255, 255, 0.85)',
+        fontSize: 13,
+        fontWeight: '600',
     },
     itemAge: {
-        color: '#ccc',
-        fontSize: 12,
-        marginBottom: 4,
+        color: 'rgba(255, 255, 255, 0.85)',
+        fontSize: 13,
+        fontWeight: '600',
     },
     itemDescription: {
-        color: '#888',
-        fontSize: 12,
-        lineHeight: 16,
+        color: 'rgba(255, 255, 255, 0.6)',
+        fontSize: 13,
+        lineHeight: 18,
+        marginTop: 6,
+        fontWeight: '500',
     },
     paginationContainer: {
         padding: 20,
         paddingBottom: 40,
         alignItems: 'center',
+        backgroundColor: 'rgba(45, 122, 45, 0.05)',
+        borderTopWidth: 2,
+        borderTopColor: 'rgba(45, 122, 45, 0.3)',
     },
     paginationControls: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         width: '100%',
-        maxWidth: 300,
+        maxWidth: 340,
     },
     pageButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 10,
-        paddingHorizontal: 15,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderRadius: 8,
+        paddingVertical: 12,
+        paddingHorizontal: 18,
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
+        borderRadius: 20,
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.4)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
     },
     pageButtonDisabled: {
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        backgroundColor: 'rgba(255, 255, 255, 0.03)',
+        borderColor: 'rgba(255, 255, 255, 0.1)',
         opacity: 0.5,
     },
     pageButtonText: {
-        color: 'white',
-        fontSize: 14,
-        fontWeight: '600',
-        marginHorizontal: 5,
+        color: '#FFD700',
+        fontSize: 15,
+        fontWeight: '800',
+        marginHorizontal: 6,
+        letterSpacing: 0.5,
     },
     pageButtonTextDisabled: {
         color: '#666',
     },
     pageInfo: {
-        color: '#ccc',
-        fontSize: 14,
-        fontWeight: '600',
+        color: '#FFD700',
+        fontSize: 15,
+        fontWeight: '800',
+        letterSpacing: 0.3,
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
 });

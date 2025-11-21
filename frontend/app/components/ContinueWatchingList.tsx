@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { usePlaybackStore } from '@/store/usePlaybackStore';
 import { IMedia } from '@/types/backend';
 import { translations } from '@/utils/translations';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -110,7 +111,11 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
     return (
         <View style={styles.container}>
             <View style={styles.header}>
-                <Text style={styles.sectionTitle}>{t.History}</Text>
+                <View style={styles.titleRow}>
+                    <MaterialCommunityIcons name="pine-tree" size={20} color="#2d7a2d" style={{ marginRight: 8 }} />
+                    <Text style={styles.sectionTitle}>{t.History}</Text>
+                    <MaterialCommunityIcons name="snowflake" size={18} color="#87CEEB" style={{ marginLeft: 8 }} />
+                </View>
                 <Pressable
                     style={styles.viewAllButton}
                     onPress={() =>
@@ -168,38 +173,67 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
 const styles = StyleSheet.create({
     container: {
         marginBottom: 16,
+        backgroundColor: 'rgba(45, 122, 45, 0.03)',
+        paddingVertical: 12,
+        borderTopWidth: 1,
+        borderBottomWidth: 1,
+        borderColor: 'rgba(45, 122, 45, 0.2)',
     },
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingHorizontal: 10,
-        marginBottom: 8,
+        paddingHorizontal: 16,
+        marginBottom: 12,
+    },
+    titleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     viewAllButton: {
-        paddingVertical: 8,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 215, 0, 0.15)',
+        paddingHorizontal: 14,
+        paddingVertical: 7,
+        borderRadius: 18,
+        gap: 4,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 215, 0, 0.4)',
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.4,
+        shadowRadius: 4,
+        elevation: 4,
     },
     viewAllText: {
-        color: '#e50914',
-        fontSize: 14,
-        fontWeight: '600',
+        color: '#FFD700',
+        fontSize: 13,
+        fontWeight: '800',
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
     sectionTitle: {
         fontSize: 18,
         color: '#FFD700',
         fontWeight: '700',
-        paddingVertical: 12,
-        paddingHorizontal: 10,
+        letterSpacing: 0.5,
     },
     posterWrap: {
         width: 130,
         height: 190,
-        borderRadius: 10,
+        borderRadius: 12,
         overflow: 'hidden',
         position: 'relative',
-        backgroundColor: '#222',
+        backgroundColor: '#1a1a1a',
         borderWidth: 2,
-        borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
+        borderColor: 'rgba(45, 122, 45, 0.6)',
+        shadowColor: '#2d7a2d',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.5,
+        shadowRadius: 8,
+        elevation: 8,
     },
     poster: {
         width: '100%',
@@ -207,17 +241,28 @@ const styles = StyleSheet.create({
     },
     badge: {
         position: 'absolute',
-        bottom: 6,
-        left: 6,
-        backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
-        paddingHorizontal: 8,
-        paddingVertical: 4,
-        borderRadius: 6,
+        bottom: 8,
+        left: 8,
+        backgroundColor: 'rgba(196, 30, 58, 1)',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 8,
+        borderWidth: 1.5,
+        borderColor: '#FFD700',
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.6,
+        shadowRadius: 4,
+        elevation: 5,
     },
     badgeText: {
-        color: '#FFD700', // Gold text
+        color: '#FFD700',
         fontSize: 10,
-        fontWeight: '700',
+        fontWeight: '900',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.8)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     progressContainer: {
         position: 'absolute',
@@ -225,13 +270,13 @@ const styles = StyleSheet.create({
         left: 0,
         right: 0,
         height: 4,
-        backgroundColor: '#2f2f2f',
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
         borderRadius: 3,
         overflow: 'hidden',
     },
     progressBar: {
         height: '100%',
-        backgroundColor: '#e50914',
+        backgroundColor: '#2d7a2d',
         borderRadius: 3,
     },
 });

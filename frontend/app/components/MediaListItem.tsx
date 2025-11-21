@@ -37,7 +37,7 @@ export default function MediaListItem({ mediaItem, showProgress = false }: Media
                             style={{
                                 height: '100%',
                                 width: `${percent}%`,
-                                backgroundColor: '#E50914',
+                                backgroundColor: '#2d7a2d',
                             }}
                         />
                     </View>
@@ -48,41 +48,58 @@ export default function MediaListItem({ mediaItem, showProgress = false }: Media
 }
 
 const localStyles = StyleSheet.create({
-  posterWrap: {
-    width: 130,
-    height: 190,
-    borderRadius: 10,
-    overflow: 'hidden',
-    position: 'relative',
-    borderWidth: 2,
-    borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
-  },
-  poster: {
-    width: '100%',
-    height: '100%',
-  },
-  badge: {
-    position: 'absolute',
-    bottom: 6,
-    left: 6,
-    backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeText: {
-    color: '#FFD700', // Gold text
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  progressContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 4,
-    backgroundColor: '#2f2f2f',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
+    posterWrap: {
+        width: 130,
+        height: 190,
+        borderRadius: 12,
+        overflow: 'hidden',
+        position: 'relative',
+        backgroundColor: '#1a1a1a',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
+        shadowColor: '#2d7a2d',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.5,
+        shadowRadius: 8,
+        elevation: 8,
+    },
+    poster: {
+        width: '100%',
+        height: '100%',
+    },
+    badge: {
+        position: 'absolute',
+        bottom: 8,
+        left: 8,
+        backgroundColor: 'rgba(196, 30, 58, 1)',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 8,
+        borderWidth: 1.5,
+        borderColor: '#FFD700',
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.6,
+        shadowRadius: 4,
+        elevation: 5,
+    },
+    badgeText: {
+        color: '#FFD700',
+        fontSize: 10,
+        fontWeight: '900',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.8)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
+    },
+    progressContainer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 4,
+        backgroundColor: 'rgba(0, 0, 0, 0.7)',
+        borderRadius: 3,
+        overflow: 'hidden',
+    },
 });

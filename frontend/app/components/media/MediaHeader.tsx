@@ -1,4 +1,4 @@
-import { AntDesign } from '@expo/vector-icons';
+import { AntDesign, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { VideoPlayer, VideoView } from 'expo-video';
 import { useEffect, useState } from 'react';
@@ -24,10 +24,16 @@ export default function MediaHeader(props: MediaHeaderProps) {
 
     return (
         <View style={styles.container}>
+            <View style={styles.christmasDecor}>
+                <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" style={styles.decorLeft} />
+                <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" style={styles.decorCenter} />
+                <MaterialCommunityIcons name="star" size={18} color="#FFD700" style={styles.decorRight} />
+            </View>
+
             <AntDesign
                 name="close-circle"
-                size={24}
-                color="#3b3b3b"
+                size={20}
+                color="#FFD700"
                 style={styles.closeIcon}
                 onPress={() => router.back()}
             />
@@ -61,6 +67,25 @@ const styles = StyleSheet.create({
         height: 226,
         width: '100%',
         position: 'relative',
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(45, 122, 45, 0.4)',
+    },
+    christmasDecor: {
+        position: 'absolute',
+        top: Platform.OS === 'ios' ? 50 : 30,
+        left: 20,
+        flexDirection: 'row',
+        gap: 15,
+        zIndex: 7,
+    },
+    decorLeft: {
+        transform: [{ rotate: '15deg' }],
+    },
+    decorCenter: {
+        marginTop: -5,
+    },
+    decorRight: {
+        transform: [{ rotate: '-15deg' }],
     },
     imageBackground: {
         justifyContent: 'center',
@@ -69,10 +94,12 @@ const styles = StyleSheet.create({
     closeIcon: {
         zIndex: 6,
         alignSelf: 'flex-end',
-        padding: 16,
+        padding: 10,
         marginTop: Platform.OS === 'ios' ? 40 : 20,
         marginRight: 10,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'rgba(20, 50, 30, 0.9)',
         borderRadius: 20,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
 });

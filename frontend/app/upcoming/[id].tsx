@@ -3,12 +3,13 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
 import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 import { translations } from '@/utils/translations';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer } from 'expo-video';
 import React, { useEffect, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import ChristmasSnowfall from '../components/ChristmasSnowfall';
 
 // type UpcomingItem = {
 //     id: string;
@@ -26,7 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 export default function UpcomingDetails() {
     const { id } = useLocalSearchParams();
     const { language } = useLanguageStore();
-    const { getMediaById, currentMedia, getAllUpcomingMedia, upcomingMedias } = useMediaStore();
+    const { getMediaById, currentMedia } = useMediaStore();
     const t = translations[language];
 
     const [showTrailer] = useState(true);
@@ -36,7 +37,7 @@ export default function UpcomingDetails() {
             await getMediaById(String(id));
         };
         fetchUpcoming();
-    }, [id]);
+    }, [id, getMediaById]);
 
     // // Lấy item sắp ra mắt
     // const mediaItem = useMemo<IMedia | undefined>(() => (upcomingMedias as IMedia[]).find((m) => m._id === id), [id]);
@@ -75,6 +76,7 @@ export default function UpcomingDetails() {
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            <ChristmasSnowfall />
             <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
                 {/* Header video: dùng MediaHeader của bạn */}
                 <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
@@ -85,8 +87,9 @@ export default function UpcomingDetails() {
                     <View style={styles.titleSection}>
                         <Text style={styles.title}>{title}</Text>
                         <View style={styles.comingSoonBadge}>
-                            <Ionicons name="hourglass-outline" size={14} color="#FFD700" />
+                            <MaterialCommunityIcons name="snowflake" size={12} color="#87CEEB" />
                             <Text style={styles.comingSoonText}>{t.comingSoon}</Text>
+                            <MaterialCommunityIcons name="gift" size={12} color="#c41e3a" />
                         </View>
                     </View>
 
@@ -168,6 +171,7 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingTop: 20,
         paddingBottom: 16,
+        backgroundColor: 'rgba(20, 50, 30, 0.05)',
     },
     titleSection: {
         flexDirection: 'row',
@@ -178,44 +182,59 @@ const styles = StyleSheet.create({
     },
     title: {
         flex: 1,
-        color: 'white',
+        color: '#FFD700',
         fontSize: 24,
-        fontWeight: 'bold',
-        letterSpacing: 0.5,
+        fontWeight: '900',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     comingSoonBadge: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 215, 0, 0.15)',
+        backgroundColor: 'rgba(20, 50, 30, 0.8)',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 20,
         gap: 6,
-        borderWidth: 1,
+        borderWidth: 1.5,
         borderColor: '#FFD700',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#FFD700',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.5,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
     },
     comingSoonText: {
         color: '#FFD700',
         fontSize: 12,
-        fontWeight: 'bold',
+        fontWeight: '900',
+        letterSpacing: 0.5,
     },
     categoryBadge: {
         flexDirection: 'row',
         alignItems: 'center',
         alignSelf: 'flex-start',
-        backgroundColor: 'rgba(229, 9, 20, 0.15)',
+        backgroundColor: 'rgba(196, 30, 58, 0.2)',
         paddingHorizontal: 12,
         paddingVertical: 6,
         borderRadius: 16,
         gap: 6,
         marginBottom: 16,
-        borderWidth: 1,
-        borderColor: 'rgba(229, 9, 20, 0.3)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(196, 30, 58, 0.5)',
     },
     categoryText: {
-        color: '#e50914',
+        color: '#c41e3a',
         fontSize: 13,
-        fontWeight: 'bold',
+        fontWeight: '900',
         textTransform: 'uppercase',
         letterSpacing: 0.5,
     },
@@ -261,28 +280,28 @@ const styles = StyleSheet.create({
         gap: 10,
     },
     genreTag: {
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
         paddingHorizontal: 16,
         paddingVertical: 8,
         borderRadius: 20,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.5)',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
+                shadowColor: '#2d7a2d',
                 shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.1,
+                shadowOpacity: 0.3,
                 shadowRadius: 4,
             },
             android: {
-                elevation: 2,
+                elevation: 3,
             },
         }),
     },
     genreText: {
-        color: '#fff',
+        color: '#c9d1c9',
         fontSize: 13,
-        fontWeight: '600',
+        fontWeight: '700',
     },
     descriptionSection: {
         marginBottom: 24,
@@ -293,12 +312,23 @@ const styles = StyleSheet.create({
         lineHeight: 24,
     },
     releaseSection: {
-        backgroundColor: 'rgba(255, 215, 0, 0.08)',
+        backgroundColor: 'rgba(45, 122, 45, 0.15)',
         padding: 16,
         borderRadius: 12,
         marginBottom: 20,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 215, 0, 0.3)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 215, 0, 0.5)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#FFD700',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.4,
+                shadowRadius: 6,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
     },
     releaseHeader: {
         flexDirection: 'row',
@@ -309,8 +339,11 @@ const styles = StyleSheet.create({
     releaseSectionLabel: {
         color: '#FFD700',
         fontSize: 14,
-        fontWeight: 'bold',
+        fontWeight: '900',
         letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     releaseDate: {
         color: 'white',
@@ -321,7 +354,7 @@ const styles = StyleSheet.create({
     noteContainer: {
         flexDirection: 'row',
         alignItems: 'flex-start',
-        backgroundColor: 'rgba(255, 215, 0, 0.05)',
+        backgroundColor: 'rgba(45, 122, 45, 0.1)',
         padding: 12,
         borderRadius: 10,
         gap: 10,
@@ -330,7 +363,7 @@ const styles = StyleSheet.create({
     },
     note: {
         flex: 1,
-        color: '#aaa',
+        color: '#c9d1c9',
         fontStyle: 'italic',
         fontSize: 13,
         lineHeight: 20,

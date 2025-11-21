@@ -1,6 +1,6 @@
-import { Entypo } from '@expo/vector-icons';
+import { Entypo, MaterialCommunityIcons } from '@expo/vector-icons';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, Modal, View, FlatList } from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Season } from '../types';
 
 type SeasonSelectorProps = {
@@ -21,20 +21,13 @@ export default function SeasonSelector(props: SeasonSelectorProps) {
 
     return (
         <View>
-            <Pressable
-                style={styles.anchorContainer}
-                onPress={() => setIsVisible(true)}
-            >
+            <Pressable style={styles.anchorContainer} onPress={() => setIsVisible(true)}>
+                <MaterialCommunityIcons name="pine-tree" size={14} color="#2d7a2d" />
                 <Text style={styles.selectedSeasonText}>{selectedSeason}</Text>
-                <Entypo name="chevron-thin-down" size={15} color="#b7b7b7" />
+                <Entypo name="chevron-thin-down" size={15} color="#FFD700" />
             </Pressable>
 
-            <Modal
-                visible={isVisible}
-                transparent
-                animationType="fade"
-                onRequestClose={() => setIsVisible(false)}
-            >
+            <Modal visible={isVisible} transparent animationType="fade" onRequestClose={() => setIsVisible(false)}>
                 <Pressable style={styles.backdrop} onPress={() => setIsVisible(false)}>
                     <View style={styles.dropdown}>
                         <FlatList
@@ -71,48 +64,53 @@ const styles = StyleSheet.create({
     anchorContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#282828',
-        paddingHorizontal: 10,
-        paddingVertical: 5,
-        borderRadius: 3,
-        gap: 5,
+        backgroundColor: 'rgba(20, 50, 30, 0.8)',
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        borderRadius: 8,
+        gap: 8,
         marginTop: 10,
         alignSelf: 'flex-start',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
     },
     selectedSeasonText: {
-        color: '#b7b7b7',
-        fontWeight: '500',
+        color: '#FFD700',
+        fontWeight: '700',
+        fontSize: 15,
     },
     backdrop: {
         flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.7)',
+        backgroundColor: 'rgba(0,0,0,0.85)',
         justifyContent: 'center',
         alignItems: 'center',
     },
     dropdown: {
-        backgroundColor: '#282828',
-        borderRadius: 10,
-        minWidth: 200,
+        backgroundColor: 'rgba(20, 50, 30, 0.95)',
+        borderRadius: 12,
+        minWidth: 220,
         maxHeight: 400,
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
     },
     item: {
         padding: 15,
         borderBottomWidth: 1,
-        borderBottomColor: '#444',
+        borderBottomColor: 'rgba(45, 122, 45, 0.3)',
     },
     itemSelected: {
-        backgroundColor: '#404040',
+        backgroundColor: 'rgba(45, 122, 45, 0.4)',
     },
     itemPressed: {
-        backgroundColor: '#505050',
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
     },
     itemText: {
-        color: '#b7b7b7',
+        color: '#c9d1c9',
         fontSize: 14,
         fontWeight: '500',
     },
     itemTextSelected: {
-        color: '#fff',
-        fontWeight: '600',
+        color: '#FFD700',
+        fontWeight: '700',
     },
 });

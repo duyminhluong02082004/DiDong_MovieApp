@@ -4,12 +4,13 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { IEpisode } from '@/types/backend';
 import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 import { translations } from '@/utils/translations';
-import { Ionicons } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, FlatList, InteractionManager, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import CommentSection from '../components/CommentSection';
 import EpisodeListItem from '../components/EpisodeListItem';
 import InlineVideoControls from '../components/media/InlineVideoControls';
@@ -61,9 +62,6 @@ export default function MediaDetails() {
     // Ref để track xem đã resume chưa (tránh seek nhiều lần)
     const hasResumedRef = useRef<string>('');
 
-    // Ref để lưu resume timeout để có thể cancel nó
-    const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
     // Get translated content
     const mediaTranslation = getMediaTranslation(currentMedia?._id || '', language);
     const title = mediaTranslation.title || currentMedia?.title;
@@ -83,20 +81,10 @@ export default function MediaDetails() {
         }
     }, [id, getMediaById]);
 
-    // Reset resume flag và player source khi chuyển sang media khác
+    // Reset resume flag khi chuyển sang media khác
     useEffect(() => {
         hasResumedRef.current = '';
-        setCurrentEpisodeId(undefined);
-        setCurrentSubtitleUrl(undefined);
-        setShowTrailer(true); // Reset về trailer khi chuyển media mới
-
-        // Cancel pending resume timeout
-        if (resumeTimeoutRef.current) {
-            clearTimeout(resumeTimeoutRef.current);
-            resumeTimeoutRef.current = null;
-        }
-
-        // Force clear để tính lại source mới
+        // Reset initialPlayerSourceRef để force reload source mới
         initialPlayerSourceRef.current = undefined;
     }, [id]);
 
@@ -155,24 +143,16 @@ export default function MediaDetails() {
         }
     }, [type, seasonEpisodes, seasons]);
 
-    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (tính lại mỗi khi media thay đổi)
+    // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (ổn định 1 lần)
     const initialPlayerSourceRef = useRef<string | undefined>(undefined);
-
-    // Tính source mới mỗi khi media hoặc type thay đổi
-    useEffect(() => {
-        let newSource: string | undefined;
-
+    if (initialPlayerSourceRef.current === undefined) {
         if (type === 'MOVIE') {
-            newSource = episode?.videoUrl;
+            initialPlayerSourceRef.current = episode?.videoUrl;
         } else if (type === 'TV_SERIES') {
-            newSource = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
+            const firstSeasonFirstEpisode = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
+            initialPlayerSourceRef.current = firstSeasonFirstEpisode;
         }
-
-        // Chỉ update ref nếu source thực sự khác
-        if (newSource !== initialPlayerSourceRef.current) {
-            initialPlayerSourceRef.current = newSource;
-        }
-    }, [id, type, episode?.videoUrl, seasons]);
+    }
 
     // ====== Players ======
     const trailerPlayer = useVideoPlayer(trailer || '', (player) => {
@@ -188,37 +168,29 @@ export default function MediaDetails() {
     // Reset player khi chuyển sang media khác (CHỈ khi id thay đổi)
     const prevIdRef = useRef<string | string[] | undefined>(undefined);
     useEffect(() => {
-        // Chỉ chạy khi id thực sự thay đổi (bỏ qua lần đầu mount)
-        if (prevIdRef.current !== undefined && prevIdRef.current !== id) {
-            const newSource = initialPlayerSourceRef.current;
+        // Skip lần đầu mount
+        if (prevIdRef.current === undefined) {
+            prevIdRef.current = id;
+            return;
+        }
 
-            if (newSource) {
-                console.log('🔄 Media changed, replacing source from', prevIdRef.current, 'to', id);
+        // Chỉ chạy khi id thực sự thay đổi
+        if (prevIdRef.current !== id && currentMedia) {
+            prevIdRef.current = id;
 
+            // Tính source mới
+            const newSource = type === 'MOVIE' ? episode?.videoUrl : seasons?.[0]?.episodes?.[0]?.videoUrl;
+
+            if (newSource && newSource !== initialPlayerSourceRef.current) {
+                initialPlayerSourceRef.current = newSource;
+
+                // Reset và replace source
                 const replaceSource = async () => {
                     try {
-                        // Clear resume timeout TRƯỚC KHI replace
-                        if (resumeTimeoutRef.current) {
-                            clearTimeout(resumeTimeoutRef.current);
-                            resumeTimeoutRef.current = null;
-                        }
-
-                        // Clear progress timer TRƯỚC KHI replace để tránh truy cập player cũ
-                        if (progressTimerRef.current) {
-                            clearInterval(progressTimerRef.current);
-                            progressTimerRef.current = null;
-                        }
-
-                        // Pause và reset player
                         mediaPlayer.pause();
                         mediaPlayer.currentTime = 0;
-
-                        // Replace với source mới
                         await mediaPlayer.replaceAsync(newSource);
-                        console.log('✅ Replaced media source:', newSource);
-
-                        // Reset hasResumedRef để cho phép resume lại
-                        hasResumedRef.current = '';
+                        console.log('✅ Replaced media source for new media:', newSource);
                     } catch (err) {
                         console.error('❌ Error replacing media source:', err);
                     }
@@ -227,10 +199,7 @@ export default function MediaDetails() {
                 replaceSource();
             }
         }
-
-        // Update prevIdRef
-        prevIdRef.current = id;
-    }, [id, initialPlayerSourceRef.current, mediaPlayer]);
+    }, [id, currentMedia, type, episode?.videoUrl, seasons, mediaPlayer]);
 
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
@@ -267,16 +236,9 @@ export default function MediaDetails() {
         }
 
         const interval = setInterval(() => {
-            try {
-                // Check if player is still valid before accessing
-                if (!mediaPlayer) return;
-                const currentTime = mediaPlayer.currentTime ?? 0;
-                const subtitle = getCurrentSubtitle(subtitleCues, currentTime);
-                setCurrentSubtitle(subtitle);
-            } catch (err) {
-                // Player might be released, silently ignore
-                console.log('Subtitle update skipped: player released');
-            }
+            const currentTime = mediaPlayer.currentTime ?? 0;
+            const subtitle = getCurrentSubtitle(subtitleCues, currentTime);
+            setCurrentSubtitle(subtitle);
         }, 250); // Changed from 100ms to 250ms to reduce lag
 
         return () => clearInterval(interval);
@@ -307,18 +269,13 @@ export default function MediaDetails() {
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     // Đợi một chút để player sẵn sàng
                     timeoutId = setTimeout(() => {
-                        try {
-                            // Double-check vẫn là media này trước khi seek
-                            const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
-                            if (hasResumedRef.current !== currentKey && mediaPlayer) {
-                                mediaPlayer.currentTime = saved.position;
-                                hasResumedRef.current = currentKey;
-                            }
-                        } catch (err) {
-                            console.log('Resume skipped: player released');
+                        // Double-check vẫn là media này trước khi seek
+                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                        if (hasResumedRef.current !== currentKey) {
+                            mediaPlayer.currentTime = saved.position;
+                            hasResumedRef.current = currentKey;
                         }
                     }, 300);
-                    resumeTimeoutRef.current = timeoutId;
                 } else {
                     hasResumedRef.current = mediaKey;
                 }
@@ -335,18 +292,13 @@ export default function MediaDetails() {
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
                     timeoutId = setTimeout(() => {
-                        try {
-                            // Double-check vẫn là media này trước khi seek
-                            const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
-                            if (hasResumedRef.current !== currentKey && mediaPlayer) {
-                                mediaPlayer.currentTime = saved.position;
-                                hasResumedRef.current = currentKey;
-                            }
-                        } catch (err) {
-                            console.log('Resume skipped: player released');
+                        // Double-check vẫn là media này trước khi seek
+                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                        if (hasResumedRef.current !== currentKey) {
+                            mediaPlayer.currentTime = saved.position;
+                            hasResumedRef.current = currentKey;
                         }
                     }, 300);
-                    resumeTimeoutRef.current = timeoutId;
                 } else {
                     hasResumedRef.current = mediaKey;
                 }
@@ -370,9 +322,6 @@ export default function MediaDetails() {
 
         progressTimerRef.current = setInterval(() => {
             try {
-                // Check if player is still valid before accessing
-                if (!mediaPlayer) return;
-
                 const cur = mediaPlayer.currentTime ?? 0;
                 const dur = mediaPlayer.duration ?? 0;
                 if (!dur || dur < 1) return; // tránh lưu khi chưa có duration
@@ -420,10 +369,7 @@ export default function MediaDetails() {
                         currentMedia?._id, // Truyền mediaId để update watch history
                     );
                 }
-            } catch (err) {
-                // Player might be released, silently ignore
-                console.log('Progress save skipped: player released');
-            }
+            } catch {}
         }, 2000);
 
         return () => {
@@ -452,23 +398,7 @@ export default function MediaDetails() {
                 setCurrentEpisodeId(episodeId);
                 setCurrentSubtitleUrl(episodeSubtitle);
                 try {
-                    // Check if player is still valid before replacing
-                    if (!mediaPlayer) {
-                        console.error('❌ Cannot replace: player is null');
-                        setIsSwitching(false);
-                        return;
-                    }
-
-                    // Clear progress timer before replace to avoid accessing released player
-                    if (progressTimerRef.current) {
-                        clearInterval(progressTimerRef.current);
-                        progressTimerRef.current = null;
-                    }
-
                     await mediaPlayer.replaceAsync(video);
-                    console.log('✅ Episode replaced:', episodeId);
-                } catch (err) {
-                    console.error('❌ Error replacing episode:', err);
                 } finally {
                     setIsSwitching(false);
                 }
@@ -480,21 +410,7 @@ export default function MediaDetails() {
                     setCurrentEpisodeId(firstEp._id);
                     setCurrentSubtitleUrl(firstEp.subtitle);
                     try {
-                        if (!mediaPlayer) {
-                            console.error('❌ Cannot replace: player is null');
-                            setIsSwitching(false);
-                            return;
-                        }
-
-                        if (progressTimerRef.current) {
-                            clearInterval(progressTimerRef.current);
-                            progressTimerRef.current = null;
-                        }
-
                         await mediaPlayer.replaceAsync(firstEp.videoUrl);
-                        console.log('✅ First episode replaced:', firstEp._id);
-                    } catch (err) {
-                        console.error('❌ Error replacing first episode:', err);
                     } finally {
                         setIsSwitching(false);
                     }
@@ -505,14 +421,8 @@ export default function MediaDetails() {
             }
 
             // 3) Fullscreen + play media chính
-            try {
-                setIsFullscreen(true);
-                if (mediaPlayer) {
-                    mediaPlayer.play();
-                }
-            } catch (err) {
-                console.error('❌ Error playing media:', err);
-            }
+            setIsFullscreen(true);
+            mediaPlayer.play();
         },
         [trailerPlayer, mediaPlayer, type, isSwitching, seasonEpisodes, seasons],
     );
@@ -559,16 +469,25 @@ export default function MediaDetails() {
                     onPlayMediaPressed={onPlayMediaPressed}
                 />
 
-                {/* Like Button */}
+                {/* Like Button - Christmas Style */}
                 <Pressable onPress={handleToggleLike} style={styles.likeButton}>
-                    <Ionicons
-                        name={isLiked ? 'heart' : 'heart-outline'}
-                        size={28}
-                        color={isLiked ? '#E50914' : '#fff'}
-                    />
+                    <View style={styles.likeIconContainer}>
+                        <MaterialCommunityIcons
+                            name="snowflake"
+                            size={14}
+                            color="#87CEEB"
+                            style={styles.snowflakeIcon}
+                        />
+                        <Ionicons
+                            name={isLiked ? 'heart' : 'heart-outline'}
+                            size={26}
+                            color={isLiked ? '#c41e3a' : '#FFD700'}
+                        />
+                    </View>
                     <Text style={[styles.likeText, isLiked && styles.likedText]}>
                         {likeCount} {likeCount === 1 ? t.like : t.likes}
                     </Text>
+                    <MaterialCommunityIcons name="star" size={16} color="#FFD700" />
                 </Pressable>
 
                 {type === 'TV_SERIES' && !!seasons && user && (
@@ -618,7 +537,9 @@ export default function MediaDetails() {
     }
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        <SafeAreaView style={styles.safeArea}>
+            <ChristmasSnowfall />
+
             {/* Single VideoView - luôn mounted, chỉ thay đổi size */}
             <View
                 pointerEvents="box-none"
@@ -628,7 +549,7 @@ export default function MediaDetails() {
                     left: 0,
                     right: 0,
                     bottom: isFullscreen ? 0 : undefined,
-                    height: isFullscreen ? '100%' : 226,
+                    height: isFullscreen ? '105%' : 226,
                     zIndex: isFullscreen ? 9999 : showTrailer ? 0 : 2,
                     backgroundColor: 'black',
                 }}
@@ -666,27 +587,22 @@ export default function MediaDetails() {
                 )}
             </View>
 
-            {/* Ẩn content khi fullscreen */}
-            {!isFullscreen && (
-                <>
-                    <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
+            <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
 
-                    <FlatList
-                        ref={listRef}
-                        data={seasonEpisodes}
-                        extraData={selectedSeason}
-                        keyExtractor={(item) => item._id}
-                        renderItem={renderItem}
-                        ListHeaderComponent={listHeader}
-                        ListFooterComponent={listFooter}
-                        initialNumToRender={6}
-                        maxToRenderPerBatch={10}
-                        windowSize={7}
-                        updateCellsBatchingPeriod={16}
-                        removeClippedSubviews={true}
-                    />
-                </>
-            )}
+            <FlatList
+                ref={listRef}
+                data={seasonEpisodes}
+                extraData={selectedSeason}
+                keyExtractor={(item) => item._id}
+                renderItem={renderItem}
+                ListHeaderComponent={listHeader}
+                ListFooterComponent={listFooter}
+                initialNumToRender={6}
+                maxToRenderPerBatch={10}
+                windowSize={7}
+                updateCellsBatchingPeriod={16}
+                removeClippedSubviews={true}
+            />
         </SafeAreaView>
     );
 }
@@ -694,7 +610,7 @@ export default function MediaDetails() {
 const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0f0a',
     },
     container: {
         flex: 1,
@@ -706,34 +622,49 @@ const styles = StyleSheet.create({
     likeButton: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
+        gap: 10,
         marginTop: 12,
         marginBottom: 8,
-        paddingVertical: 10,
-        paddingHorizontal: 16,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderRadius: 25,
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+        backgroundColor: 'rgba(20, 50, 30, 0.8)',
+        borderRadius: 28,
         alignSelf: 'flex-start',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.25,
-                shadowRadius: 3.84,
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.5,
+                shadowRadius: 10,
             },
             android: {
-                elevation: 5,
+                elevation: 8,
             },
         }),
     },
+    likeIconContainer: {
+        position: 'relative',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    snowflakeIcon: {
+        position: 'absolute',
+        top: -10,
+        right: -10,
+    },
     likeText: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: '600',
+        color: '#FFD700',
+        fontSize: 17,
+        fontWeight: '800',
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     likedText: {
-        color: '#E50914',
+        color: '#c41e3a',
+        textShadowColor: 'rgba(196, 30, 58, 0.6)',
     },
 });
