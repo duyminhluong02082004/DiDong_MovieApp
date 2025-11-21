@@ -84,6 +84,13 @@ export const translations = {
         commentDeleted: 'Comment deleted',
         loginToComment: 'Login to comment',
         loginToLike: 'Login to like',
+
+        // Search
+        searchResults: 'Search Results',
+        recentSearches: 'Recent Searches',
+        clearAll: 'Clear All',
+        cancel: 'Cancel',
+        searchDescription: 'Search movies, series,...',
     },
     vi: {
         // Tab Navigation
@@ -169,5 +176,12 @@ export const translations = {
         commentDeleted: 'Đã xóa bình luận',
         loginToComment: 'Đăng nhập để bình luận',
         loginToLike: 'Đăng nhập để thích',
+
+        // Search
+        searchResults: 'Kết quả tìm kiếm',
+        recentSearches: 'Lịch sử tìm kiếm',
+        clearAll: 'Xóa tất cả',
+        cancel: 'Hủy bỏ',
+        searchDescription: 'Tìm kiếm phim, series,...',
     },
 };

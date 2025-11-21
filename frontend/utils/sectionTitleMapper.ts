@@ -18,6 +18,9 @@ export const getSectionTitle = (originalTitle: string, language: Language): stri
         'Coming Soon': t.comingSoon,
         'This Week': t.thisWeek,
         'Worth the Hype': t.worthTheHype,
+
+        'History': t.History,
+        'Search Results': t.searchResults,
     };
 
     return titleMap[originalTitle] || originalTitle;

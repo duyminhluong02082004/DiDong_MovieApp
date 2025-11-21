@@ -4,13 +4,15 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { usePlaybackStore } from '@/store/usePlaybackStore';
 import { IMedia } from '@/types/backend';
 import { translations } from '@/utils/translations';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface ContinueWatchingListProps {
     refresh?: number; // Timestamp trigger để force refresh từ parent
 }
+
+const MAX_ITEMS = 5;
 
 export default function ContinueWatchingList({ refresh }: ContinueWatchingListProps) {
     const { user } = useAuthStore();
@@ -24,30 +26,33 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
     const lastFetchTimeRef = useRef(0);
     const initialRefreshValueRef = useRef<number | undefined>(undefined);
 
-    const fetchWatchHistory = useCallback(async (force = false) => {
-        if (!user) return;
-        
-        // Debounce: Không fetch nếu vừa fetch < 1s trước (trừ khi force)
-        const now = Date.now();
-        if (!force && now - lastFetchTimeRef.current < 1000) {
-            console.log('Debounce skip fetch, last fetch was', now - lastFetchTimeRef.current, 'ms ago');
-            return;
-        }
-        
-        console.log('Fetching watch history, force:', force);
-        try {
-            setIsLoading(true);
-            const res = await callGetWatchHistory();
-            if (res.data?.data?.watchedMedias) {
-                setWatchHistory(res.data.data.watchedMedias);
-                lastFetchTimeRef.current = now;
+    const fetchWatchHistory = useCallback(
+        async (force = false) => {
+            if (!user) return;
+
+            // Debounce: Không fetch nếu vừa fetch < 1s trước (trừ khi force)
+            const now = Date.now();
+            if (!force && now - lastFetchTimeRef.current < 1000) {
+                console.log('Debounce skip fetch, last fetch was', now - lastFetchTimeRef.current, 'ms ago');
+                return;
             }
-        } catch (error) {
-            console.error('Error fetching watch history:', error);
-        } finally {
-            setIsLoading(false);
-        }
-    }, [user]);
+
+            console.log('Fetching watch history, force:', force);
+            try {
+                setIsLoading(true);
+                const res = await callGetWatchHistory();
+                if (res.data?.data?.watchedMedias) {
+                    setWatchHistory(res.data.data.watchedMedias);
+                    lastFetchTimeRef.current = now;
+                }
+            } catch (error) {
+                console.error('Error fetching watch history:', error);
+            } finally {
+                setIsLoading(false);
+            }
+        },
+        [user],
+    );
 
     // Fetch khi component mount
     useEffect(() => {
@@ -80,7 +85,7 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
             initialRefreshValueRef.current = refresh;
             return;
         }
-        
+
         // Chỉ fetch khi refresh thay đổi từ lần thứ 2 trở đi
         if (refresh !== undefined && refresh !== initialRefreshValueRef.current) {
             console.log('Trigger refresh from parent, value:', refresh);
@@ -104,10 +109,23 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
 
     return (
         <View style={styles.container}>
-            <Text style={styles.sectionTitle}>{t.History}</Text>
+            <View style={styles.header}>
+                <Text style={styles.sectionTitle}>{t.History}</Text>
+                <Pressable
+                    style={styles.viewAllButton}
+                    onPress={() =>
+                        router.push({
+                            pathname: '/seeAll',
+                            params: { filterText: 'History', mediaSections: JSON.stringify(watchHistory) },
+                        })
+                    }
+                >
+                    <Text style={styles.viewAllText}>{t.seeAll}</Text>
+                </Pressable>
+            </View>
             <FlatList
                 horizontal
-                data={watchHistory}
+                data={watchHistory.slice(0, MAX_ITEMS)}
                 keyExtractor={(item) => item._id}
                 renderItem={({ item }) => {
                     const percent = getPercentForMedia(item._id, item.type as 'MOVIE' | 'TV_SERIES');
@@ -148,57 +166,72 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    color: '#FFD700', // Gold color for Christmas
-    fontWeight: '700',
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-  },
-  posterWrap: {
-    width: 130,
-    height: 190,
-    borderRadius: 10,
-    overflow: 'hidden',
-    position: 'relative',
-    backgroundColor: '#222',
-    borderWidth: 2,
-    borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
-  },
-  poster: {
-    width: '100%',
-    height: '100%',
-  },
-  badge: {
-    position: 'absolute',
-    bottom: 6,
-    left: 6,
-    backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  badgeText: {
-    color: '#FFD700', // Gold text
-    fontSize: 10,
-    fontWeight: '700',
-  },
-  progressContainer: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    height: 4,
-    backgroundColor: '#2f2f2f',
-    borderRadius: 3,
-    overflow: 'hidden',
-  },
-  progressBar: {
-    height: '100%',
-    backgroundColor: '#e50914',
-    borderRadius: 3,
-  },
+    container: {
+        marginBottom: 16,
+    },
+    header: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        paddingHorizontal: 10,
+        marginBottom: 8,
+    },
+    viewAllButton: {
+        paddingVertical: 8,
+    },
+    viewAllText: {
+        color: '#e50914',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    sectionTitle: {
+        fontSize: 18,
+        color: '#FFD700',
+        fontWeight: '700',
+        paddingVertical: 12,
+        paddingHorizontal: 10,
+    },
+    posterWrap: {
+        width: 130,
+        height: 190,
+        borderRadius: 10,
+        overflow: 'hidden',
+        position: 'relative',
+        backgroundColor: '#222',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.3)', // Christmas green border
+    },
+    poster: {
+        width: '100%',
+        height: '100%',
+    },
+    badge: {
+        position: 'absolute',
+        bottom: 6,
+        left: 6,
+        backgroundColor: 'rgba(196, 30, 58, 0.9)', // Christmas red
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 6,
+    },
+    badgeText: {
+        color: '#FFD700', // Gold text
+        fontSize: 10,
+        fontWeight: '700',
+    },
+    progressContainer: {
+        position: 'absolute',
+        bottom: 0,
+        left: 0,
+        right: 0,
+        height: 4,
+        backgroundColor: '#2f2f2f',
+        borderRadius: 3,
+        overflow: 'hidden',
+    },
+    progressBar: {
+        height: '100%',
+        backgroundColor: '#e50914',
+        borderRadius: 3,
+    },
 });
