@@ -224,7 +224,9 @@ const remove = async (id: string) => {
 };
 
 const getAll = async (query: any) => {
-    const filter: any = {};
+    const filter: any = {
+        releaseDate: { $exists: false },
+    };
 
     if (query.genre) {
         filter.genres = { $in: [query.genre] };
@@ -306,4 +308,42 @@ const getAllReviewsByMediaId = async (mediaId: string) => {
     return media.reviews;
 };
 
-export { add, update, remove, getAll, getById, getAllReviewsByMediaId };
+const getUpcomingMedia = async (query: any) => {
+    const filter: any = {
+        releaseDate: { $exists: true, $ne: null },
+    };
+
+    if (query.genre) {
+        filter.genres = { $in: [query.genre] };
+    }
+    if (query.type) {
+        filter.type = query.type;
+    }
+    if (query.title) {
+        filter.title = { $regex: query.title, $options: 'i' };
+    }
+
+    const page = parseInt(query.page) || 1;
+    const limit = parseInt(query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    const medias = await Media.find(filter)
+        .populate('uploadedBy', 'username email')
+        .sort({ releaseDate: 1 })
+        .skip(skip)
+        .limit(limit);
+
+    const total = await Media.countDocuments(filter);
+
+    return {
+        result: medias,
+        pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+        },
+    };
+};
+
+export { add, update, remove, getAll, getById, getAllReviewsByMediaId, getUpcomingMedia };
