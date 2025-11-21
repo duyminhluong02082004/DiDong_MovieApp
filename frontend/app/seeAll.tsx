@@ -260,6 +260,7 @@ const styles = StyleSheet.create({
     },
     paginationContainer: {
         padding: 20,
+        paddingBottom: 40,
         alignItems: 'center',
     },
     paginationControls: {
