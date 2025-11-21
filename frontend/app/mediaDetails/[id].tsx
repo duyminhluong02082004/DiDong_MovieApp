@@ -452,7 +452,23 @@ export default function MediaDetails() {
                 setCurrentEpisodeId(episodeId);
                 setCurrentSubtitleUrl(episodeSubtitle);
                 try {
+                    // Check if player is still valid before replacing
+                    if (!mediaPlayer) {
+                        console.error('❌ Cannot replace: player is null');
+                        setIsSwitching(false);
+                        return;
+                    }
+                    
+                    // Clear progress timer before replace to avoid accessing released player
+                    if (progressTimerRef.current) {
+                        clearInterval(progressTimerRef.current);
+                        progressTimerRef.current = null;
+                    }
+                    
                     await mediaPlayer.replaceAsync(video);
+                    console.log('✅ Episode replaced:', episodeId);
+                } catch (err) {
+                    console.error('❌ Error replacing episode:', err);
                 } finally {
                     setIsSwitching(false);
                 }
@@ -464,7 +480,21 @@ export default function MediaDetails() {
                     setCurrentEpisodeId(firstEp._id);
                     setCurrentSubtitleUrl(firstEp.subtitle);
                     try {
+                        if (!mediaPlayer) {
+                            console.error('❌ Cannot replace: player is null');
+                            setIsSwitching(false);
+                            return;
+                        }
+                        
+                        if (progressTimerRef.current) {
+                            clearInterval(progressTimerRef.current);
+                            progressTimerRef.current = null;
+                        }
+                        
                         await mediaPlayer.replaceAsync(firstEp.videoUrl);
+                        console.log('✅ First episode replaced:', firstEp._id);
+                    } catch (err) {
+                        console.error('❌ Error replacing first episode:', err);
                     } finally {
                         setIsSwitching(false);
                     }
@@ -475,8 +505,14 @@ export default function MediaDetails() {
             }
 
             // 3) Fullscreen + play media chính
-            setIsFullscreen(true);
-            mediaPlayer.play();
+            try {
+                setIsFullscreen(true);
+                if (mediaPlayer) {
+                    mediaPlayer.play();
+                }
+            } catch (err) {
+                console.error('❌ Error playing media:', err);
+            }
         },
         [trailerPlayer, mediaPlayer, type, isSwitching, seasonEpisodes, seasons],
     );
@@ -630,22 +666,27 @@ export default function MediaDetails() {
                 )}
             </View>
 
-            <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
+            {/* Ẩn content khi fullscreen */}
+            {!isFullscreen && (
+                <>
+                    <MediaHeader thumbnail={thumbnail || ''} trailerPlayer={trailerPlayer} showTrailer={showTrailer} />
 
-            <FlatList
-                ref={listRef}
-                data={seasonEpisodes}
-                extraData={selectedSeason}
-                keyExtractor={(item) => item._id}
-                renderItem={renderItem}
-                ListHeaderComponent={listHeader}
-                ListFooterComponent={listFooter}
-                initialNumToRender={6}
-                maxToRenderPerBatch={10}
-                windowSize={7}
-                updateCellsBatchingPeriod={16}
-                removeClippedSubviews={true}
-            />
+                    <FlatList
+                        ref={listRef}
+                        data={seasonEpisodes}
+                        extraData={selectedSeason}
+                        keyExtractor={(item) => item._id}
+                        renderItem={renderItem}
+                        ListHeaderComponent={listHeader}
+                        ListFooterComponent={listFooter}
+                        initialNumToRender={6}
+                        maxToRenderPerBatch={10}
+                        windowSize={7}
+                        updateCellsBatchingPeriod={16}
+                        removeClippedSubviews={true}
+                    />
+                </>
+            )}
         </SafeAreaView>
     );
 }
