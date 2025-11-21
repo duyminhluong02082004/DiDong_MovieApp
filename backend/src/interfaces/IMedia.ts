@@ -20,6 +20,10 @@ export interface IMedia extends Document {
     likes?: Types.ObjectId[];
     saved?: Types.ObjectId[];
 
+    // for UPCOMING
+    releaseDate?: string;
+    duration?: number;
+
     uploadedBy: Types.ObjectId;
 
     createdAt: Date;

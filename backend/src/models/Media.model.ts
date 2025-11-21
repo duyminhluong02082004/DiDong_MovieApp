@@ -22,6 +22,10 @@ const mediaSchema = new mongoose.Schema(
         likes: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },
         saved: { type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }], default: undefined },
 
+        // For UPCOMING
+        releaseDate: { type: String, default: undefined },
+        duration: { type: Number, default: undefined },
+
         uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     },
     { timestamps: true },
@@ -33,6 +37,9 @@ mediaSchema.pre('validate', function (next) {
     const t = this.type;
 
     if (t === 'MOVIE') {
+        if (this.releaseDate) {
+            next();
+        }
         // @ts-ignore
         if (!this.episode) {
             return next(new Error('MOVIE media must have a single `episode` reference'));

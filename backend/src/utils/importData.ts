@@ -58,23 +58,33 @@ async function importData() {
             };
 
             if (item.type === 'MOVIE') {
-                // create episode
-                const epBody = item.episode || {};
-                const epData: any = {
-                    duration: epBody.duration ? Number(epBody.duration) : undefined,
-                    videoUrl: epBody.videoUrl || undefined,
-                    subtitle: epBody.subtitle || undefined,
-                };
+                if (item.releaseDate) {
+                    mediaData.releaseDate = item.releaseDate;
+                    mediaData.duration = item.duration ? Number(item.duration) : undefined;
 
-                const ep = new Episode(epData);
-                await ep.save();
+                    const media = new Media(mediaData);
+                    await media.save();
 
-                mediaData.episode = ep._id;
+                    console.log(`Inserted UPCOMING: ${media.title} (mediaId=${media._id})`);
+                } else {
+                    // create episode
+                    const epBody = item.episode || {};
+                    const epData: any = {
+                        duration: epBody.duration ? Number(epBody.duration) : undefined,
+                        videoUrl: epBody.videoUrl || undefined,
+                        subtitle: epBody.subtitle || undefined,
+                    };
 
-                const media = new Media(mediaData);
-                await media.save();
+                    const ep = new Episode(epData);
+                    await ep.save();
 
-                console.log(`Inserted MOVIE: ${media.title} (mediaId=${media._id}, episodeId=${ep._id})`);
+                    mediaData.episode = ep._id;
+
+                    const media = new Media(mediaData);
+                    await media.save();
+
+                    console.log(`Inserted MOVIE: ${media.title} (mediaId=${media._id}, episodeId=${ep._id})`);
+                }
             } else if (item.type === 'TV_SERIES') {
                 // create media skeleton without seasons
                 const media = new Media(mediaData);

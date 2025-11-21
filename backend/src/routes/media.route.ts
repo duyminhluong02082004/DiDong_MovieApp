@@ -6,6 +6,7 @@ import {
     getAllMedia,
     getMediaById,
     getMediaReviews,
+    getUpcoming,
 } from '../controllers/media.controller';
 import protectedRoute from '../middlewares/auth.middleware';
 import upload from '../middlewares/multer.middleware';
@@ -13,6 +14,8 @@ import upload from '../middlewares/multer.middleware';
 const router = express.Router();
 
 router.get('/', getAllMedia);
+
+router.get('/upcoming', getUpcoming);
 
 router.get('/:id', getMediaById);
 
