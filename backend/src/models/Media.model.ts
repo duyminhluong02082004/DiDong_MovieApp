@@ -25,6 +25,7 @@ const mediaSchema = new mongoose.Schema(
         // For UPCOMING
         releaseDate: { type: String, default: undefined },
         duration: { type: Number, default: undefined },
+        nrOfSeasonsPlanned: { type: Number, default: undefined },
 
         uploadedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     },

@@ -23,6 +23,7 @@ export interface IMedia extends Document {
     // for UPCOMING
     releaseDate?: string;
     duration?: number;
+    nrOfSeasonsPlanned?: number;
 
     uploadedBy: Types.ObjectId;
 

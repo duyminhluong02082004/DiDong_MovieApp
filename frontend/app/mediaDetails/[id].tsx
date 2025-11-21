@@ -1,6 +1,7 @@
 import * as mediaLikeAPI from '@/api/mediaLike.api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
+import { IEpisode } from '@/types/backend';
 import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,7 +17,6 @@ import MediaHeader from '../components/media/MediaHeader';
 import MediaInfo from '../components/media/MediaInfo';
 import SeasonSelector from '../components/media/SeasonSelector';
 import SubtitleOverlay from '../components/media/SubtitleOverlay';
-import { IEpisode } from '@/types/backend';
 
 // NEW: tiến trình xem
 import { progressKeyForEpisode, progressKeyForMovie, usePlaybackStore } from '@/store/usePlaybackStore';
@@ -60,7 +60,7 @@ export default function MediaDetails() {
 
     // Ref để track xem đã resume chưa (tránh seek nhiều lần)
     const hasResumedRef = useRef<string>('');
-    
+
     // Ref để lưu resume timeout để có thể cancel nó
     const resumeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -89,13 +89,13 @@ export default function MediaDetails() {
         setCurrentEpisodeId(undefined);
         setCurrentSubtitleUrl(undefined);
         setShowTrailer(true); // Reset về trailer khi chuyển media mới
-        
+
         // Cancel pending resume timeout
         if (resumeTimeoutRef.current) {
             clearTimeout(resumeTimeoutRef.current);
             resumeTimeoutRef.current = null;
         }
-        
+
         // Force clear để tính lại source mới
         initialPlayerSourceRef.current = undefined;
     }, [id]);
@@ -157,17 +157,17 @@ export default function MediaDetails() {
 
     // Nguồn video KHỞI TẠO CHO MEDIA CHÍNH (tính lại mỗi khi media thay đổi)
     const initialPlayerSourceRef = useRef<string | undefined>(undefined);
-    
+
     // Tính source mới mỗi khi media hoặc type thay đổi
     useEffect(() => {
         let newSource: string | undefined;
-        
+
         if (type === 'MOVIE') {
             newSource = episode?.videoUrl;
         } else if (type === 'TV_SERIES') {
             newSource = seasons?.[0]?.episodes?.[0]?.videoUrl ?? firstEpRef.current.url;
         }
-        
+
         // Chỉ update ref nếu source thực sự khác
         if (newSource !== initialPlayerSourceRef.current) {
             initialPlayerSourceRef.current = newSource;
@@ -191,10 +191,10 @@ export default function MediaDetails() {
         // Chỉ chạy khi id thực sự thay đổi (bỏ qua lần đầu mount)
         if (prevIdRef.current !== undefined && prevIdRef.current !== id) {
             const newSource = initialPlayerSourceRef.current;
-            
+
             if (newSource) {
                 console.log('🔄 Media changed, replacing source from', prevIdRef.current, 'to', id);
-                
+
                 const replaceSource = async () => {
                     try {
                         // Clear resume timeout TRƯỚC KHI replace
@@ -202,32 +202,32 @@ export default function MediaDetails() {
                             clearTimeout(resumeTimeoutRef.current);
                             resumeTimeoutRef.current = null;
                         }
-                        
+
                         // Clear progress timer TRƯỚC KHI replace để tránh truy cập player cũ
                         if (progressTimerRef.current) {
                             clearInterval(progressTimerRef.current);
                             progressTimerRef.current = null;
                         }
-                        
+
                         // Pause và reset player
                         mediaPlayer.pause();
                         mediaPlayer.currentTime = 0;
-                        
+
                         // Replace với source mới
                         await mediaPlayer.replaceAsync(newSource);
                         console.log('✅ Replaced media source:', newSource);
-                        
+
                         // Reset hasResumedRef để cho phép resume lại
                         hasResumedRef.current = '';
                     } catch (err) {
                         console.error('❌ Error replacing media source:', err);
                     }
                 };
-                
+
                 replaceSource();
             }
         }
-        
+
         // Update prevIdRef
         prevIdRef.current = id;
     }, [id, initialPlayerSourceRef.current, mediaPlayer]);
@@ -235,7 +235,7 @@ export default function MediaDetails() {
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
         console.log('Toggle like clicked, user:', user, 'token:', token ? 'exists' : 'missing');
-        
+
         if (!user || !token) {
             Alert.alert(t.loginToLike);
             return;
@@ -245,11 +245,11 @@ export default function MediaDetails() {
             console.log('Calling toggleMediaLike API for mediaId:', id);
             const response = await mediaLikeAPI.toggleMediaLike(id as string, token);
             console.log('Toggle response:', response);
-            
+
             // Response structure: { data: { data: { isLiked, likeCount }, message }, ... }
             const result = response.data?.data || response.data || response;
             console.log('Parsed result:', result);
-            
+
             setIsLiked(result.isLiked);
             setLikeCount(result.likeCount);
             console.log('Updated state - isLiked:', result.isLiked, 'likeCount:', result.likeCount);
@@ -294,7 +294,7 @@ export default function MediaDetails() {
     useEffect(() => {
         // Tạo unique key để track media hiện tại
         const mediaKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
-        
+
         // Nếu đã resume cho media này rồi, skip
         if (hasResumedRef.current === mediaKey) return;
 
@@ -372,7 +372,7 @@ export default function MediaDetails() {
             try {
                 // Check if player is still valid before accessing
                 if (!mediaPlayer) return;
-                
+
                 const cur = mediaPlayer.currentTime ?? 0;
                 const dur = mediaPlayer.duration ?? 0;
                 if (!dur || dur < 1) return; // tránh lưu khi chưa có duration
@@ -458,13 +458,13 @@ export default function MediaDetails() {
                         setIsSwitching(false);
                         return;
                     }
-                    
+
                     // Clear progress timer before replace to avoid accessing released player
                     if (progressTimerRef.current) {
                         clearInterval(progressTimerRef.current);
                         progressTimerRef.current = null;
                     }
-                    
+
                     await mediaPlayer.replaceAsync(video);
                     console.log('✅ Episode replaced:', episodeId);
                 } catch (err) {
@@ -485,12 +485,12 @@ export default function MediaDetails() {
                             setIsSwitching(false);
                             return;
                         }
-                        
+
                         if (progressTimerRef.current) {
                             clearInterval(progressTimerRef.current);
                             progressTimerRef.current = null;
                         }
-                        
+
                         await mediaPlayer.replaceAsync(firstEp.videoUrl);
                         console.log('✅ First episode replaced:', firstEp._id);
                     } catch (err) {

@@ -115,7 +115,7 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
                     style={styles.viewAllButton}
                     onPress={() =>
                         router.push({
-                            pathname: '/seeAll',
+                            pathname: '/mediaDetails/seeAll',
                             params: { filterText: 'History', mediaSections: JSON.stringify(watchHistory) },
                         })
                     }

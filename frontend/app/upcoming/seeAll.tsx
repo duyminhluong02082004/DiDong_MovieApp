@@ -1,0 +1,435 @@
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { getGenreTranslation } from '@/utils/categoryMapper';
+import { getSectionTitle } from '@/utils/sectionTitleMapper';
+import { translations } from '@/utils/translations';
+import { Ionicons } from '@expo/vector-icons';
+import { Link, router, useLocalSearchParams } from 'expo-router';
+import React, { useState } from 'react';
+import { Dimensions, FlatList, Image, Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+
+const normalize = (arr: any[]) =>
+    arr.map((it) => ({
+        id: String(it?._id ?? ''),
+        image: String(it?.thumbnail ?? ''),
+        type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
+        genres: it?.genres || [],
+        description: it?.description || '',
+        releaseYear: it?.releaseYear || '',
+        ageRestriction: it?.ageRestriction || '',
+        title: it?.title || 'No Title',
+        releaseDate: it?.releaseDate || '',
+        duration: it?.duration || undefined,
+    }));
+
+export default function SeeAllScreen() {
+    const params = useLocalSearchParams();
+    const { language } = useLanguageStore();
+    const t = translations[language];
+
+    const filterText = params.filterText as string;
+    const selectedGenre = params.selectedGenre as string;
+    const mediaSections = params.mediaSections ? JSON.parse(params.mediaSections as string) : [];
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 5;
+    const totalPages = Math.ceil(mediaSections.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentItems = normalize(mediaSections).slice(startIndex, endIndex);
+
+    const getSectionTitleText = () => {
+        if (filterText === 'Genres' && selectedGenre) {
+            return getGenreTranslation(selectedGenre, language);
+        } else if (filterText === 'Movies') {
+            return t.moviesSectionTitle;
+        } else if (filterText === 'TV Shows') {
+            return t.tvSeriesSectionTitle;
+        } else {
+            return getSectionTitle(filterText, language);
+        }
+    };
+
+    const goToPreviousPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
+
+    const goToNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    return (
+        <SafeAreaView style={styles.safeArea}>
+            <View style={styles.container}>
+                {/* Header */}
+                <View style={styles.header}>
+                    <View style={styles.headerTop}>
+                        <Pressable onPress={() => router.back()} style={styles.backButton}>
+                            <Ionicons name="arrow-back" size={24} color="white" />
+                        </Pressable>
+                        <Text style={styles.title}>{getSectionTitleText()}</Text>
+                        <View style={{ width: 40 }} />
+                    </View>
+                </View>
+
+                {/* List */}
+                <FlatList
+                    data={currentItems}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <Link
+                            href={{
+                                pathname: '/upcoming/[id]',
+                                params: { id: item.id },
+                            }}
+                            asChild
+                        >
+                            <Pressable style={styles.upcomingCard}>
+                                <View style={styles.posterContainer}>
+                                    <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
+                                    {/* Release Date Badge */}
+                                    {item.releaseDate && (
+                                        <View style={styles.releaseBadge}>
+                                            <Ionicons name="calendar-outline" size={14} color="#FFD700" />
+                                            <Text style={styles.releaseBadgeText}>{item.releaseDate}</Text>
+                                        </View>
+                                    )}
+                                    {/* Type Badge */}
+                                    <View style={styles.typeBadge}>
+                                        <Text style={styles.typeBadgeText}>
+                                            {item.type === 'TV_SERIES' ? 'SERIES' : 'MOVIE'}
+                                        </Text>
+                                    </View>
+                                </View>
+                                <View style={styles.contentContainer}>
+                                    <Text style={styles.upcomingTitle} numberOfLines={2}>
+                                        {item.title || 'No Title'}
+                                    </Text>
+
+                                    {/* Meta Info Row */}
+                                    <View style={styles.metaRow}>
+                                        {item.releaseYear && (
+                                            <View style={styles.metaItem}>
+                                                <Text style={styles.metaText}>{item.releaseYear}</Text>
+                                            </View>
+                                        )}
+                                        {item.ageRestriction && (
+                                            <View style={styles.ageRestrictionBadge}>
+                                                <Text style={styles.ageRestrictionText}>{item.ageRestriction}</Text>
+                                            </View>
+                                        )}
+                                        {item.duration && (
+                                            <View style={styles.metaItem}>
+                                                <Ionicons name="time-outline" size={12} color="#999" />
+                                                <Text style={styles.metaText}>{item.duration} min</Text>
+                                            </View>
+                                        )}
+                                    </View>
+
+                                    {/* Genres */}
+                                    {item.genres && item.genres.length > 0 && (
+                                        <View style={styles.genresContainer}>
+                                            {item.genres.slice(0, 3).map((genre: string, index: number) => (
+                                                <View key={index} style={styles.genreTag}>
+                                                    <Text style={styles.genreText}>{genre}</Text>
+                                                </View>
+                                            ))}
+                                        </View>
+                                    )}
+
+                                    {/* Description */}
+                                    {item.description && (
+                                        <Text style={styles.upcomingDescription} numberOfLines={3}>
+                                            {item.description}
+                                        </Text>
+                                    )}
+
+                                    {/* Coming Soon Label */}
+                                    <View style={styles.comingSoonContainer}>
+                                        <Ionicons name="hourglass-outline" size={16} color="#FFD700" />
+                                        <Text style={styles.comingSoonText}>Coming Soon</Text>
+                                    </View>
+                                </View>
+                            </Pressable>
+                        </Link>
+                    )}
+                    contentContainerStyle={styles.listContent}
+                    showsVerticalScrollIndicator={false}
+                />
+
+                {/* Pagination Controls */}
+                {totalPages > 1 && (
+                    <View style={styles.paginationContainer}>
+                        <View style={styles.paginationControls}>
+                            <Pressable
+                                onPress={goToPreviousPage}
+                                disabled={currentPage === 1}
+                                style={[styles.pageButton, currentPage === 1 && styles.pageButtonDisabled]}
+                            >
+                                <Ionicons name="chevron-back" size={20} color={currentPage === 1 ? '#666' : 'white'} />
+                                <Text
+                                    style={[styles.pageButtonText, currentPage === 1 && styles.pageButtonTextDisabled]}
+                                >
+                                    Previous
+                                </Text>
+                            </Pressable>
+                            <Text style={styles.pageInfo}>
+                                Page {currentPage} of {totalPages}
+                            </Text>
+                            <Pressable
+                                onPress={goToNextPage}
+                                disabled={currentPage === totalPages}
+                                style={[styles.pageButton, currentPage === totalPages && styles.pageButtonDisabled]}
+                            >
+                                <Text
+                                    style={[
+                                        styles.pageButtonText,
+                                        currentPage === totalPages && styles.pageButtonTextDisabled,
+                                    ]}
+                                >
+                                    Next
+                                </Text>
+                                <Ionicons
+                                    name="chevron-forward"
+                                    size={20}
+                                    color={currentPage === totalPages ? '#666' : 'white'}
+                                />
+                            </Pressable>
+                        </View>
+                    </View>
+                )}
+            </View>
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    safeArea: {
+        flex: 1,
+    },
+    container: {
+        flex: 1,
+        backgroundColor: '#0f0f23',
+    },
+    header: {
+        marginTop: Platform.OS === 'ios' ? 20 : 30,
+        paddingHorizontal: 10,
+        paddingTop: Platform.OS === 'ios' ? 20 : 20,
+        paddingBottom: 20,
+        backgroundColor: 'rgba(15, 15, 35, 0.95)',
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.25,
+                shadowRadius: 3.84,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
+    },
+    headerTop: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    backButton: {
+        padding: 10,
+        borderRadius: 20,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    title: {
+        color: 'white',
+        fontSize: Math.min(Dimensions.get('window').width * 0.05, 20),
+        fontWeight: 'bold',
+        flex: 1,
+        textAlign: 'center',
+    },
+    listContent: {
+        paddingBottom: 20,
+    },
+    upcomingCard: {
+        marginHorizontal: 16,
+        marginVertical: 12,
+        backgroundColor: 'rgba(255, 255, 255, 0.03)',
+        borderRadius: 16,
+        overflow: 'hidden',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 215, 0, 0.2)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#FFD700',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+            },
+            android: {
+                elevation: 6,
+            },
+        }),
+    },
+    posterContainer: {
+        position: 'relative',
+        width: '100%',
+        height: 240,
+    },
+    poster: {
+        width: '100%',
+        height: '100%',
+    },
+    releaseBadge: {
+        position: 'absolute',
+        top: 12,
+        left: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 20,
+        gap: 6,
+        borderWidth: 1,
+        borderColor: '#FFD700',
+    },
+    releaseBadgeText: {
+        color: '#FFD700',
+        fontSize: 12,
+        fontWeight: 'bold',
+    },
+    typeBadge: {
+        position: 'absolute',
+        top: 12,
+        right: 12,
+        backgroundColor: 'rgba(229, 9, 20, 0.9)',
+        paddingHorizontal: 10,
+        paddingVertical: 4,
+        borderRadius: 12,
+    },
+    typeBadgeText: {
+        color: 'white',
+        fontSize: 10,
+        fontWeight: 'bold',
+        letterSpacing: 0.5,
+    },
+    contentContainer: {
+        padding: 16,
+    },
+    upcomingTitle: {
+        color: 'white',
+        fontSize: 20,
+        fontWeight: 'bold',
+        marginBottom: 12,
+        letterSpacing: 0.3,
+    },
+    metaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        marginBottom: 12,
+        flexWrap: 'wrap',
+    },
+    metaItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+    },
+    metaText: {
+        color: '#999',
+        fontSize: 13,
+        fontWeight: '500',
+    },
+    ageRestrictionBadge: {
+        backgroundColor: '#636363',
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 4,
+    },
+    ageRestrictionText: {
+        color: 'white',
+        fontSize: 11,
+        fontWeight: 'bold',
+    },
+    genresContainer: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginBottom: 12,
+    },
+    genreTag: {
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 255, 255, 0.2)',
+    },
+    genreText: {
+        color: '#ccc',
+        fontSize: 12,
+        fontWeight: '500',
+    },
+    upcomingDescription: {
+        color: '#aaa',
+        fontSize: 14,
+        lineHeight: 20,
+        marginBottom: 12,
+    },
+    comingSoonContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        paddingTop: 12,
+        borderTopWidth: 1,
+        borderTopColor: 'rgba(255, 215, 0, 0.2)',
+    },
+    comingSoonText: {
+        color: '#FFD700',
+        fontSize: 14,
+        fontWeight: 'bold',
+        fontStyle: 'italic',
+    },
+    paginationContainer: {
+        padding: 20,
+        paddingBottom: 40,
+        alignItems: 'center',
+    },
+    paginationControls: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        maxWidth: 300,
+    },
+    pageButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 10,
+        paddingHorizontal: 15,
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 8,
+    },
+    pageButtonDisabled: {
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        opacity: 0.5,
+    },
+    pageButtonText: {
+        color: 'white',
+        fontSize: 14,
+        fontWeight: '600',
+        marginHorizontal: 5,
+    },
+    pageButtonTextDisabled: {
+        color: '#666',
+    },
+    pageInfo: {
+        color: '#ccc',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+});

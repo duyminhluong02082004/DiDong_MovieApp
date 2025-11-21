@@ -47,7 +47,7 @@ const SectionMediaList: React.FC<SectionMediaListProps> = ({ filterText, mediaSe
                     style={styles.viewAllButton}
                     onPress={() =>
                         router.push({
-                            pathname: '/seeAll',
+                            pathname: '/mediaDetails/seeAll',
                             params: { filterText, selectedGenre, mediaSections: JSON.stringify(mediaSections) },
                         })
                     }

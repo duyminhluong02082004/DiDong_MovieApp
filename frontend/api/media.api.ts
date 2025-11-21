@@ -14,3 +14,9 @@ export const callGetMediaById = async (id: string) => {
 export const callGetReviewsByMediaId = async (mediaId: string) => {
     return await axios.get<IBackendRes<IReview[]>>(`/api/medias/${mediaId}/reviews`);
 };
+
+export const callGetUpcomingMedias = async (page: number, limit: number, type?: string, genre?: string) => {
+    return await axios.get<IBackendRes<IModelPaginate<IMedia>>>('/api/medias/upcoming', {
+        params: { page, limit, type, genre },
+    });
+};
