@@ -1,62 +1,105 @@
-import mediaDetailedList from '@/assets/data/mediaDetailedList.json';
+import { callGetWatchHistory } from '@/api/user.api';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { usePlaybackStore } from '@/store/usePlaybackStore';
+import { IMedia } from '@/types/backend';
 import { translations } from '@/utils/translations';
 import { Link } from 'expo-router';
-import React, { useMemo } from 'react';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-export default function ContinueWatchingList() {
+interface ContinueWatchingListProps {
+    refresh?: number; // Timestamp trigger để force refresh từ parent
+}
+
+export default function ContinueWatchingList({ refresh }: ContinueWatchingListProps) {
     const { user } = useAuthStore();
     const { language } = useLanguageStore();
     const t = translations[language];
-    const progressMap = usePlaybackStore((s) => s.progressMap);
     const getPercentForMedia = usePlaybackStore((s) => s.getPercentForMedia);
+    const lastHistoryUpdate = usePlaybackStore((s) => s.lastHistoryUpdate);
 
-    // Lọc các media có tiến trình xem
-    const continueWatchingItems = useMemo(() => {
-        if (!user) return [];
+    const [watchHistory, setWatchHistory] = useState<IMedia[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const lastFetchTimeRef = useRef(0);
+    const initialRefreshValueRef = useRef<number | undefined>(undefined);
 
-        const items: any[] = [];
-        const addedIds = new Set<string>();
-
-        // Duyệt qua tất cả progress
-        Object.keys(progressMap).forEach((key) => {
-            const progress = progressMap[key];
-            if (!progress || progress.position <= 0) return;
-
-            // Lấy mediaId từ key
-            let mediaId: string | undefined;
-            if (key.startsWith('movie:')) {
-                mediaId = key.replace('movie:', '');
-            } else if (key.startsWith('episode:')) {
-                // Format: episode:<showId>:<episodeId>
-                const parts = key.split(':');
-                if (parts.length >= 2) {
-                    mediaId = parts[1];
-                }
+    const fetchWatchHistory = useCallback(async (force = false) => {
+        if (!user) return;
+        
+        // Debounce: Không fetch nếu vừa fetch < 1s trước (trừ khi force)
+        const now = Date.now();
+        if (!force && now - lastFetchTimeRef.current < 1000) {
+            console.log('Debounce skip fetch, last fetch was', now - lastFetchTimeRef.current, 'ms ago');
+            return;
+        }
+        
+        console.log('Fetching watch history, force:', force);
+        try {
+            setIsLoading(true);
+            const res = await callGetWatchHistory();
+            if (res.data?.data?.watchedMedias) {
+                setWatchHistory(res.data.data.watchedMedias);
+                lastFetchTimeRef.current = now;
             }
+        } catch (error) {
+            console.error('Error fetching watch history:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [user]);
 
-            if (!mediaId || addedIds.has(mediaId)) return;
+    // Fetch khi component mount
+    useEffect(() => {
+        fetchWatchHistory();
+    }, []); // ✅ Chỉ chạy 1 lần khi mount
 
-            // Tìm media trong mediaDetailedList
-            const media = mediaDetailedList.find((m) => m.id === mediaId);
-            if (!media) return;
+    // Refetch khi user thay đổi
+    useEffect(() => {
+        if (user) {
+            fetchWatchHistory(true);
+        }
+    }, [user, fetchWatchHistory]);
 
-            addedIds.add(mediaId);
-            items.push({
-                ...media,
-                lastWatched: progress.updatedAt,
-            });
-        });
+    // Refetch khi lastHistoryUpdate thay đổi (realtime tracking)
+    useEffect(() => {
+        if (lastHistoryUpdate > 0) {
+            // Debounce ngắn 200ms vì API đã hoàn tất và notify
+            const timer = setTimeout(() => {
+                fetchWatchHistory(true); // Force = true vì đây là update từ API, cần refetch ngay
+            }, 200);
 
-        // Sắp xếp theo thời gian xem gần nhất
-        return items.sort((a, b) => b.lastWatched - a.lastWatched);
-    }, [progressMap, user]);
+            return () => clearTimeout(timer);
+        }
+    }, [lastHistoryUpdate, fetchWatchHistory]);
 
-    if (!user || continueWatchingItems.length === 0) {
+    // Refresh từ parent trigger (khi focus screen) - FORCE REFRESH
+    useEffect(() => {
+        // Lưu giá trị initial để skip lần đầu
+        if (initialRefreshValueRef.current === undefined) {
+            initialRefreshValueRef.current = refresh;
+            return;
+        }
+        
+        // Chỉ fetch khi refresh thay đổi từ lần thứ 2 trở đi
+        if (refresh !== undefined && refresh !== initialRefreshValueRef.current) {
+            console.log('Trigger refresh from parent, value:', refresh);
+            fetchWatchHistory(true); // Force = true để bypass debounce
+            initialRefreshValueRef.current = refresh;
+        }
+    }, [refresh, fetchWatchHistory]);
+
+    if (!user || (watchHistory.length === 0 && !isLoading)) {
         return null;
+    }
+
+    if (isLoading) {
+        return (
+            <View style={styles.container}>
+                <Text style={styles.sectionTitle}>{t.History}</Text>
+                <ActivityIndicator size="small" color="#e50914" style={{ marginVertical: 20 }} />
+            </View>
+        );
     }
 
     return (
@@ -64,16 +107,16 @@ export default function ContinueWatchingList() {
             <Text style={styles.sectionTitle}>{t.History}</Text>
             <FlatList
                 horizontal
-                data={continueWatchingItems}
-                keyExtractor={(item) => item.id}
+                data={watchHistory}
+                keyExtractor={(item) => item._id}
                 renderItem={({ item }) => {
-                    const percent = getPercentForMedia(item.id, item.type);
+                    const percent = getPercentForMedia(item._id, item.type as 'MOVIE' | 'TV_SERIES');
 
                     return (
                         <Link
                             href={{
                                 pathname: '/mediaDetails/[id]',
-                                params: { id: item.id },
+                                params: { id: item._id },
                             }}
                             asChild
                         >

@@ -7,13 +7,15 @@ import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import {
     ActivityIndicator,
     Dimensions,
     Modal,
     Platform,
     Pressable,
+    RefreshControl,
     SafeAreaView,
     ScrollView,
     StyleSheet,
@@ -40,9 +42,20 @@ export default function HomeScreen() {
     const [limit, setLimit] = useState<number>(1000);
     const [mediaSections, setMediaSections] = useState<any[]>([]);
 
+    // Pull to refresh
+    const [refreshing, setRefreshing] = useState(false);
+    const [historyRefreshTrigger, setHistoryRefreshTrigger] = useState(0);
+
     useEffect(() => {
         checkAuth();
     }, []);
+
+    // Force refresh history khi quay lại home screen
+    useFocusEffect(
+        useCallback(() => {
+            setHistoryRefreshTrigger(prev => prev + 1);
+        }, [])
+    );
 
     useEffect(() => {
         const runFilter = async () => {
@@ -86,6 +99,20 @@ export default function HomeScreen() {
         setSelectedGenre(genre);
         setFilterText('Genres');
         setShowGenreModal(false);
+    };
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+        try {
+            // Refetch media
+            await getAllMedia(page, limit, filterText === 'Movies' ? 'MOVIE' : filterText === 'TV Shows' ? 'TV_SERIES' : undefined, filterText === 'Genres' ? selectedGenre : undefined);
+            // Trigger history refresh
+            setHistoryRefreshTrigger(prev => prev + 1);
+        } catch (error) {
+            console.error('Error refreshing:', error);
+        } finally {
+            setRefreshing(false);
+        }
     };
 
     return (
@@ -184,7 +211,17 @@ export default function HomeScreen() {
                 </Pressable>
             </Modal>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView 
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        tintColor="#e50914"
+                        colors={['#e50914']}
+                    />
+                }
+            >
                 {isLoading ? (
                     <View style={styles.loadingContainer}>
                         <ActivityIndicator size="large" color="#e50914" />
@@ -193,7 +230,7 @@ export default function HomeScreen() {
                 ) : (
                     <>
                         {/* Your Next Watch - Chỉ hiển thị phim đang xem khi không lọc */}
-                        {filterText === 'All' && <ContinueWatchingList />}
+                        {filterText === 'All' && <ContinueWatchingList refresh={historyRefreshTrigger} />}
 
                         {(filterText === 'Movies' ||
                             filterText === 'TV Shows' ||

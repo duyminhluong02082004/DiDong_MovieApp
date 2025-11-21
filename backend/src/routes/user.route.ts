@@ -1,7 +1,7 @@
 import express from 'express';
 import protectedRoute from '../middlewares/auth.middleware';
 import upload from '../middlewares/multer.middleware';
-import { updateUser } from '../controllers/user.controller';
+import { updateUser, getWatchHistoryController, addToWatchHistoryController } from '../controllers/user.controller';
 
 const router = express.Router();
 
@@ -13,5 +13,8 @@ router.put(
     ]),
     updateUser,
 );
+
+router.get('/watch-history', protectedRoute, getWatchHistoryController);
+router.post('/watch-history', protectedRoute, addToWatchHistoryController);
 
 export default router;

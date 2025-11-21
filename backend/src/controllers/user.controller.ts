@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { userSchema } from "../validations/user.validation";
-import { update } from "../services/user.service";
+import { update, getWatchHistory, addToWatchHistory } from "../services/user.service";
 
 const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -14,4 +14,22 @@ const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     }
 };
 
-export { updateUser };
+const getWatchHistoryController = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { watchedMedias } = await getWatchHistory(req);
+        res.status(200).json({ watchedMedias });
+    } catch (error) {
+        next(error);
+    }
+};
+
+const addToWatchHistoryController = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const result = await addToWatchHistory(req);
+        res.status(200).json(result);
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { updateUser, getWatchHistoryController, addToWatchHistoryController };
