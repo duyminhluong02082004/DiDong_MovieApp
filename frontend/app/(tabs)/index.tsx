@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from '@react-navigation/native';
-import { useCallback, useEffect, useState, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Dimensions,
@@ -22,10 +22,10 @@ import {
     Text,
     View,
 } from 'react-native';
-import SectionMediaList from '../components/SectionMediaList';
-import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import ChristmasDecoration from '../components/ChristmasDecoration';
+import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import ContinueWatchingList from '../components/ContinueWatchingList';
+import SectionMediaList from '../components/SectionMediaList';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
@@ -53,8 +53,8 @@ export default function HomeScreen() {
     // Force refresh history khi quay lại home screen
     useFocusEffect(
         useCallback(() => {
-            setHistoryRefreshTrigger(prev => prev + 1);
-        }, [])
+            setHistoryRefreshTrigger((prev) => prev + 1);
+        }, []),
     );
 
     useEffect(() => {
@@ -105,9 +105,14 @@ export default function HomeScreen() {
         setRefreshing(true);
         try {
             // Refetch media
-            await getAllMedia(page, limit, filterText === 'Movies' ? 'MOVIE' : filterText === 'TV Shows' ? 'TV_SERIES' : undefined, filterText === 'Genres' ? selectedGenre : undefined);
+            await getAllMedia(
+                page,
+                limit,
+                filterText === 'Movies' ? 'MOVIE' : filterText === 'TV Shows' ? 'TV_SERIES' : undefined,
+                filterText === 'Genres' ? selectedGenre : undefined,
+            );
             // Trigger history refresh
-            setHistoryRefreshTrigger(prev => prev + 1);
+            setHistoryRefreshTrigger((prev) => prev + 1);
         } catch (error) {
             console.error('Error refreshing:', error);
         } finally {
@@ -211,7 +216,7 @@ export default function HomeScreen() {
                 </Pressable>
             </Modal>
 
-            <ScrollView 
+            <ScrollView
                 showsVerticalScrollIndicator={false}
                 refreshControl={
                     <RefreshControl
