@@ -28,6 +28,7 @@ import ChristmasDecoration from '../components/ChristmasDecoration';
 import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import ContinueWatchingList from '../components/ContinueWatchingList';
 import SectionMediaList from '../components/SectionMediaList';
+import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
@@ -43,6 +44,7 @@ export default function HomeScreen() {
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [searchResults, setSearchResults] = useState<IMedia[]>([]);
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
+    const [hasSearched, setHasSearched] = useState<boolean>(false);
 
     const [page, setPage] = useState<number>(1);
     const [limit, setLimit] = useState<number>(1000);
@@ -156,14 +158,17 @@ export default function HomeScreen() {
         }
     };
 
-    const handleSearch = (query: string) => {
+    const handleSearch = async (query: string) => {
         if (query.trim() === '') {
             setSearchResults([]);
+            setHasSearched(false);
             return;
         }
 
+        await getAllMedia(1, 1000);
         const filtered = medias.filter((media) => media.title.toLowerCase().includes(query.toLowerCase()));
         setSearchResults(filtered);
+        setHasSearched(true);
 
         saveSearchToHistory(query);
     };
@@ -171,6 +176,9 @@ export default function HomeScreen() {
     // Handle text input change (no search yet)
     const handleSearchInputChange = (text: string) => {
         setSearchQuery(text);
+        if (text.trim() === '') {
+            setHasSearched(false);
+        }
     };
 
     // Execute search when user presses search button
@@ -189,6 +197,7 @@ export default function HomeScreen() {
     const clearSearch = () => {
         setSearchQuery('');
         setSearchResults([]);
+        setHasSearched(false);
     };
 
     // Handle clicking on history item
@@ -201,6 +210,7 @@ export default function HomeScreen() {
         setShowSearchModal(true);
         setSearchQuery('');
         setSearchResults([]);
+        setHasSearched(false);
         loadSearchHistory();
     };
 
@@ -208,6 +218,7 @@ export default function HomeScreen() {
         setShowSearchModal(false);
         setSearchQuery('');
         setSearchResults([]);
+        setHasSearched(false);
     };
 
     const onRefresh = async () => {
@@ -294,9 +305,23 @@ export default function HomeScreen() {
                 <Pressable style={styles.modalOverlay} onPress={() => setShowGenreModal(false)}>
                     <View style={styles.modalContent}>
                         <View style={styles.modalHeader}>
-                            <Text style={styles.modalTitle}>{t.genres}</Text>
-                            <Pressable onPress={() => setShowGenreModal(false)}>
-                                <Ionicons name="close" size={24} color="#fff" />
+                            <View style={styles.modalTitleRow}>
+                                <MaterialCommunityIcons
+                                    name="pine-tree"
+                                    size={24}
+                                    color="#2d7a2d"
+                                    style={{ marginRight: 10 }}
+                                />
+                                <Text style={styles.modalTitle}>{t.genres}</Text>
+                                <MaterialCommunityIcons
+                                    name="gift"
+                                    size={22}
+                                    color="#c41e3a"
+                                    style={{ marginLeft: 10 }}
+                                />
+                            </View>
+                            <Pressable onPress={() => setShowGenreModal(false)} style={styles.closeButton}>
+                                <Ionicons name="close" size={24} color="#FFD700" />
                             </Pressable>
                         </View>
                         <ScrollView style={styles.categoryList}>
@@ -309,6 +334,14 @@ export default function HomeScreen() {
                                     ]}
                                     onPress={() => handleGenreSelect(genre.key)}
                                 >
+                                    {selectedGenre === genre.key && (
+                                        <MaterialCommunityIcons
+                                            name="star"
+                                            size={18}
+                                            color="#FFD700"
+                                            style={{ marginRight: 8 }}
+                                        />
+                                    )}
                                     <Text
                                         style={[
                                             styles.categoryText,
@@ -318,7 +351,7 @@ export default function HomeScreen() {
                                         {genre.label}
                                     </Text>
                                     {selectedGenre === genre.key && (
-                                        <Ionicons name="checkmark" size={20} color="#e50914" />
+                                        <Ionicons name="checkmark-circle" size={20} color="#FFD700" />
                                     )}
                                 </Pressable>
                             ))}
@@ -358,7 +391,7 @@ export default function HomeScreen() {
                         </View>
 
                         <ScrollView style={styles.searchResultsContainer}>
-                            {searchQuery.trim() === '' ? (
+                            {!hasSearched ? (
                                 <View style={styles.searchHistoryContainer}>
                                     {searchHistory.length > 0 ? (
                                         <>
@@ -395,7 +428,7 @@ export default function HomeScreen() {
                                         </View>
                                     )}
                                 </View>
-                            ) : searchResults.length === 0 ? (
+                            ) : hasSearched && searchResults.length === 0 ? (
                                 <View style={styles.searchEmptyState}>
                                     <Ionicons name="sad-outline" size={64} color="#444" />
                                     <Text style={styles.searchEmptyTitle}>No results found</Text>
@@ -403,14 +436,14 @@ export default function HomeScreen() {
                                         Try searching with different keywords
                                     </Text>
                                 </View>
-                            ) : (
+                            ) : hasSearched && searchResults.length > 0 ? (
                                 <View style={styles.searchResultsList}>
                                     <Text style={styles.searchResultsCount}>
                                         {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} found
                                     </Text>
                                     <SectionMediaList filterText="Search Results" mediaSections={searchResults} />
                                 </View>
-                            )}
+                            ) : null}
                         </ScrollView>
                     </View>
                 </View>
@@ -591,7 +624,6 @@ const styles = StyleSheet.create({
     },
     filterTextActive: {
         borderColor: '#2d7a2d', // Christmas green
-        backgroundColor: 'rgba(45, 122, 45, 0.2)',
         color: '#FFD700', // Gold color
     },
 
@@ -661,27 +693,26 @@ const styles = StyleSheet.create({
     // ── Category Modal ──────────────────────────────────────────────
     modalOverlay: {
         flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.85)',
+        backgroundColor: 'rgba(0, 0, 0, 0.92)',
         justifyContent: 'center',
         alignItems: 'center',
     },
     modalContent: {
-        backgroundColor: '#1a1a1a',
-        borderRadius: 20,
-        width: '85%',
-        maxHeight: '70%',
-        padding: 24,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 24,
+        width: '90%',
+        maxHeight: '75%',
+        padding: 28,
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
         ...Platform.select({
             ios: {
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 10 },
-                shadowOpacity: 0.5,
-                shadowRadius: 20,
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 12 },
+                shadowOpacity: 0.6,
+                shadowRadius: 24,
             },
             android: {
-                elevation: 10,
+                elevation: 15,
             },
         }),
     },
@@ -689,15 +720,30 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 20,
-        paddingBottom: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#333',
+        marginBottom: 24,
+        paddingBottom: 20,
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(255, 215, 0, 0.4)',
+    },
+    modalTitleRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     modalTitle: {
-        color: '#fff',
-        fontSize: 22,
-        fontWeight: 'bold',
+        color: '#FFD700',
+        fontSize: 24,
+        fontWeight: '900',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
+    },
+    closeButton: {
+        padding: 8,
+        borderRadius: 20,
+        backgroundColor: 'rgba(196, 30, 58, 0.2)',
+        borderWidth: 1,
+        borderColor: 'rgba(255, 215, 0, 0.3)',
     },
     categoryList: {
         maxHeight: 350,
@@ -706,27 +752,55 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        paddingVertical: 14,
-        paddingHorizontal: 18,
-        marginVertical: 6,
-        borderRadius: 12,
-        backgroundColor: '#2a2a2a',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.05)',
+        paddingVertical: 16,
+        paddingHorizontal: 20,
+        marginVertical: 8,
+        borderRadius: 16,
+        backgroundColor: 'rgba(45, 122, 45, 0.08)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 3,
+            },
+        }),
     },
     categoryItemActive: {
-        backgroundColor: '#1a3a1a', // Dark green
-        borderWidth: 1,
-        borderColor: '#2d7a2d', // Christmas green
+        backgroundColor: 'rgba(45, 122, 45, 0.25)',
+        borderWidth: 2,
+        borderColor: '#FFD700',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#FFD700',
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.5,
+                shadowRadius: 8,
+            },
+            android: {
+                elevation: 8,
+            },
+        }),
     },
     categoryText: {
-        color: '#ccc',
-        fontSize: 16,
-        fontWeight: '500',
+        flex: 1,
+        color: 'rgba(255, 255, 255, 0.85)',
+        fontSize: 17,
+        fontWeight: '600',
+        letterSpacing: 0.3,
     },
     categoryTextActive: {
-        color: '#FFD700', // Gold
-        fontWeight: 'bold',
+        color: '#FFD700',
+        fontWeight: '900',
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
 
     // ── Empty State ──────────────────────────────────────────────────
@@ -772,31 +846,56 @@ const styles = StyleSheet.create({
     // ── Search Modal ────────────────────────────────────────────────
     searchModalOverlay: {
         flex: 1,
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0a0f',
     },
     searchModalContent: {
         flex: 1,
         paddingTop: Platform.OS === 'ios' ? 50 : 20,
+        backgroundColor: 'rgba(15, 25, 15, 0.3)',
     },
     searchHeader: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingHorizontal: 16,
-        paddingVertical: 12,
+        paddingHorizontal: 20,
+        paddingVertical: 16,
         gap: 12,
-        backgroundColor: 'rgba(15, 15, 35, 0.95)',
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(15, 25, 15, 0.98)',
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(45, 122, 45, 0.4)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.3,
+                shadowRadius: 6,
+            },
+            android: {
+                elevation: 6,
+            },
+        }),
     },
     searchInputContainer: {
         flex: 1,
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-        borderRadius: 25,
-        paddingHorizontal: 16,
-        paddingVertical: 10,
-        gap: 8,
+        backgroundColor: 'rgba(45, 122, 45, 0.12)',
+        borderRadius: 28,
+        paddingHorizontal: 18,
+        paddingVertical: 12,
+        gap: 10,
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.4)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 4,
+            },
+        }),
     },
     searchIcon: {
         marginRight: 4,
@@ -815,13 +914,21 @@ const styles = StyleSheet.create({
         marginLeft: 4,
     },
     cancelButton: {
-        paddingHorizontal: 12,
-        paddingVertical: 8,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        borderRadius: 18,
+        backgroundColor: 'rgba(196, 30, 58, 0.15)',
+        borderWidth: 1,
+        borderColor: 'rgba(196, 30, 58, 0.3)',
     },
     cancelText: {
-        color: '#e50914',
+        color: '#FFD700',
         fontSize: 16,
-        fontWeight: '600',
+        fontWeight: '800',
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     searchResultsContainer: {
         flex: 1,
@@ -859,41 +966,63 @@ const styles = StyleSheet.create({
 
     // ── Search History ──────────────────────────────────────────────
     searchHistoryContainer: {
-        padding: 16,
+        padding: 20,
+        backgroundColor: 'rgba(45, 122, 45, 0.03)',
     },
     historyHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 16,
-        paddingBottom: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+        marginBottom: 20,
+        paddingBottom: 16,
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(45, 122, 45, 0.3)',
     },
     historyTitle: {
-        color: '#fff',
-        fontSize: 18,
-        fontWeight: 'bold',
+        color: '#FFD700',
+        fontSize: 20,
+        fontWeight: '900',
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
     clearHistoryText: {
-        color: '#e50914',
+        color: '#c41e3a',
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '800',
+        textShadowColor: 'rgba(196, 30, 58, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     historyItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 14,
-        paddingHorizontal: 12,
-        marginBottom: 8,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-        borderRadius: 12,
+        paddingVertical: 16,
+        paddingHorizontal: 16,
+        marginBottom: 10,
+        backgroundColor: 'rgba(45, 122, 45, 0.1)',
+        borderRadius: 16,
         gap: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#2d7a2d',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 3,
+            },
+        }),
     },
     historyItemText: {
         flex: 1,
-        color: '#ccc',
+        color: 'rgba(255, 255, 255, 0.9)',
         fontSize: 16,
+        fontWeight: '600',
     },
     removeHistoryButton: {
         padding: 4,

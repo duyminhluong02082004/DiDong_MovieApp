@@ -1,10 +1,10 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import Slider from '@react-native-community/slider';
 import { VideoPlayer } from 'expo-video';
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import CCButton from './CCButton';
 import FullscreenButton from './FullscreenButton';
-import Slider from '@react-native-community/slider';
 
 interface InlineVideoControlsProps {
     player: VideoPlayer;
@@ -176,7 +176,7 @@ export default function InlineVideoControls({
                                     >
                                         <Ionicons name={getVolumeIcon()} size={24} color="white" />
                                     </Pressable>
-                                    
+
                                     {showVolumeSlider && (
                                         <View style={styles.volumeSliderContainer}>
                                             <Slider

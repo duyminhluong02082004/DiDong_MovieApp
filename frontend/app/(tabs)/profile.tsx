@@ -1,7 +1,7 @@
+import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
-import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect } from 'react';
@@ -41,9 +41,18 @@ export default function Profile() {
         <View style={styles.container}>
             {/* Christmas Effect */}
             <ChristmasSnowfall />
-            
+
             {user ? (
                 <View style={styles.profileCard}>
+                    {/* Christmas decorations at top */}
+                    <View style={styles.christmasDecor}>
+                        <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                        <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                        <MaterialCommunityIcons name="star" size={22} color="#FFD700" />
+                        <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                        <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                    </View>
+
                     <View style={styles.avatarContainer}>
                         <Image source={{ uri: avatarUri }} style={styles.avatar} />
                         <View style={styles.avatarOverlay} />
@@ -60,7 +69,11 @@ export default function Profile() {
 
                     {/* Language Toggle */}
                     <View style={styles.section}>
-                        <Text style={styles.sectionTitle}>Language</Text>
+                        <View style={styles.sectionTitleContainer}>
+                            <MaterialCommunityIcons name="star" size={14} color="#FFD700" />
+                            <Text style={styles.sectionTitle}>Language</Text>
+                            <MaterialCommunityIcons name="star" size={14} color="#FFD700" />
+                        </View>
                         <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
                             <View style={[styles.languageOption, language === 'en' && styles.activeLanguageOption]}>
                                 <Text style={[styles.languageText, language === 'en' && styles.activeLanguageText]}>
@@ -78,11 +91,14 @@ export default function Profile() {
 
                     <View style={styles.buttonContainer}>
                         <Pressable style={styles.editButton} onPress={handleEditProfile}>
-                            <Ionicons name="person-outline" size={20} color="#fff" />
+                            <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" />
+                            <Ionicons name="person-outline" size={20} color="#FFD700" />
                             <Text style={styles.buttonText}>{t.editProfile}</Text>
+                            <MaterialCommunityIcons name="star" size={16} color="#FFD700" />
                         </Pressable>
 
                         <Pressable style={styles.logoutButton} onPress={handleLogout}>
+                            <MaterialCommunityIcons name="gift" size={18} color="#FFD700" />
                             <Ionicons name="log-out-outline" size={20} color="#fff" />
                             <Text style={styles.buttonText}>{t.logout}</Text>
                         </Pressable>
@@ -90,6 +106,15 @@ export default function Profile() {
                 </View>
             ) : (
                 <View style={styles.guestCard}>
+                    {/* Christmas decorations at top */}
+                    <View style={styles.christmasDecor}>
+                        <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                        <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                        <MaterialCommunityIcons name="star" size={22} color="#FFD700" />
+                        <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                        <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
+                    </View>
+
                     {/* Language Toggle */}
                     <View style={styles.languageContainer}>
                         <Pressable style={styles.languageToggle} onPress={toggleLanguage}>
@@ -108,12 +133,18 @@ export default function Profile() {
                     </View>
 
                     {/* Title */}
-                    <Text style={styles.title}>{t.notLoggedIn}</Text>
+                    <View style={styles.guestTitleContainer}>
+                        <MaterialCommunityIcons name="gift" size={20} color="#c41e3a" />
+                        <Text style={styles.title}>{t.notLoggedIn}</Text>
+                        <MaterialCommunityIcons name="gift" size={20} color="#c41e3a" />
+                    </View>
 
                     {/* Login Button */}
                     <Pressable style={styles.loginButton} onPress={handleLogin}>
+                        <MaterialCommunityIcons name="snowflake" size={18} color="#87CEEB" />
                         <Ionicons name="log-in-outline" size={24} color="#fff" />
                         <Text style={styles.buttonText}>{t.login}</Text>
+                        <MaterialCommunityIcons name="star" size={18} color="#FFD700" />
                     </Pressable>
                 </View>
             )}
@@ -126,35 +157,48 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0f0a',
         paddingHorizontal: 16,
         paddingVertical: 20,
     },
+    christmasDecor: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        marginBottom: 20,
+        paddingHorizontal: 20,
+    },
     profileCard: {
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        backgroundColor: 'rgba(20, 50, 30, 0.4)',
         borderRadius: 24,
         padding: 24,
         width: '95%',
         maxWidth: 400,
         alignItems: 'center',
-        shadowColor: '#000',
+        shadowColor: '#2d7a2d',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.5,
         shadowRadius: 16,
         elevation: 8,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
     },
     avatarContainer: {
         position: 'relative',
         marginBottom: 24,
+        shadowColor: '#FFD700',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.4,
+        shadowRadius: 8,
+        elevation: 6,
     },
     avatar: {
         width: 100,
         height: 100,
         borderRadius: 50,
         borderWidth: 3,
-        borderColor: '#2d7a2d', // Christmas green border
+        borderColor: '#FFD700',
     },
     avatarOverlay: {
         position: 'absolute',
@@ -163,7 +207,7 @@ const styles = StyleSheet.create({
         right: 0,
         bottom: 0,
         borderRadius: 50,
-        backgroundColor: 'rgba(45, 122, 45, 0.1)', // Green overlay
+        backgroundColor: 'rgba(255, 215, 0, 0.1)',
     },
     christmasHat: {
         position: 'absolute',
@@ -177,39 +221,53 @@ const styles = StyleSheet.create({
         width: '100%',
     },
     username: {
-        color: '#fff',
+        color: '#FFD700',
         fontSize: 24,
-        fontWeight: '700',
+        fontWeight: '900',
         marginBottom: 6,
         textAlign: 'center',
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
+        letterSpacing: 0.5,
     },
     email: {
-        color: '#ccc',
+        color: '#c9d1c9',
         fontSize: 14,
         textAlign: 'center',
+        fontWeight: '600',
     },
     section: {
         width: '100%',
         marginBottom: 32,
     },
-    sectionTitle: {
-        color: '#fff',
-        fontSize: 16,
-        fontWeight: '600',
+    sectionTitleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
         marginBottom: 16,
+    },
+    sectionTitle: {
+        color: '#FFD700',
+        fontSize: 16,
+        fontWeight: '800',
         textAlign: 'center',
-        opacity: 0.9,
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     languageToggle: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(45, 122, 45, 0.2)',
         borderRadius: 20,
         paddingHorizontal: 16,
         paddingVertical: 8,
         alignSelf: 'center',
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.2)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.5)',
     },
     languageOption: {
         paddingVertical: 6,
@@ -219,23 +277,28 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     activeLanguageOption: {
-        backgroundColor: '#2d7a2d', // Christmas green
-        shadowColor: '#2d7a2d',
+        backgroundColor: '#2d7a2d',
+        shadowColor: '#FFD700',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.5,
         shadowRadius: 4,
-        elevation: 3,
+        elevation: 4,
         borderRadius: 16,
+        borderWidth: 1,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
     languageText: {
         fontSize: 14,
-        color: '#ccc',
-        fontWeight: '500',
+        color: '#c9d1c9',
+        fontWeight: '700',
         textAlign: 'center',
     },
     activeLanguageText: {
-        color: '#FFD700', // Gold
-        fontWeight: '600',
+        color: '#FFD700',
+        fontWeight: '900',
+        textShadowColor: 'rgba(255, 215, 0, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     buttonContainer: {
         width: '100%',
@@ -245,46 +308,49 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.15)',
+        gap: 8,
+        backgroundColor: 'rgba(45, 122, 45, 0.4)',
         paddingVertical: 16,
         paddingHorizontal: 20,
         borderRadius: 16,
-        shadowColor: '#000',
+        shadowColor: '#2d7a2d',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.15,
+        shadowOpacity: 0.5,
         shadowRadius: 8,
-        elevation: 4,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
     logoutButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#c41e3a', // Christmas red
+        gap: 8,
+        backgroundColor: '#c41e3a',
         paddingVertical: 16,
         paddingHorizontal: 20,
         borderRadius: 16,
         shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.6,
         shadowRadius: 8,
-        elevation: 4,
+        elevation: 6,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
     guestCard: {
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        backgroundColor: 'rgba(20, 50, 30, 0.4)',
         borderRadius: 24,
         padding: 32,
         width: '95%',
         maxWidth: 400,
         alignItems: 'center',
-        shadowColor: '#000',
+        shadowColor: '#2d7a2d',
         shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.5,
         shadowRadius: 16,
         elevation: 8,
-        borderWidth: 1,
-        borderColor: 'rgba(255, 255, 255, 0.1)',
+        borderWidth: 2,
+        borderColor: 'rgba(45, 122, 45, 0.6)',
     },
     languageContainer: {
         marginBottom: 32,
@@ -294,37 +360,42 @@ const styles = StyleSheet.create({
     },
     title: {
         fontSize: 20,
-        fontWeight: '700',
+        fontWeight: '900',
         textAlign: 'center',
-        marginBottom: 32,
         color: '#FFD700',
-        opacity: 0.9,
+        letterSpacing: 0.5,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     guestTitleContainer: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 8,
+        gap: 10,
         marginBottom: 32,
     },
     loginButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
+        gap: 8,
         backgroundColor: '#c41e3a',
         paddingVertical: 16,
         paddingHorizontal: 32,
         borderRadius: 16,
         shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.25,
+        shadowOpacity: 0.6,
         shadowRadius: 8,
-        elevation: 4,
+        elevation: 6,
         minWidth: 200,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
     buttonText: {
         color: '#fff',
         fontSize: 16,
-        fontWeight: '600',
-        marginLeft: 8,
+        fontWeight: '800',
+        letterSpacing: 0.3,
     },
 });

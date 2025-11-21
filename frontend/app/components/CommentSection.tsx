@@ -1,20 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import {
-    View,
-    Text,
-    StyleSheet,
-    TextInput,
-    Pressable,
-    FlatList,
-    ActivityIndicator,
-    Alert,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import * as mediaCommentAPI from '@/api/mediaComment.api';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
-import { useAuthStore } from '@/store/useAuthStore';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import CommentItem from './CommentItem';
-import * as mediaCommentAPI from '@/api/mediaComment.api';
 
 interface CommentSectionProps {
     mediaId: string;
@@ -39,7 +30,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
             setLoading(true);
             const response = await mediaCommentAPI.getCommentsByMedia(mediaId, token || undefined);
             // response.data là object { message, data: [...] }
-            const commentsList = Array.isArray(response.data) ? response.data : (response.data?.data || []);
+            const commentsList = Array.isArray(response.data) ? response.data : response.data?.data || [];
             setComments(commentsList);
         } catch (error) {
             console.error('Error fetching comments:', error);
@@ -61,10 +52,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
 
         try {
             setPosting(true);
-            const response = await mediaCommentAPI.createComment(
-                { mediaId, content: commentText.trim() },
-                token,
-            );
+            const response = await mediaCommentAPI.createComment({ mediaId, content: commentText.trim() }, token);
             // response.data là object { message, data: comment }
             const newComment = response.data?.data || response.data;
             setComments((prevComments) => [newComment, ...prevComments]);
@@ -98,9 +86,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
             const updatedComment = response.data?.data || response.data;
 
             setComments((prevComments) =>
-                prevComments.map((c) =>
-                    c._id === commentId ? { ...c, likes: updatedComment.likes } : c
-                )
+                prevComments.map((c) => (c._id === commentId ? { ...c, likes: updatedComment.likes } : c)),
             );
         } catch (error) {
             console.error('Error toggling like:', error);
@@ -109,9 +95,13 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>
-                {t.comments} ({comments.length})
-            </Text>
+            <View style={styles.titleContainer}>
+                <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
+                <Text style={styles.title}>
+                    {t.comments} ({comments.length})
+                </Text>
+                <MaterialCommunityIcons name="star" size={18} color="#FFD700" />
+            </View>
 
             {/* Comment Input */}
             <View style={styles.inputContainer}>
@@ -129,10 +119,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
                     <Pressable
                         onPress={handlePostComment}
                         disabled={!commentText.trim() || posting}
-                        style={[
-                            styles.postButton,
-                            (!commentText.trim() || posting) && styles.postButtonDisabled,
-                        ]}
+                        style={[styles.postButton, (!commentText.trim() || posting) && styles.postButtonDisabled]}
                     >
                         {posting ? (
                             <ActivityIndicator size="small" color="#fff" />
@@ -141,9 +128,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
                         )}
                     </Pressable>
                 </View>
-                {!user && (
-                    <Text style={styles.loginPrompt}>{t.loginToComment}</Text>
-                )}
+                {!user && <Text style={styles.loginPrompt}>{t.loginToComment}</Text>}
             </View>
 
             {/* Comments List */}
@@ -156,11 +141,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
                     data={comments}
                     keyExtractor={(item) => item._id}
                     renderItem={({ item }) => (
-                        <CommentItem
-                            comment={item}
-                            onDelete={handleDeleteComment}
-                            onToggleLike={handleToggleLike}
-                        />
+                        <CommentItem comment={item} onDelete={handleDeleteComment} onToggleLike={handleToggleLike} />
                     )}
                     scrollEnabled={false}
                 />
@@ -172,13 +153,22 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
 const styles = StyleSheet.create({
     container: {
         marginTop: 20,
+        marginBottom: 40,
         paddingHorizontal: 16,
     },
-    title: {
-        color: '#fff',
-        fontSize: 20,
-        fontWeight: 'bold',
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
         marginBottom: 16,
+    },
+    title: {
+        color: '#FFD700',
+        fontSize: 20,
+        fontWeight: '800',
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
     },
     inputContainer: {
         marginBottom: 20,
@@ -190,27 +180,30 @@ const styles = StyleSheet.create({
     },
     input: {
         flex: 1,
-        backgroundColor: '#1a1a1a',
+        backgroundColor: 'rgba(20, 50, 30, 0.4)',
         borderRadius: 10,
         padding: 12,
-        color: '#fff',
+        color: '#e5e5e5',
         fontSize: 14,
         minHeight: 44,
         maxHeight: 100,
-        borderWidth: 1,
-        borderColor: '#333',
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.5)',
     },
     postButton: {
-        backgroundColor: '#E50914',
+        backgroundColor: '#2d7a2d',
         borderRadius: 10,
         paddingVertical: 12,
         paddingHorizontal: 20,
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: 44,
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 215, 0, 0.5)',
     },
     postButtonDisabled: {
         backgroundColor: '#555',
+        borderColor: '#666',
     },
     postButtonText: {
         color: '#fff',

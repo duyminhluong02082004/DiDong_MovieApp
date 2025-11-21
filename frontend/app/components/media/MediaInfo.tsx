@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
-import { FontAwesome } from '@expo/vector-icons';
+import { FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -47,8 +47,10 @@ export default function MediaInfo(props: MediaInfoProps) {
                     }
                 }}
             >
+                <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" />
                 <FontAwesome name={user ? 'play' : 'sign-in'} size={20} color="white" />
-                <Text style={{ fontWeight: '600', color: 'white' }}>{user ? t.play : t.login}</Text>
+                <Text style={{ fontWeight: '700', color: 'white', fontSize: 16 }}>{user ? t.play : t.login}</Text>
+                <MaterialCommunityIcons name="star" size={16} color="#FFD700" />
             </Pressable>
         </View>
     );
@@ -56,11 +58,14 @@ export default function MediaInfo(props: MediaInfoProps) {
 
 const styles = StyleSheet.create({
     title: {
-        color: 'white',
-        fontSize: 24,
-        fontWeight: 'bold',
-        letterSpacing: 0.5,
+        color: '#FFD700',
+        fontSize: 26,
+        fontWeight: '900',
+        letterSpacing: 0.8,
         marginBottom: 8,
+        textShadowColor: 'rgba(255, 215, 0, 0.5)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     headerContainer: {
         flexDirection: 'row',
@@ -69,48 +74,53 @@ const styles = StyleSheet.create({
         marginBottom: 12,
     },
     metaInfoText: {
-        color: '#ccc',
+        color: '#2d7a2d',
         fontSize: 14,
-        fontWeight: '500',
+        fontWeight: '700',
     },
     age: {
         color: 'white',
         fontSize: 12,
         paddingVertical: 4,
         paddingHorizontal: 8,
-        backgroundColor: '#E50914',
+        backgroundColor: '#c41e3a',
         borderRadius: 4,
         fontWeight: 'bold',
+        borderWidth: 1,
+        borderColor: '#FFD700',
     },
     description: {
-        color: '#ddd',
+        color: '#e5e5e5',
         fontSize: 16,
         lineHeight: 24,
         marginBottom: 20,
     },
     playButton: {
-        backgroundColor: '#E50914',
-        borderRadius: 8,
-        paddingVertical: 12,
-        paddingHorizontal: 24,
+        backgroundColor: '#2d7a2d',
+        borderRadius: 12,
+        paddingVertical: 14,
+        paddingHorizontal: 28,
         justifyContent: 'center',
         flexDirection: 'row',
-        gap: 8,
+        gap: 10,
         marginVertical: 10,
         alignItems: 'center',
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
         ...Platform.select({
             ios: {
-                shadowColor: '#E50914',
+                shadowColor: '#2d7a2d',
                 shadowOffset: { width: 0, height: 4 },
-                shadowOpacity: 0.3,
-                shadowRadius: 8,
+                shadowOpacity: 0.6,
+                shadowRadius: 10,
             },
             android: {
-                elevation: 6,
+                elevation: 8,
             },
         }),
     },
     playButtonDisabled: {
-        backgroundColor: '#666',
+        backgroundColor: '#555',
+        borderColor: '#666',
     },
 });

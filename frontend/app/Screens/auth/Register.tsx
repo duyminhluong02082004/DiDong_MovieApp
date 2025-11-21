@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/store/useAuthStore';
 import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
+import { useAuthStore } from '@/store/useAuthStore';
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -38,7 +38,7 @@ export default function FormSignUp() {
         <View style={styles.pageContainer}>
             {/* Christmas Effects */}
             <ChristmasSnowfall />
-            
+
             <View style={styles.header}>
                 <Pressable style={styles.backButton} onPress={() => router.back()}>
                     <Feather name="chevron-left" size={24} color="white" />
@@ -119,7 +119,7 @@ export default function FormSignUp() {
 const styles = StyleSheet.create({
     pageContainer: {
         flex: 1,
-        backgroundColor: '#0f0f23',
+        backgroundColor: '#0a0f0a',
         paddingHorizontal: 20,
         paddingTop: 50,
         paddingBottom: 20,
@@ -133,22 +133,25 @@ const styles = StyleSheet.create({
     backButton: {
         padding: 8,
         borderRadius: 20,
-        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        backgroundColor: 'rgba(45, 122, 45, 0.3)',
+        borderWidth: 1.5,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
     },
     headerImage: {
         width: 100,
         height: 32,
         resizeMode: 'contain',
-        opacity: 0.8,
+        opacity: 0.9,
         borderRadius: 8,
     },
     helpButton: {
         padding: 8,
     },
     headerText: {
-        color: '#fff',
+        color: '#FFD700',
         fontSize: 16,
-        fontWeight: '500',
+        fontWeight: '700',
+        letterSpacing: 0.3,
     },
     formContainer: {
         flex: 1,
@@ -166,14 +169,19 @@ const styles = StyleSheet.create({
     },
     welcomeTitle: {
         fontSize: 32,
-        fontWeight: '700',
+        fontWeight: '900',
         color: '#FFD700',
         textAlign: 'center',
+        letterSpacing: 0.8,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 2 },
+        textShadowRadius: 4,
     },
     welcomeSubtitle: {
         fontSize: 16,
-        color: '#ccc',
+        color: '#c9d1c9',
         textAlign: 'center',
+        fontWeight: '600',
     },
     inputContainer: {
         width: '100%',
@@ -182,13 +190,13 @@ const styles = StyleSheet.create({
     inputWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: 'rgba(255, 255, 255, 0.08)',
+        backgroundColor: 'rgba(45, 122, 45, 0.15)',
         borderRadius: 16,
         marginBottom: 16,
         paddingHorizontal: 16,
         paddingVertical: 4,
         borderWidth: 2,
-        borderColor: 'rgba(45, 122, 45, 0.3)',
+        borderColor: 'rgba(45, 122, 45, 0.5)',
     },
     inputIcon: {
         marginRight: 12,
@@ -196,8 +204,9 @@ const styles = StyleSheet.create({
     formInput: {
         flex: 1,
         height: 48,
-        color: '#fff',
+        color: '#FFD700',
         fontSize: 16,
+        fontWeight: '600',
         paddingVertical: 8,
     },
     formButton: {
@@ -209,17 +218,20 @@ const styles = StyleSheet.create({
         paddingVertical: 16,
         paddingHorizontal: 24,
         marginBottom: 24,
+        borderWidth: 2,
+        borderColor: 'rgba(255, 215, 0, 0.6)',
         shadowColor: '#c41e3a',
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.6,
         shadowRadius: 8,
-        elevation: 4,
+        elevation: 6,
     },
     formButtonText: {
         color: '#fff',
         fontSize: 18,
-        fontWeight: '600',
+        fontWeight: '900',
         marginRight: 8,
+        letterSpacing: 0.5,
     },
     divider: {
         flexDirection: 'row',
@@ -229,24 +241,25 @@ const styles = StyleSheet.create({
     dividerLine: {
         flex: 1,
         height: 1,
-        backgroundColor: 'rgba(255, 255, 255, 0.2)',
+        backgroundColor: 'rgba(45, 122, 45, 0.5)',
     },
     dividerText: {
-        color: '#ccc',
+        color: '#c9d1c9',
         fontSize: 14,
         marginHorizontal: 16,
-        fontWeight: '500',
+        fontWeight: '700',
     },
     signinBtn: {
         alignSelf: 'center',
     },
     signinText: {
-        color: '#ccc',
+        color: '#c9d1c9',
         fontSize: 16,
         textAlign: 'center',
+        fontWeight: '600',
     },
     signinLink: {
-        color: '#e50914',
-        fontWeight: '600',
+        color: '#2d7a2d',
+        fontWeight: '800',
     },
 });

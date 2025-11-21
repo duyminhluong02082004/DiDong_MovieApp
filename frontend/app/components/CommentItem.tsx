@@ -1,10 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { MediaComment } from '@/api/mediaComment.api';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
-import { useAuthStore } from '@/store/useAuthStore';
+import { Ionicons } from '@expo/vector-icons';
+import React from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 interface CommentItemProps {
     comment: MediaComment;
@@ -21,18 +21,14 @@ export default function CommentItem({ comment, onDelete, onToggleLike }: Comment
     const isLiked = user ? comment.likes.includes(user.id) : false;
 
     const handleDelete = () => {
-        Alert.alert(
-            t.deleteComment,
-            'Are you sure you want to delete this comment?',
-            [
-                { text: 'Cancel', style: 'cancel' },
-                {
-                    text: t.deleteComment,
-                    style: 'destructive',
-                    onPress: () => onDelete(comment._id),
-                },
-            ],
-        );
+        Alert.alert(t.deleteComment, 'Are you sure you want to delete this comment?', [
+            { text: 'Cancel', style: 'cancel' },
+            {
+                text: t.deleteComment,
+                style: 'destructive',
+                onPress: () => onDelete(comment._id),
+            },
+        ]);
     };
 
     const formatDate = (dateString: string) => {
@@ -87,9 +83,7 @@ export default function CommentItem({ comment, onDelete, onToggleLike }: Comment
                         size={20}
                         color={isLiked ? '#E50914' : '#999'}
                     />
-                    <Text style={[styles.likeCount, isLiked && styles.likedText]}>
-                        {comment.likes.length}
-                    </Text>
+                    <Text style={[styles.likeCount, isLiked && styles.likedText]}>{comment.likes.length}</Text>
                 </Pressable>
             </View>
         </View>
@@ -98,10 +92,12 @@ export default function CommentItem({ comment, onDelete, onToggleLike }: Comment
 
 const styles = StyleSheet.create({
     container: {
-        backgroundColor: '#1a1a1a',
+        backgroundColor: 'rgba(20, 50, 30, 0.4)',
         borderRadius: 10,
         padding: 12,
         marginBottom: 12,
+        borderWidth: 1.5,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
     },
     header: {
         flexDirection: 'row',
@@ -121,9 +117,9 @@ const styles = StyleSheet.create({
         overflow: 'hidden',
     },
     username: {
-        color: '#fff',
+        color: '#FFD700',
         fontSize: 14,
-        fontWeight: '600',
+        fontWeight: '700',
     },
     timestamp: {
         color: '#999',
@@ -149,13 +145,16 @@ const styles = StyleSheet.create({
         paddingVertical: 4,
         paddingHorizontal: 8,
         borderRadius: 15,
-        backgroundColor: '#2a2a2a',
+        backgroundColor: 'rgba(45, 122, 45, 0.3)',
+        borderWidth: 1,
+        borderColor: 'rgba(45, 122, 45, 0.5)',
     },
     likeCount: {
-        color: '#999',
+        color: '#2d7a2d',
         fontSize: 13,
+        fontWeight: '700',
     },
     likedText: {
-        color: '#E50914',
+        color: '#c41e3a',
     },
 });

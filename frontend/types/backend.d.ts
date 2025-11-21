@@ -65,6 +65,10 @@ export interface IMedia {
     likes?: { _id: string; username: string }[];
     saved?: { _id: string; username: string }[];
 
+    releaseDate?: string;
+    duration?: number;
+    nrOfSeasonsPlanned?: number;
+
     uploadedBy: { _id: string; username: string; email: string };
 
     createdAt?: Date;
