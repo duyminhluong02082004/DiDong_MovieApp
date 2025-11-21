@@ -7,7 +7,7 @@
         "releaseYear": 1994,
         "ageRestriction": "16+",
         "genres": ["Drama", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie10.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Shawshank.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Shawshank+Redemption+-+Official+Trailer+-+Warner+Bros.+Entertainment.mp4",
         "episode": {
             "duration": 142,
@@ -23,7 +23,7 @@
         "releaseYear": 2022,
         "ageRestriction": "13+",
         "genres": ["Action", "Drama"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie11.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Top+gun.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Top+Gun-+Maverick+-+Official+Trailer+(2022)+-+Paramount+Pictures.mp4",
         "episode": {
             "duration": 131,
@@ -39,7 +39,7 @@
         "releaseYear": 2000,
         "ageRestriction": "16+",
         "genres": ["Action", "Drama"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie12.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Gladiator.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/GLADIATOR+-+Official+Trailer+-+Paramount+Movies.mp4",
         "episode": {
             "duration": 155,
@@ -55,7 +55,7 @@
         "releaseYear": 2010,
         "ageRestriction": "13+",
         "genres": ["Sci-Fi", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie15.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Inception.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Inception+movie.mp4",
         "episode": {
             "duration": 148,
@@ -71,7 +71,7 @@
         "releaseYear": 1995,
         "ageRestriction": "16+",
         "genres": ["Action", "Drama"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie17.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Braveheart.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Braveheart+(1995)+Trailer+%231+-+Movieclips+Classic+Trailers.mp4",
         "episode": {
             "duration": 178,
@@ -87,7 +87,7 @@
         "releaseYear": 2009,
         "ageRestriction": "18+",
         "genres": ["Comedy"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie14.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Hangover.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Hangover+-+Official+Trailer+%5BHD%5D.mp4",
         "episode": {
             "duration": 100,
@@ -103,7 +103,7 @@
         "releaseYear": 2023,
         "ageRestriction": "18+",
         "genres": ["Horror", "Sci-Fi"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie6.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/The+last+of+us.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Last+of+Us+Season+2+-+Official+Trailer+-+Max.mp4",
         "seasons": [
             {
@@ -162,7 +162,7 @@
         "releaseYear": 2011,
         "ageRestriction": "16+",
         "genres": ["Sci-Fi", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie7.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/blackmirror.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Black+Mirror+-+Trailer+%5BHD%5D+-+Netflix.mp4",
         "seasons": [
             {
@@ -198,7 +198,7 @@
         "releaseYear": 2016,
         "ageRestriction": "14+",
         "genres": ["Horror", "Sci-Fi"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie1.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Strangerthings.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Stranger+Things+Season+1+Trailer+1+-+Rotten+Tomatoes+TV.mp4",
         "seasons": [
             {
@@ -248,7 +248,7 @@
         "releaseYear": 2015,
         "ageRestriction": "18+",
         "genres": ["Action", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie4.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Narcos.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Narcos+-+Main+Trailer+-+Netflix+%5BHD%5D.mp4",
         "seasons": [
             {
@@ -284,7 +284,7 @@
         "releaseYear": 2008,
         "ageRestriction": "18+",
         "genres": ["Thriller", "Drama"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie9.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/breaking+bad.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Breaking+Bad+Trailer+(First+Season).mp4",
         "seasons": [
             {
@@ -320,7 +320,7 @@
         "releaseYear": 1972,
         "ageRestriction": "16+",
         "genres": ["Drama", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie13.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/God+father+.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/THE+GODFATHER+-+50th+Anniversary+Trailer+-+Paramount+Pictures+-+YouTube.mp4",
         "episode": {
             "duration": 175,
@@ -336,7 +336,7 @@
         "releaseYear": 1999,
         "ageRestriction": "18+",
         "genres": ["Drama", "Thriller"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie8.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/sorpranos.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/The+Sopranos+-+Official+Trailer+-+HBO+Series+-+YouTube.mp4",
         "seasons": [
             {
@@ -372,7 +372,7 @@
         "releaseYear": 2016,
         "ageRestriction": "16+",
         "genres": ["Action", "Drama"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie18.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Hackswaw+ridge.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Hacksaw.mp4",
         "episode": {
             "duration": 139,
@@ -388,7 +388,7 @@
         "releaseYear": 2021,
         "ageRestriction": "13+",
         "genres": ["Sci-Fi", "Action"],
-        "thumbnail": "https://notjustdev-dummy.s3.us-east-2.amazonaws.com/netflix/movie16.jpg",
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Dune.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Dune+Official+Trailer+-+YouTube.mp4",
         "episode": {
             "duration": 155,
