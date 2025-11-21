@@ -32,7 +32,7 @@ export default function CommentSection({ mediaId }: CommentSectionProps) {
 
     useEffect(() => {
         fetchComments();
-    }, [mediaId]);
+    }, [mediaId, user]); // Refetch khi user hoặc mediaId thay đổi
 
     const fetchComments = async () => {
         try {

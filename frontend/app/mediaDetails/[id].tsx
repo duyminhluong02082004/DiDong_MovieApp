@@ -107,11 +107,20 @@ export default function MediaDetails() {
             if (user && token && id) {
                 try {
                     const response = await mediaLikeAPI.getMediaLikeStatus(id as string, token);
-                    setIsLiked(response.data.isLiked);
-                    setLikeCount(response.data.likeCount);
+                    // Response structure: { data: { data: { isLiked, likeCount }, message }, ... }
+                    const result = response.data?.data || response.data || response;
+                    setIsLiked(result.isLiked);
+                    setLikeCount(result.likeCount);
                 } catch (error) {
                     console.error('Error fetching like status:', error);
+                    // Reset về default nếu lỗi
+                    setIsLiked(false);
+                    setLikeCount(0);
                 }
+            } else {
+                // Reset về default nếu không có user
+                setIsLiked(false);
+                setLikeCount(0);
             }
         };
         fetchLikeStatus();
@@ -195,15 +204,25 @@ export default function MediaDetails() {
 
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
+        console.log('Toggle like clicked, user:', user, 'token:', token ? 'exists' : 'missing');
+        
         if (!user || !token) {
             Alert.alert(t.loginToLike);
             return;
         }
 
         try {
+            console.log('Calling toggleMediaLike API for mediaId:', id);
             const response = await mediaLikeAPI.toggleMediaLike(id as string, token);
-            setIsLiked(!isLiked);
-            setLikeCount(response.data.likeCount);
+            console.log('Toggle response:', response);
+            
+            // Response structure: { data: { data: { isLiked, likeCount }, message }, ... }
+            const result = response.data?.data || response.data || response;
+            console.log('Parsed result:', result);
+            
+            setIsLiked(result.isLiked);
+            setLikeCount(result.likeCount);
+            console.log('Updated state - isLiked:', result.isLiked, 'likeCount:', result.likeCount);
         } catch (error) {
             console.error('Error toggling like:', error);
             Alert.alert('Error', 'Failed to toggle like');
@@ -513,6 +532,7 @@ export default function MediaDetails() {
         <SafeAreaView style={{ flex: 1 }}>
             {/* Single VideoView - luôn mounted, chỉ thay đổi size */}
             <View
+                pointerEvents="box-none"
                 style={{
                     position: 'absolute',
                     top: 0,
