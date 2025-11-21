@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { callAddToWatchHistory } from '@/api/user.api';
 
 type MediaType = 'MOVIE' | 'TV_SERIES';
 
@@ -14,12 +15,15 @@ export type Progress = {
 
 type State = {
     progressMap: Record<string, Progress>; // key: movie:<id> | episode:<showId>:<episodeId>
-    setProgress: (key: string, data: Progress) => void;
+    setProgress: (key: string, data: Progress, mediaId?: string) => void;
     removeProgress: (key: string) => void;
 
     // Helpers:
     getProgressByKey: (key: string) => Progress | undefined;
     getPercentForMedia: (mediaId: string, mediaType: MediaType) => number; // 0..100
+    
+    // Trigger để notify UI update history
+    lastHistoryUpdate: number;
 };
 
 export const progressKeyForMovie = (mediaId: string) => `movie:${mediaId}`;
@@ -27,18 +31,54 @@ export const progressKeyForEpisode = (showId: string, episodeId: string) => `epi
 
 const clampPercent = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
 
+// Debounce để tránh gọi API liên tục cho cùng 1 media
+const watchHistoryDebounce: Record<string, ReturnType<typeof setTimeout>> = {};
+
+// Helper để gọi API thêm vào watch history với debounce
+const updateWatchHistoryInBackground = async (mediaId: string, onComplete?: () => void) => {
+    // Clear timeout cũ nếu có
+    if (watchHistoryDebounce[mediaId]) {
+        clearTimeout(watchHistoryDebounce[mediaId]);
+    }
+
+    // Debounce 2 giây - chỉ gọi API sau khi user xem ổn định
+    watchHistoryDebounce[mediaId] = setTimeout(async () => {
+        try {
+            await callAddToWatchHistory(mediaId);
+            console.log('✅ Updated watch history for:', mediaId);
+            // Notify UI ngay sau khi API thành công
+            if (onComplete) onComplete();
+        } catch (error) {
+            // Fail silently - không cản trở UX
+            console.log('Failed to update watch history:', error);
+        } finally {
+            delete watchHistoryDebounce[mediaId];
+        }
+    }, 2000);
+};
+
 export const usePlaybackStore = create<State>()(
     persist(
         (set, get) => ({
             progressMap: {},
+            lastHistoryUpdate: 0,
 
-            setProgress: (key, data) =>
+            setProgress: (key, data, mediaId) => {
                 set((s) => ({
                     progressMap: {
                         ...s.progressMap,
                         [key]: { ...data, updatedAt: Date.now() },
                     },
-                })),
+                }));
+
+                // Tự động thêm vào watch history nếu xem > 10 giây
+                if (mediaId && data.position > 10) {
+                    updateWatchHistoryInBackground(mediaId, () => {
+                        // Notify UI ngay sau khi API hoàn tất
+                        set({ lastHistoryUpdate: Date.now() });
+                    });
+                }
+            },
 
             removeProgress: (key) =>
                 set((s) => {

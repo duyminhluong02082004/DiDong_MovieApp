@@ -1,4 +1,4 @@
-import { IBackendRes, IUser } from '@/types/backend';
+import { IBackendRes, IUser, IMedia } from '@/types/backend';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from '../config/axios-customize';
 
@@ -20,4 +20,26 @@ export const callUpdateUser = async (id: string, username: string, email: string
             'Content-Type': 'multipart/form-data',
         },
     });
+};
+
+export const callGetWatchHistory = async () => {
+    const token = await AsyncStorage.getItem('token');
+    return await axios.get<IBackendRes<{ watchedMedias: IMedia[] }>>('/api/users/watch-history', {
+        headers: {
+            Authorization: `Bearer ${token}`,
+        },
+    });
+};
+
+export const callAddToWatchHistory = async (mediaId: string) => {
+    const token = await AsyncStorage.getItem('token');
+    return await axios.post<IBackendRes<{ success: boolean }>>(
+        '/api/users/watch-history',
+        { mediaId },
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+        },
+    );
 };

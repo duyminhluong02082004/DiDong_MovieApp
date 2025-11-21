@@ -58,6 +58,9 @@ export default function MediaDetails() {
     // Episode đầu của season đang chọn -> lưu trong ref để không làm callback tái tạo mỗi lần đổi season
     const firstEpRef = useRef<{ id?: string; url?: string }>({});
 
+    // Ref để track xem đã resume chưa (tránh seek nhiều lần)
+    const hasResumedRef = useRef<string>('');
+
     // Get translated content
     const mediaTranslation = getMediaTranslation(currentMedia?._id || '', language);
     const title = mediaTranslation.title || currentMedia?.title;
@@ -76,6 +79,13 @@ export default function MediaDetails() {
             fetchData();
         }
     }, [id, getMediaById]);
+
+    // Reset resume flag khi chuyển sang media khác
+    useEffect(() => {
+        hasResumedRef.current = '';
+        // Reset initialPlayerSourceRef để force reload source mới
+        initialPlayerSourceRef.current = undefined;
+    }, [id]);
 
     // Load subtitles if available (for MOVIE or current episode)
     useEffect(() => {
@@ -145,6 +155,44 @@ export default function MediaDetails() {
         player.showNowPlayingNotification = true;
     });
 
+    // Reset player khi chuyển sang media khác (CHỈ khi id thay đổi)
+    const prevIdRef = useRef<string | string[] | undefined>(undefined);
+    useEffect(() => {
+        // Skip lần đầu mount
+        if (prevIdRef.current === undefined) {
+            prevIdRef.current = id;
+            return;
+        }
+        
+        // Chỉ chạy khi id thực sự thay đổi
+        if (prevIdRef.current !== id && currentMedia) {
+            prevIdRef.current = id;
+            
+            // Tính source mới
+            const newSource = type === 'MOVIE' 
+                ? episode?.videoUrl 
+                : seasons?.[0]?.episodes?.[0]?.videoUrl;
+                
+            if (newSource && newSource !== initialPlayerSourceRef.current) {
+                initialPlayerSourceRef.current = newSource;
+                
+                // Reset và replace source
+                const replaceSource = async () => {
+                    try {
+                        mediaPlayer.pause();
+                        mediaPlayer.currentTime = 0;
+                        await mediaPlayer.replaceAsync(newSource);
+                        console.log('✅ Replaced media source for new media:', newSource);
+                    } catch (err) {
+                        console.error('❌ Error replacing media source:', err);
+                    }
+                };
+                
+                replaceSource();
+            }
+        }
+    }, [id, currentMedia, type, episode?.videoUrl, seasons, mediaPlayer]);
+
     // ====== Handle Toggle Like ======
     const handleToggleLike = async () => {
         if (!user || !token) {
@@ -188,14 +236,34 @@ export default function MediaDetails() {
 
     // ====== Khôi phục tiến trình (resume) cho media chính, không áp dụng cho trailer ======
     useEffect(() => {
+        // Tạo unique key để track media hiện tại
+        const mediaKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+        
+        // Nếu đã resume cho media này rồi, skip
+        if (hasResumedRef.current === mediaKey) return;
+
+        let timeoutId: ReturnType<typeof setTimeout>;
+
         try {
             if (type === 'MOVIE') {
                 const key = progressKeyForMovie(currentMedia?._id || '');
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
-                    mediaPlayer.currentTime = saved.position;
+                    // Đợi một chút để player sẵn sàng
+                    timeoutId = setTimeout(() => {
+                        // Double-check vẫn là media này trước khi seek
+                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                        if (hasResumedRef.current !== currentKey) {
+                            mediaPlayer.currentTime = saved.position;
+                            hasResumedRef.current = currentKey;
+                        }
+                    }, 300);
+                } else {
+                    hasResumedRef.current = mediaKey;
                 }
-                return;
+                return () => {
+                    if (timeoutId) clearTimeout(timeoutId);
+                };
             }
 
             // TV_SERIES
@@ -205,11 +273,24 @@ export default function MediaDetails() {
                 const key = progressKeyForEpisode(currentMedia?._id || '', baseEpisodeId);
                 const saved = getProgress(key);
                 if (saved && saved.duration > 0 && saved.position > 0 && saved.position < saved.duration - 5) {
-                    mediaPlayer.currentTime = saved.position;
+                    timeoutId = setTimeout(() => {
+                        // Double-check vẫn là media này trước khi seek
+                        const currentKey = `${currentMedia?._id}-${type}-${currentEpisodeId || 'main'}`;
+                        if (hasResumedRef.current !== currentKey) {
+                            mediaPlayer.currentTime = saved.position;
+                            hasResumedRef.current = currentKey;
+                        }
+                    }, 300);
+                } else {
+                    hasResumedRef.current = mediaKey;
                 }
             }
         } catch {}
-        // ❗ Không phụ thuộc seasons để tránh seek khi chỉ đổi season
+
+        return () => {
+            if (timeoutId) clearTimeout(timeoutId);
+        };
+        // ❗ Không phụ thuộc mediaPlayer để tránh loop
     }, [currentMedia?._id, type, currentEpisodeId, getProgress, mediaPlayer]);
 
     // ====== Định kỳ lưu tiến trình media chính (2s/lần). Không đụng trailer ======
@@ -237,12 +318,16 @@ export default function MediaDetails() {
                         return;
                     }
 
-                    saveProgress(key, {
-                        position: cur,
-                        duration: dur,
-                        mediaType: 'MOVIE',
-                        updatedAt: Date.now(),
-                    });
+                    saveProgress(
+                        key,
+                        {
+                            position: cur,
+                            duration: dur,
+                            mediaType: 'MOVIE',
+                            updatedAt: Date.now(),
+                        },
+                        currentMedia?._id, // Truyền mediaId để update watch history
+                    );
                 } else if (type === 'TV_SERIES') {
                     const epId = currentEpisodeId ?? seasons?.[0]?.episodes?.[0]?.id;
                     if (!epId) return;
@@ -254,13 +339,17 @@ export default function MediaDetails() {
                         return;
                     }
 
-                    saveProgress(key, {
-                        position: cur,
-                        duration: dur,
-                        mediaType: 'TV_SERIES',
-                        episodeId: epId,
-                        updatedAt: Date.now(),
-                    });
+                    saveProgress(
+                        key,
+                        {
+                            position: cur,
+                            duration: dur,
+                            mediaType: 'TV_SERIES',
+                            episodeId: epId,
+                            updatedAt: Date.now(),
+                        },
+                        currentMedia?._id, // Truyền mediaId để update watch history
+                    );
                 }
             } catch {}
         }, 2000);
