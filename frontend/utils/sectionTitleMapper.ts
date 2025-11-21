@@ -20,6 +20,7 @@ export const getSectionTitle = (originalTitle: string, language: Language): stri
         'Worth the Hype': t.worthTheHype,
 
         'History': t.History,
+        'Search Results': t.searchResults,
     };
 
     return titleMap[originalTitle] || originalTitle;

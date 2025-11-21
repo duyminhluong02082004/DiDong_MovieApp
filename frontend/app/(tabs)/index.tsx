@@ -7,6 +7,7 @@ import { translations } from '@/utils/translations';
 import { Ionicons } from '@expo/vector-icons';
 import Feather from '@expo/vector-icons/Feather';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -20,6 +21,7 @@ import {
     ScrollView,
     StyleSheet,
     Text,
+    TextInput,
     View,
 } from 'react-native';
 import ChristmasDecoration from '../components/ChristmasDecoration';
@@ -37,6 +39,10 @@ export default function HomeScreen() {
     const [filterText, setFilterText] = useState<string>('All');
     const [selectedGenre, setSelectedGenre] = useState<string>('');
     const [showGenreModal, setShowGenreModal] = useState(false);
+    const [showSearchModal, setShowSearchModal] = useState(false);
+    const [searchQuery, setSearchQuery] = useState<string>('');
+    const [searchResults, setSearchResults] = useState<IMedia[]>([]);
+    const [searchHistory, setSearchHistory] = useState<string[]>([]);
 
     const [page, setPage] = useState<number>(1);
     const [limit, setLimit] = useState<number>(1000);
@@ -48,6 +54,7 @@ export default function HomeScreen() {
 
     useEffect(() => {
         checkAuth();
+        loadSearchHistory();
     }, []);
 
     // Force refresh history khi quay lại home screen
@@ -101,6 +108,108 @@ export default function HomeScreen() {
         setShowGenreModal(false);
     };
 
+    // Load search history from AsyncStorage
+    const loadSearchHistory = async () => {
+        try {
+            const history = await AsyncStorage.getItem('@search_history');
+            if (history) {
+                setSearchHistory(JSON.parse(history));
+            }
+        } catch (error) {
+            console.error('Error loading search history:', error);
+        }
+    };
+
+    // Save search to history
+    const saveSearchToHistory = async (query: string) => {
+        try {
+            const trimmedQuery = query.trim();
+            if (trimmedQuery === '') return;
+
+            // Remove duplicates and add to front
+            const newHistory = [trimmedQuery, ...searchHistory.filter((item) => item !== trimmedQuery)].slice(0, 10); // Keep max 10 items
+            setSearchHistory(newHistory);
+            await AsyncStorage.setItem('@search_history', JSON.stringify(newHistory));
+        } catch (error) {
+            console.error('Error saving search history:', error);
+        }
+    };
+
+    // Clear search history
+    const clearSearchHistory = async () => {
+        try {
+            setSearchHistory([]);
+            await AsyncStorage.removeItem('@search_history');
+        } catch (error) {
+            console.error('Error clearing search history:', error);
+        }
+    };
+
+    // Remove single history item
+    const removeHistoryItem = async (query: string) => {
+        try {
+            const newHistory = searchHistory.filter((item) => item !== query);
+            setSearchHistory(newHistory);
+            await AsyncStorage.setItem('@search_history', JSON.stringify(newHistory));
+        } catch (error) {
+            console.error('Error removing history item:', error);
+        }
+    };
+
+    const handleSearch = (query: string) => {
+        if (query.trim() === '') {
+            setSearchResults([]);
+            return;
+        }
+
+        const filtered = medias.filter((media) => media.title.toLowerCase().includes(query.toLowerCase()));
+        setSearchResults(filtered);
+
+        saveSearchToHistory(query);
+    };
+
+    // Handle text input change (no search yet)
+    const handleSearchInputChange = (text: string) => {
+        setSearchQuery(text);
+    };
+
+    // Execute search when user presses search button
+    const executeSearch = () => {
+        if (searchQuery.trim() !== '') {
+            handleSearch(searchQuery);
+        }
+    };
+
+    // Handle pressing Enter key
+    const handleSearchSubmit = () => {
+        executeSearch();
+    };
+
+    // Clear search input and results
+    const clearSearch = () => {
+        setSearchQuery('');
+        setSearchResults([]);
+    };
+
+    // Handle clicking on history item
+    const handleHistoryItemClick = (query: string) => {
+        setSearchQuery(query);
+        handleSearch(query);
+    };
+
+    const openSearchModal = () => {
+        setShowSearchModal(true);
+        setSearchQuery('');
+        setSearchResults([]);
+        loadSearchHistory();
+    };
+
+    const closeSearchModal = () => {
+        setShowSearchModal(false);
+        setSearchQuery('');
+        setSearchResults([]);
+    };
+
     const onRefresh = async () => {
         setRefreshing(true);
         try {
@@ -134,7 +243,9 @@ export default function HomeScreen() {
                         <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
                         <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" style={{ marginLeft: 6 }} />
                     </View>
-                    <Feather name="search" size={22} color="white" />
+                    <Pressable onPress={openSearchModal} style={styles.searchButton}>
+                        <Feather name="search" size={22} color="white" />
+                    </Pressable>
                 </View>
                 <Text style={styles.subtitle}>{t.discoverSubtitle}</Text>
 
@@ -214,6 +325,95 @@ export default function HomeScreen() {
                         </ScrollView>
                     </View>
                 </Pressable>
+            </Modal>
+
+            {/* Search Modal */}
+            <Modal visible={showSearchModal} transparent={true} animationType="slide" onRequestClose={closeSearchModal}>
+                <View style={styles.searchModalOverlay}>
+                    <View style={styles.searchModalContent}>
+                        <View style={styles.searchHeader}>
+                            <View style={styles.searchInputContainer}>
+                                <TextInput
+                                    style={styles.searchInput}
+                                    placeholder={t.searchDescription}
+                                    placeholderTextColor="#888"
+                                    value={searchQuery}
+                                    onChangeText={handleSearchInputChange}
+                                    onSubmitEditing={handleSearchSubmit}
+                                    returnKeyType="search"
+                                    autoFocus
+                                />
+                                {searchQuery.length > 0 && (
+                                    <Pressable onPress={clearSearch} style={styles.clearButton}>
+                                        <Ionicons name="close-circle" size={20} color="#888" />
+                                    </Pressable>
+                                )}
+                                <Pressable onPress={executeSearch} style={styles.searchButtonIcon}>
+                                    <Ionicons name="search" size={22} color="#e50914" />
+                                </Pressable>
+                            </View>
+                            <Pressable onPress={closeSearchModal} style={styles.cancelButton}>
+                                <Text style={styles.cancelText}>{t.cancel}</Text>
+                            </Pressable>
+                        </View>
+
+                        <ScrollView style={styles.searchResultsContainer}>
+                            {searchQuery.trim() === '' ? (
+                                <View style={styles.searchHistoryContainer}>
+                                    {searchHistory.length > 0 ? (
+                                        <>
+                                            <View style={styles.historyHeader}>
+                                                <Text style={styles.historyTitle}>{t.recentSearches}</Text>
+                                                <Pressable onPress={clearSearchHistory}>
+                                                    <Text style={styles.clearHistoryText}>{t.clearAll}</Text>
+                                                </Pressable>
+                                            </View>
+                                            {searchHistory.map((item, index) => (
+                                                <Pressable
+                                                    key={index}
+                                                    style={styles.historyItem}
+                                                    onPress={() => handleHistoryItemClick(item)}
+                                                >
+                                                    <Ionicons name="time-outline" size={20} color="#888" />
+                                                    <Text style={styles.historyItemText}>{item}</Text>
+                                                    <Pressable
+                                                        onPress={() => removeHistoryItem(item)}
+                                                        style={styles.removeHistoryButton}
+                                                    >
+                                                        <Ionicons name="close" size={18} color="#666" />
+                                                    </Pressable>
+                                                </Pressable>
+                                            ))}
+                                        </>
+                                    ) : (
+                                        <View style={styles.searchEmptyState}>
+                                            <Ionicons name="search" size={64} color="#444" />
+                                            <Text style={styles.searchEmptyTitle}>Search for movies and series</Text>
+                                            <Text style={styles.searchEmptySubtitle}>
+                                                Enter a title to find what you&apos;re looking for
+                                            </Text>
+                                        </View>
+                                    )}
+                                </View>
+                            ) : searchResults.length === 0 ? (
+                                <View style={styles.searchEmptyState}>
+                                    <Ionicons name="sad-outline" size={64} color="#444" />
+                                    <Text style={styles.searchEmptyTitle}>No results found</Text>
+                                    <Text style={styles.searchEmptySubtitle}>
+                                        Try searching with different keywords
+                                    </Text>
+                                </View>
+                            ) : (
+                                <View style={styles.searchResultsList}>
+                                    <Text style={styles.searchResultsCount}>
+                                        {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} found
+                                    </Text>
+                                    <SectionMediaList filterText="Search Results" mediaSections={searchResults} />
+                                </View>
+                            )}
+                        </ScrollView>
+                    </View>
+                </View>
             </Modal>
 
             <ScrollView
@@ -323,9 +523,20 @@ const styles = StyleSheet.create({
         opacity: 0.8,
     },
     searchButton: {
-        padding: 10,
+        padding: 8,
         borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 1 },
+                shadowOpacity: 0.2,
+                shadowRadius: 2,
+            },
+            android: {
+                elevation: 3,
+            },
+        }),
     },
 
     // ── Filter ───────────────────────────────────────────────────────
@@ -556,5 +767,135 @@ const styles = StyleSheet.create({
         color: '#ccc',
         fontSize: 16,
         marginTop: 16,
+    },
+
+    // ── Search Modal ────────────────────────────────────────────────
+    searchModalOverlay: {
+        flex: 1,
+        backgroundColor: '#0f0f23',
+    },
+    searchModalContent: {
+        flex: 1,
+        paddingTop: Platform.OS === 'ios' ? 50 : 20,
+    },
+    searchHeader: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        gap: 12,
+        backgroundColor: 'rgba(15, 15, 35, 0.95)',
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    searchInputContainer: {
+        flex: 1,
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        borderRadius: 25,
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        gap: 8,
+    },
+    searchIcon: {
+        marginRight: 4,
+    },
+    searchInput: {
+        flex: 1,
+        color: '#fff',
+        fontSize: 16,
+        paddingVertical: 0,
+    },
+    clearButton: {
+        padding: 4,
+    },
+    searchButtonIcon: {
+        padding: 4,
+        marginLeft: 4,
+    },
+    cancelButton: {
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+    },
+    cancelText: {
+        color: '#e50914',
+        fontSize: 16,
+        fontWeight: '600',
+    },
+    searchResultsContainer: {
+        flex: 1,
+    },
+    searchEmptyState: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 80,
+        paddingHorizontal: 40,
+    },
+    searchEmptyTitle: {
+        color: '#ccc',
+        fontSize: 20,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        marginTop: 20,
+        marginBottom: 8,
+    },
+    searchEmptySubtitle: {
+        color: '#888',
+        fontSize: 14,
+        textAlign: 'center',
+        lineHeight: 20,
+    },
+    searchResultsList: {
+        padding: 16,
+    },
+    searchResultsCount: {
+        color: '#ccc',
+        fontSize: 14,
+        marginBottom: 12,
+        paddingHorizontal: 4,
+    },
+
+    // ── Search History ──────────────────────────────────────────────
+    searchHistoryContainer: {
+        padding: 16,
+    },
+    historyHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 16,
+        paddingBottom: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    },
+    historyTitle: {
+        color: '#fff',
+        fontSize: 18,
+        fontWeight: 'bold',
+    },
+    clearHistoryText: {
+        color: '#e50914',
+        fontSize: 14,
+        fontWeight: '600',
+    },
+    historyItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 14,
+        paddingHorizontal: 12,
+        marginBottom: 8,
+        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+        borderRadius: 12,
+        gap: 12,
+    },
+    historyItemText: {
+        flex: 1,
+        color: '#ccc',
+        fontSize: 16,
+    },
+    removeHistoryButton: {
+        padding: 4,
     },
 });
