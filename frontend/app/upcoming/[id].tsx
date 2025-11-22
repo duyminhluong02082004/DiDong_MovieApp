@@ -1,14 +1,15 @@
 import MediaHeader from '@/app/components/media/MediaHeader';
+import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
 import { useNotificationStore } from '@/store/useNotificationStore';
 import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer } from 'expo-video';
 import React, { useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChristmasSnowfall from '../components/ChristmasSnowfall';
 
@@ -30,6 +31,7 @@ export default function UpcomingDetails() {
     const { language } = useLanguageStore();
     const { getMediaById, currentMedia } = useMediaStore();
     const { addNotification, removeNotification, hasNotification } = useNotificationStore();
+    const { user } = useAuthStore();
     const t = translations[language];
 
     const [showTrailer] = useState(true);
@@ -98,6 +100,25 @@ export default function UpcomingDetails() {
                     {/* Notification Button */}
                     <Pressable
                         onPress={() => {
+                            if (!user) {
+                                Alert.alert(
+                                    t.loginRequired || 'Login Required',
+                                    t.loginRequiredMessage ||
+                                        'Please log in to set notifications for upcoming content.',
+                                    [
+                                        {
+                                            text: t.cancel || 'Cancel',
+                                            style: 'cancel',
+                                        },
+                                        {
+                                            text: t.login || 'Login',
+                                            onPress: () => router.replace('/Screens/auth/Login'),
+                                        },
+                                    ],
+                                );
+                                return;
+                            }
+
                             const isNotified = hasNotification(String(id));
                             if (isNotified) {
                                 removeNotification(String(id));
@@ -121,10 +142,12 @@ export default function UpcomingDetails() {
                             size={24}
                             color={hasNotification(String(id)) ? '#FFD700' : '#87CEEB'}
                         />
-                        <Text style={[
-                            styles.notificationButtonText,
-                            hasNotification(String(id)) && styles.notificationButtonTextActive,
-                        ]}>
+                        <Text
+                            style={[
+                                styles.notificationButtonText,
+                                hasNotification(String(id)) && styles.notificationButtonTextActive,
+                            ]}
+                        >
                             {hasNotification(String(id)) ? t.notificationSet : t.setNotification}
                         </Text>
                         <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" style={{ opacity: 0.6 }} />
