@@ -91,6 +91,14 @@ export const translations = {
         clearAll: 'Clear All',
         cancel: 'Cancel',
         searchDescription: 'Search movies, series,...',
+
+        // Notifications
+        setNotification: 'Remind Me',
+        notificationSet: 'Notification Set',
+        movieNotifications: 'Movie Notifications',
+        noNotifications: 'No notifications yet',
+        noNotificationsDesc: 'Set notifications for movies you are interested in the "New & Hot" tab',
+        added: 'Added',
     },
     vi: {
         // Tab Navigation
@@ -183,5 +191,13 @@ export const translations = {
         clearAll: 'Xóa tất cả',
         cancel: 'Hủy bỏ',
         searchDescription: 'Tìm kiếm phim, series,...',
+
+        // Notifications
+        setNotification: 'Nhắc nhở tôi',
+        notificationSet: 'Đã đặt nhắc nhở',
+        movieNotifications: 'Thông báo phim',
+        noNotifications: 'Chưa có thông báo nào',
+        noNotificationsDesc: 'Đặt thông báo cho các phim bạn quan tâm trong tab "New & Hot"',
+        added: 'Đã thêm',
     },
 };

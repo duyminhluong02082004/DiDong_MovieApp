@@ -1,13 +1,14 @@
 import MediaHeader from '@/app/components/media/MediaHeader';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
+import { useNotificationStore } from '@/store/useNotificationStore';
 import { getMediaTranslation } from '@/utils/mediaTranslationHelpers';
 import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer } from 'expo-video';
 import React, { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChristmasSnowfall from '../components/ChristmasSnowfall';
 
@@ -28,6 +29,7 @@ export default function UpcomingDetails() {
     const { id } = useLocalSearchParams();
     const { language } = useLanguageStore();
     const { getMediaById, currentMedia } = useMediaStore();
+    const { addNotification, removeNotification, hasNotification } = useNotificationStore();
     const t = translations[language];
 
     const [showTrailer] = useState(true);
@@ -92,6 +94,41 @@ export default function UpcomingDetails() {
                             <MaterialCommunityIcons name="gift" size={12} color="#c41e3a" />
                         </View>
                     </View>
+
+                    {/* Notification Button */}
+                    <Pressable
+                        onPress={() => {
+                            const isNotified = hasNotification(String(id));
+                            if (isNotified) {
+                                removeNotification(String(id));
+                            } else {
+                                addNotification({
+                                    id: String(id),
+                                    title: title || '',
+                                    posterUrl: thumbnail || '',
+                                    releaseDate: releaseDate,
+                                    addedAt: Date.now(),
+                                });
+                            }
+                        }}
+                        style={[
+                            styles.notificationButton,
+                            hasNotification(String(id)) && styles.notificationButtonActive,
+                        ]}
+                    >
+                        <MaterialCommunityIcons
+                            name={hasNotification(String(id)) ? 'bell-ring' : 'bell-outline'}
+                            size={24}
+                            color={hasNotification(String(id)) ? '#FFD700' : '#87CEEB'}
+                        />
+                        <Text style={[
+                            styles.notificationButtonText,
+                            hasNotification(String(id)) && styles.notificationButtonTextActive,
+                        ]}>
+                            {hasNotification(String(id)) ? t.notificationSet : t.setNotification}
+                        </Text>
+                        <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" style={{ opacity: 0.6 }} />
+                    </Pressable>
 
                     {/* Category Badge */}
                     {category && (
@@ -367,5 +404,42 @@ const styles = StyleSheet.create({
         fontStyle: 'italic',
         fontSize: 13,
         lineHeight: 20,
+    },
+    notificationButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: 'rgba(135, 206, 235, 0.15)',
+        paddingVertical: 14,
+        paddingHorizontal: 20,
+        borderRadius: 12,
+        gap: 10,
+        marginBottom: 20,
+        borderWidth: 2,
+        borderColor: 'rgba(135, 206, 235, 0.4)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#87CEEB',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.5,
+                shadowRadius: 6,
+            },
+            android: {
+                elevation: 5,
+            },
+        }),
+    },
+    notificationButtonActive: {
+        backgroundColor: 'rgba(255, 215, 0, 0.2)',
+        borderColor: 'rgba(255, 215, 0, 0.7)',
+    },
+    notificationButtonText: {
+        color: '#87CEEB',
+        fontSize: 16,
+        fontWeight: '700',
+        letterSpacing: 0.5,
+    },
+    notificationButtonTextActive: {
+        color: '#FFD700',
     },
 });
