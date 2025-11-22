@@ -4,6 +4,7 @@ import { IUser } from '@/types/backend';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { usePlaybackStore } from './usePlaybackStore';
+import { useNotificationStore } from './useNotificationStore';
 
 interface AuthState {
     user: IUser | null;
@@ -65,6 +66,10 @@ export const useAuthStore = create<AuthState>((set) => ({
             await AsyncStorage.setItem('token', data.data?.token || '');
 
             set({ user: data.data?.user, token: data.data?.token, isLoading: false });
+            
+            // ✅ Fetch notifications after login
+            await useNotificationStore.getState().fetchNotifications();
+            
             return { success: true, message: data.message };
         } catch (error: any) {
             set({ isLoading: false });
@@ -77,6 +82,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     logout: async () => {
         // ✅ Set user null - sẽ tự động clear progress
         usePlaybackStore.getState().setCurrentUser(null);
+        
+        // ✅ Clear notifications when logout
+        useNotificationStore.setState({ notifications: [] });
         
         await AsyncStorage.removeItem('user');
         await AsyncStorage.removeItem('token');
@@ -92,12 +100,17 @@ export const useAuthStore = create<AuthState>((set) => ({
                 // ✅ Set current user khi check auth thành công
                 usePlaybackStore.getState().setCurrentUser(data.data?.user?.id || null);
                 set({ user: data.data?.user, token: data.data?.token, isLoading: false });
+                
+                // ✅ Fetch notifications after successful auth check
+                await useNotificationStore.getState().fetchNotifications();
             } else {
                 usePlaybackStore.getState().setCurrentUser(null);
+                useNotificationStore.setState({ notifications: [] });
                 set({ user: null, token: null, isLoading: false });
             }
         } catch (error: any) {
             usePlaybackStore.getState().setCurrentUser(null);
+            useNotificationStore.setState({ notifications: [] });
             set({ user: null, token: null, isLoading: false });
         }
     },

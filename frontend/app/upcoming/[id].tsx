@@ -99,7 +99,7 @@ export default function UpcomingDetails() {
 
                     {/* Notification Button */}
                     <Pressable
-                        onPress={() => {
+                        onPress={async () => {
                             if (!user) {
                                 Alert.alert(
                                     t.loginRequired || 'Login Required',
@@ -119,17 +119,21 @@ export default function UpcomingDetails() {
                                 return;
                             }
 
-                            const isNotified = hasNotification(String(id));
-                            if (isNotified) {
-                                removeNotification(String(id));
-                            } else {
-                                addNotification({
-                                    id: String(id),
-                                    title: title || '',
-                                    posterUrl: thumbnail || '',
-                                    releaseDate: releaseDate,
-                                    addedAt: Date.now(),
-                                });
+                            try {
+                                const isNotified = hasNotification(String(id));
+                                if (isNotified) {
+                                    await removeNotification(String(id));
+                                } else {
+                                    await addNotification(String(id), {
+                                        id: String(id),
+                                        title: title || '',
+                                        posterUrl: thumbnail || '',
+                                        releaseDate: releaseDate,
+                                        addedAt: Date.now(),
+                                    });
+                                }
+                            } catch (error: any) {
+                                Alert.alert('Error', error.response?.data?.message || 'Failed to update notification');
                             }
                         }}
                         style={[

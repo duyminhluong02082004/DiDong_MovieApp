@@ -279,6 +279,7 @@ export default function MediaDetails() {
     const saveProgress = usePlaybackStore((s) => s.setProgress);
     const getProgress = usePlaybackStore((s) => s.getProgressByKey);
     const removeProgress = usePlaybackStore((s) => s.removeProgress);
+    const getLastWatchedEpisode = usePlaybackStore((s) => s.getLastWatchedEpisode);
 
     // Episode hiện tại (với series)
     const [currentEpisodeId, setCurrentEpisodeId] = useState<string | undefined>(undefined);
@@ -493,16 +494,33 @@ export default function MediaDetails() {
                     setIsSwitching(false);
                 }
             } else if (type === 'TV_SERIES') {
-                // Ấn nút "Play" khi đang ở series: play tập đầu của season đang chọn (lấy từ ref để không làm callback re-create)
-                const firstEp = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
-                if (firstEp) {
+                // ✅ Ấn nút "Play" cho series: tìm tập đã xem gần nhất, nếu không có thì play tập đầu
+                const lastWatchedEpisodeId = getLastWatchedEpisode(currentMedia?._id || '');
+                let episodeToPlay = seasonEpisodes?.[0] ?? seasons?.[0]?.episodes?.[0];
+                
+                // Tìm episode đã xem trong tất cả seasons
+                if (lastWatchedEpisodeId) {
+                    for (const season of seasons || []) {
+                        const foundEpisode = season.episodes?.find(ep => ep._id === lastWatchedEpisodeId);
+                        if (foundEpisode) {
+                            episodeToPlay = foundEpisode;
+                            // Cập nhật selected season để UI hiển thị đúng
+                            if (season.seasonName !== selectedSeason) {
+                                setSelectedSeason(season.seasonName);
+                            }
+                            break;
+                        }
+                    }
+                }
+                
+                if (episodeToPlay) {
                     setIsSwitching(true);
-                    setCurrentEpisodeId(firstEp._id);
-                    setCurrentSubtitleUrl(firstEp.subtitle);
+                    setCurrentEpisodeId(episodeToPlay._id);
+                    setCurrentSubtitleUrl(episodeToPlay.subtitle);
                     hasResumedRef.current = ''; // Reset resume flag trước khi switch
-                    currentPlayerUrlRef.current = firstEp.videoUrl; // ✅ Track URL mới
+                    currentPlayerUrlRef.current = episodeToPlay.videoUrl; // ✅ Track URL mới
                     try {
-                        await mediaPlayer.replaceAsync(firstEp.videoUrl);
+                        await mediaPlayer.replaceAsync(episodeToPlay.videoUrl);
                     } finally {
                         setIsSwitching(false);
                     }
@@ -519,7 +537,7 @@ export default function MediaDetails() {
             setIsFullscreen(true);
             mediaPlayer.play();
         },
-        [trailerPlayer, mediaPlayer, type, isSwitching, seasonEpisodes, seasons, episode?.videoUrl],
+        [trailerPlayer, mediaPlayer, type, isSwitching, seasonEpisodes, seasons, episode?.videoUrl, getLastWatchedEpisode, currentMedia?._id, selectedSeason],
     );
 
     // ==== FlatList ref + scroll về đầu khi đổi season (không remount list) ====
