@@ -1,20 +1,36 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform, Pressable, Text } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-const ChristmasDecoration = () => {
-    return (
-        <View style={styles.container} pointerEvents="none">
-            {/* Top Left Corner */}
-            <View style={styles.topLeft}>
-                <MaterialCommunityIcons name="tree" size={24} color="#2d7a2d" />
-                <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" style={styles.snowflakeIcon} />
-            </View>
+interface ChristmasDecorationProps {
+    onBellPress?: () => void;
+    bellBadgeCount?: number;
+}
 
-            {/* Top Right Corner */}
+const ChristmasDecoration: React.FC<ChristmasDecorationProps> = ({ onBellPress, bellBadgeCount = 0 }) => {
+    return (
+        <View style={styles.container} pointerEvents="box-none">
+            {/* Top Right Corner - Bell có thể click */}
             <View style={styles.topRight}>
-                <MaterialCommunityIcons name="bell" size={20} color="#FFD700" />
-                <MaterialCommunityIcons name="gift" size={18} color="#c41e3a" style={styles.giftIcon} />
+                <Pressable 
+                    onPress={onBellPress}
+                    style={styles.bellContainer}
+                    pointerEvents={onBellPress ? 'auto' : 'none'}
+                >
+                    <MaterialCommunityIcons 
+                        name={bellBadgeCount > 0 ? "bell-ring" : "bell"} 
+                        size={28} 
+                        color="#FFD700" 
+                    />
+                    {bellBadgeCount > 0 && (
+                        <View style={styles.badge}>
+                            <Text style={styles.badgeText}>
+                                {bellBadgeCount > 99 ? '99+' : bellBadgeCount}
+                            </Text>
+                        </View>
+                    )}
+                </Pressable>
+                <MaterialCommunityIcons name="gift" size={22} color="#c41e3a" style={styles.giftIcon} />
             </View>
         </View>
     );
@@ -25,29 +41,42 @@ const styles = StyleSheet.create({
         ...StyleSheet.absoluteFillObject,
         zIndex: 1000,
     },
-    topLeft: {
-        position: 'absolute',
-        top: 10,
-        left: 40,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5,
-        opacity: 0.6,
-    },
     topRight: {
         position: 'absolute',
-        top: 10,
-        right: 40,
+        top: Platform.OS === 'ios' ? 31 : 27,
+        right: 55,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 5,
-        opacity: 0.6,
-    },
-    snowflakeIcon: {
-        marginLeft: -5,
+        opacity: 0.8,
     },
     giftIcon: {
         marginLeft: 3,
+    },
+    bellContainer: {
+        position: 'relative',
+    },
+    badge: {
+        position: 'absolute',
+        top: -5,
+        right: -5,
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        backgroundColor: '#c41e3a',
+        borderWidth: 1.5,
+        borderColor: '#FFD700',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 4,
+    },
+    badgeText: {
+        color: '#fff',
+        fontSize: 10,
+        fontWeight: 'bold',
+    },
+    badgeSnowflake: {
+        opacity: 0.6,
     },
 });
 

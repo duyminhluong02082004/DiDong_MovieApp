@@ -3,6 +3,7 @@ import { callUpdateUser } from '@/api/user.api';
 import { IUser } from '@/types/backend';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
+import { usePlaybackStore } from './usePlaybackStore';
 
 interface AuthState {
     user: IUser | null;
@@ -33,6 +34,9 @@ export const useAuthStore = create<AuthState>((set) => ({
             const response = await callRegister(username, email, password);
             const data = response.data;
 
+            // ✅ Set current user - sẽ tự động clear progress nếu khác user cũ
+            usePlaybackStore.getState().setCurrentUser(data.data?.user?.id || null);
+
             await AsyncStorage.setItem('user', JSON.stringify(data.data?.user));
             await AsyncStorage.setItem('token', data.data?.token || '');
 
@@ -54,6 +58,9 @@ export const useAuthStore = create<AuthState>((set) => ({
             const response = await callLogin(email, password);
             const data = response.data;
 
+            // ✅ Set current user - sẽ tự động clear progress nếu khác user cũ
+            usePlaybackStore.getState().setCurrentUser(data.data?.user?.id || null);
+
             await AsyncStorage.setItem('user', JSON.stringify(data.data?.user));
             await AsyncStorage.setItem('token', data.data?.token || '');
 
@@ -68,6 +75,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     logout: async () => {
+        // ✅ Set user null - sẽ tự động clear progress
+        usePlaybackStore.getState().setCurrentUser(null);
+        
         await AsyncStorage.removeItem('user');
         await AsyncStorage.removeItem('token');
         set({ user: null, token: null });
@@ -79,11 +89,15 @@ export const useAuthStore = create<AuthState>((set) => ({
             const data = response.data;
 
             if (data) {
+                // ✅ Set current user khi check auth thành công
+                usePlaybackStore.getState().setCurrentUser(data.data?.user?.id || null);
                 set({ user: data.data?.user, token: data.data?.token, isLoading: false });
             } else {
+                usePlaybackStore.getState().setCurrentUser(null);
                 set({ user: null, token: null, isLoading: false });
             }
         } catch (error: any) {
+            usePlaybackStore.getState().setCurrentUser(null);
             set({ user: null, token: null, isLoading: false });
         }
     },

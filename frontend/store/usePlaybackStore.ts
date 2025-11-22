@@ -15,8 +15,11 @@ export type Progress = {
 
 type State = {
     progressMap: Record<string, Progress>; // key: movie:<id> | episode:<showId>:<episodeId>
+    currentUserId: string | null; // ✅ Track user hiện tại
     setProgress: (key: string, data: Progress, mediaId?: string) => void;
     removeProgress: (key: string) => void;
+    clearAllProgress: () => void; // ✅ Clear tất cả tiến trình
+    setCurrentUser: (userId: string | null) => void; // ✅ Set user và clear progress nếu khác
 
     // Helpers:
     getProgressByKey: (key: string) => Progress | undefined;
@@ -61,7 +64,25 @@ export const usePlaybackStore = create<State>()(
     persist(
         (set, get) => ({
             progressMap: {},
+            currentUserId: null,
             lastHistoryUpdate: 0,
+
+            setCurrentUser: (userId) => {
+                const currentId = get().currentUserId;
+                
+                // Nếu user khác với user hiện tại, clear progress
+                if (currentId && userId && currentId !== userId) {
+                    console.log('🔄 User changed from', currentId, 'to', userId, '- clearing progress');
+                    set({ progressMap: {}, currentUserId: userId, lastHistoryUpdate: Date.now() });
+                } else if (!userId) {
+                    // Logout - clear progress
+                    console.log('👋 User logged out - clearing progress');
+                    set({ progressMap: {}, currentUserId: null, lastHistoryUpdate: Date.now() });
+                } else {
+                    // Same user hoặc lần đầu set
+                    set({ currentUserId: userId });
+                }
+            },
 
             setProgress: (key, data, mediaId) => {
                 set((s) => ({
@@ -85,6 +106,11 @@ export const usePlaybackStore = create<State>()(
                     const { [key]: _removed, ...rest } = s.progressMap;
                     return { progressMap: rest };
                 }),
+
+            clearAllProgress: () => {
+                console.log('🧹 Clearing all playback progress');
+                set({ progressMap: {}, lastHistoryUpdate: Date.now() });
+            },
 
             getProgressByKey: (key) => get().progressMap[key],
 

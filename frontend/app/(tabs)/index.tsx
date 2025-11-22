@@ -1,6 +1,7 @@
 import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
+import { useNotificationStore } from '@/store/useNotificationStore';
 import { IMedia } from '@/types/backend';
 import { getAllGenres, getGenreTranslation } from '@/utils/categoryMapper';
 import { translations } from '@/utils/translations';
@@ -28,12 +29,14 @@ import ChristmasDecoration from '../components/ChristmasDecoration';
 import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import ContinueWatchingList from '../components/ContinueWatchingList';
 import SectionMediaList from '../components/SectionMediaList';
+import NotificationModal from '../components/NotificationModal';
 import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
     const { user, checkAuth } = useAuthStore();
     const { language } = useLanguageStore();
+    const { notifications } = useNotificationStore();
     const t = translations[language];
     const genresList = getAllGenres(language);
 
@@ -41,6 +44,7 @@ export default function HomeScreen() {
     const [selectedGenre, setSelectedGenre] = useState<string>('');
     const [showGenreModal, setShowGenreModal] = useState(false);
     const [showSearchModal, setShowSearchModal] = useState(false);
+    const [showNotificationModal, setShowNotificationModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [searchResults, setSearchResults] = useState<IMedia[]>([]);
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
@@ -244,7 +248,10 @@ export default function HomeScreen() {
         <SafeAreaView style={{ flex: 1 }}>
             {/* Christmas Effects */}
             <ChristmasSnowfall />
-            <ChristmasDecoration />
+            <ChristmasDecoration 
+                onBellPress={() => setShowNotificationModal(true)}
+                bellBadgeCount={notifications.length}
+            />
 
             {/* Header */}
             <View style={styles.header}>
@@ -498,6 +505,12 @@ export default function HomeScreen() {
                     </>
                 )}
             </ScrollView>
+
+            {/* Notification Modal */}
+            <NotificationModal 
+                visible={showNotificationModal} 
+                onClose={() => setShowNotificationModal(false)} 
+            />
         </SafeAreaView>
     );
 }
@@ -556,9 +569,11 @@ const styles = StyleSheet.create({
         opacity: 0.8,
     },
     searchButton: {
-        padding: 8,
+        padding: 10,
         borderRadius: 20,
         backgroundColor: 'rgba(255, 255, 255, 0.1)',
+        alignItems: 'center',
+        justifyContent: 'center',
         ...Platform.select({
             ios: {
                 shadowColor: '#000',
