@@ -23,6 +23,13 @@ export default function MediaListItem({ mediaItem, showProgress = false }: Media
             <Pressable style={localStyles.posterWrap}>
                 <Image source={{ uri: mediaItem.image }} style={localStyles.poster} resizeMode="cover" />
 
+                {/* Title */}
+                <View style={localStyles.titleContainer}>
+                    <Text style={localStyles.title} numberOfLines={2}>
+                        {mediaItem.title}
+                    </Text>
+                </View>
+
                 {/* Badge: Series / Movie */}
                 {mediaItem.type && (
                     <View style={localStyles.badge}>
@@ -66,6 +73,27 @@ const localStyles = StyleSheet.create({
     poster: {
         width: '100%',
         height: '100%',
+    },
+    titleContainer: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
+        paddingHorizontal: 8,
+        paddingVertical: 6,
+        borderTopLeftRadius: 10,
+        borderTopRightRadius: 10,
+    },
+    title: {
+        color: '#FFD700',
+        fontSize: 11,
+        fontWeight: '700',
+        textAlign: 'center',
+        letterSpacing: 0.3,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     badge: {
         position: 'absolute',
