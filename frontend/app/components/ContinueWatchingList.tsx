@@ -146,6 +146,13 @@ export default function ContinueWatchingList({ refresh }: ContinueWatchingListPr
                             <Pressable style={styles.posterWrap}>
                                 <Image source={{ uri: item.thumbnail }} style={styles.poster} resizeMode="cover" />
 
+                                {/* Title */}
+                                <View style={styles.titleContainer}>
+                                    <Text style={styles.title} numberOfLines={2}>
+                                        {item.title}
+                                    </Text>
+                                </View>
+
                                 {/* Badge: Movie / Series */}
                                 <View style={styles.badge}>
                                     <Text style={styles.badgeText}>
@@ -238,6 +245,27 @@ const styles = StyleSheet.create({
     poster: {
         width: '100%',
         height: '100%',
+    },
+    titleContainer: {
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
+        paddingHorizontal: 8,
+        paddingVertical: 6,
+        borderTopLeftRadius: 10,
+        borderTopRightRadius: 10,
+    },
+    title: {
+        color: '#FFD700',
+        fontSize: 11,
+        fontWeight: '700',
+        textAlign: 'center',
+        letterSpacing: 0.3,
+        textShadowColor: 'rgba(255, 215, 0, 0.6)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 2,
     },
     badge: {
         position: 'absolute',

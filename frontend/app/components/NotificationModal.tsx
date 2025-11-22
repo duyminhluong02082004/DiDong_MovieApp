@@ -1,20 +1,10 @@
-import React from 'react';
-import {
-    View,
-    Text,
-    Modal,
-    StyleSheet,
-    TouchableOpacity,
-    FlatList,
-    Image,
-    Dimensions,
-    Platform,
-} from 'react-native';
-import { MaterialCommunityIcons, Ionicons } from '@expo/vector-icons';
-import { useNotificationStore } from '../../store/useNotificationStore';
-import { useLanguageStore } from '../../store/useLanguageStore';
-import { translations } from '../../utils/translations';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import React from 'react';
+import { Dimensions, FlatList, Image, Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useLanguageStore } from '../../store/useLanguageStore';
+import { useNotificationStore } from '../../store/useNotificationStore';
+import { translations } from '../../utils/translations';
 
 interface NotificationModalProps {
     visible: boolean;
@@ -31,35 +21,40 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
 
     const handleMediaPress = (mediaId: string) => {
         onClose();
-        router.push(`/mediaDetails/${mediaId}`);
+        router.push(`/upcoming/${mediaId}`);
     };
 
     const formatDate = (timestamp: number) => {
         const date = new Date(timestamp);
         const now = new Date();
-        const diffTime = Math.abs(now.getTime() - date.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        
+        const diffTime = now.getTime() - date.getTime();
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
         if (language === 'vi') {
             if (diffDays === 0) return 'Hôm nay';
             if (diffDays === 1) return 'Hôm qua';
-            if (diffDays < 7) return `${diffDays} ngày trước`;
+            if (diffDays > 1 && diffDays < 7) return `${diffDays} ngày trước`;
+            if (diffDays >= 7) {
+                const weeks = Math.floor(diffDays / 7);
+                if (weeks === 1) return '1 tuần trước';
+                if (weeks < 4) return `${weeks} tuần trước`;
+            }
             return date.toLocaleDateString('vi-VN');
         } else {
             if (diffDays === 0) return 'Today';
             if (diffDays === 1) return 'Yesterday';
-            if (diffDays < 7) return `${diffDays} days ago`;
+            if (diffDays > 1 && diffDays < 7) return `${diffDays} days ago`;
+            if (diffDays >= 7) {
+                const weeks = Math.floor(diffDays / 7);
+                if (weeks === 1) return '1 week ago';
+                if (weeks < 4) return `${weeks} weeks ago`;
+            }
             return date.toLocaleDateString('en-US');
         }
     };
 
     return (
-        <Modal
-            visible={visible}
-            animationType="slide"
-            transparent={true}
-            onRequestClose={onClose}
-        >
+        <Modal visible={visible} animationType="slide" transparent={true} onRequestClose={onClose}>
             <View style={styles.modalOverlay}>
                 <View style={styles.modalContent}>
                     {/* Header */}
@@ -76,8 +71,18 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
                     {/* Decorative snowflakes */}
                     <View style={styles.decorativeTop}>
                         <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" style={{ opacity: 0.6 }} />
-                        <MaterialCommunityIcons name="snowflake" size={16} color="#B0E0E6" style={{ opacity: 0.4, marginLeft: 10 }} />
-                        <MaterialCommunityIcons name="snowflake" size={18} color="#87CEEB" style={{ opacity: 0.5, marginLeft: 10 }} />
+                        <MaterialCommunityIcons
+                            name="snowflake"
+                            size={16}
+                            color="#B0E0E6"
+                            style={{ opacity: 0.4, marginLeft: 10 }}
+                        />
+                        <MaterialCommunityIcons
+                            name="snowflake"
+                            size={18}
+                            color="#87CEEB"
+                            style={{ opacity: 0.5, marginLeft: 10 }}
+                        />
                     </View>
 
                     {/* Content */}
@@ -85,11 +90,14 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
                         <View style={styles.emptyContainer}>
                             <MaterialCommunityIcons name="bell-off-outline" size={80} color="#555" />
                             <Text style={styles.emptyText}>{t.noNotifications}</Text>
-                            <Text style={styles.emptySubtext}>
-                                {t.noNotificationsDesc}
-                            </Text>
+                            <Text style={styles.emptySubtext}>{t.noNotificationsDesc}</Text>
                             <View style={styles.winterDecoration}>
-                                <MaterialCommunityIcons name="snowflake" size={24} color="#87CEEB" style={{ opacity: 0.3 }} />
+                                <MaterialCommunityIcons
+                                    name="snowflake"
+                                    size={24}
+                                    color="#87CEEB"
+                                    style={{ opacity: 0.3 }}
+                                />
                             </View>
                         </View>
                     ) : (
@@ -104,11 +112,7 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
                                     onPress={() => handleMediaPress(item.id)}
                                     activeOpacity={0.8}
                                 >
-                                    <Image
-                                        source={{ uri: item.posterUrl }}
-                                        style={styles.poster}
-                                        resizeMode="cover"
-                                    />
+                                    <Image source={{ uri: item.posterUrl }} style={styles.poster} resizeMode="cover" />
                                     <View style={styles.itemContent}>
                                         <View style={styles.itemTextContainer}>
                                             <Text style={styles.itemTitle} numberOfLines={2}>
@@ -119,8 +123,8 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
                                             </Text>
                                             {item.releaseDate && (
                                                 <Text style={styles.itemRelease}>
-                                                    <MaterialCommunityIcons name="calendar" size={14} color="#FFD700" />
-                                                    {' '}{item.releaseDate}
+                                                    <MaterialCommunityIcons name="calendar" size={14} color="#FFD700" />{' '}
+                                                    {item.releaseDate}
                                                 </Text>
                                             )}
                                         </View>
@@ -132,10 +136,15 @@ const NotificationModal: React.FC<NotificationModalProps> = ({ visible, onClose 
                                             <Ionicons name="close-circle" size={28} color="#ff4444" />
                                         </TouchableOpacity>
                                     </View>
-                                    
+
                                     {/* Winter effect on items */}
                                     <View style={styles.itemSnowflake}>
-                                        <MaterialCommunityIcons name="snowflake" size={12} color="#87CEEB" style={{ opacity: 0.2 }} />
+                                        <MaterialCommunityIcons
+                                            name="snowflake"
+                                            size={12}
+                                            color="#87CEEB"
+                                            style={{ opacity: 0.2 }}
+                                        />
                                     </View>
                                 </TouchableOpacity>
                             )}

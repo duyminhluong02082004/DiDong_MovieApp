@@ -28,9 +28,8 @@ import {
 import ChristmasDecoration from '../components/ChristmasDecoration';
 import ChristmasSnowfall from '../components/ChristmasSnowfall';
 import ContinueWatchingList from '../components/ContinueWatchingList';
-import SectionMediaList from '../components/SectionMediaList';
 import NotificationModal from '../components/NotificationModal';
-import { get } from 'react-native/Libraries/TurboModule/TurboModuleRegistry';
+import SectionMediaList from '../components/SectionMediaList';
 
 export default function HomeScreen() {
     const { medias, getAllMedia, isLoading } = useMediaStore();
@@ -248,7 +247,7 @@ export default function HomeScreen() {
         <SafeAreaView style={{ flex: 1 }}>
             {/* Christmas Effects */}
             <ChristmasSnowfall />
-            <ChristmasDecoration 
+            <ChristmasDecoration
                 onBellPress={() => setShowNotificationModal(true)}
                 bellBadgeCount={notifications.length}
             />
@@ -507,10 +506,7 @@ export default function HomeScreen() {
             </ScrollView>
 
             {/* Notification Modal */}
-            <NotificationModal 
-                visible={showNotificationModal} 
-                onClose={() => setShowNotificationModal(false)} 
-            />
+            <NotificationModal visible={showNotificationModal} onClose={() => setShowNotificationModal(false)} />
         </SafeAreaView>
     );
 }

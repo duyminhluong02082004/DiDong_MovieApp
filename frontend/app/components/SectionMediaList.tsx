@@ -22,6 +22,7 @@ const normalize = (arr: any[]) =>
         image: String(it?.thumbnail ?? ''),
         type: it?.type === 'TV_SERIES' ? 'TV_SERIES' : 'MOVIE',
         genres: it?.genres || [],
+        title: String(it?.title ?? ''),
     }));
 
 const SectionMediaList: React.FC<SectionMediaListProps> = ({ filterText, mediaSections, selectedGenre }) => {
