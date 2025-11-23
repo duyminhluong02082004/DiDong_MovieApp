@@ -88,7 +88,7 @@ export default function FormSignIn() {
                     <Ionicons name="arrow-forward" size={20} color="white" />
                 </Pressable>
 
-                <Pressable style={styles.forgotButton}>
+                <Pressable style={styles.forgotButton} onPress={() => router.push('/Screens/auth/ForgotPassword')}>
                     <Text style={styles.forgotText}>{t.forgotPassword}</Text>
                 </Pressable>
 

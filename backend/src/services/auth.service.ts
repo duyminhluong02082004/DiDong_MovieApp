@@ -56,4 +56,24 @@ const login = async (userData: any) => {
     }
 };
 
-export { register, login };
+const resetPassword = async (resetData: any) => {
+    const { email, newPassword } = resetData;
+    try {
+        const user = await User.findOne({ email });
+        if (!user) {
+            throw Object.assign(new Error('User with given email does not exist'), { statusCode: 400 });
+        }
+
+        // Cập nhật password mới
+        user.password = newPassword;
+        await user.save();
+
+        return {
+            message: 'Password reset successfully',
+        };
+    } catch (error) {
+        throw error;
+    }
+};
+
+export { register, login, resetPassword };

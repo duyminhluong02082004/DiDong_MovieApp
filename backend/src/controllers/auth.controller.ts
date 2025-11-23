@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { registerSchema, loginSchema } from '../validations/auth.validation';
-import { register as registerUser, login as loginUser } from '../services/auth.service';
+import { register as registerUser, login as loginUser, resetPassword as resetUserPassword } from '../services/auth.service';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
 
 const register = async (req: Request, res: Response, next: NextFunction) => {
@@ -65,4 +65,27 @@ const checkAuth = async (req: AuthenticatedRequest, res: Response, next: NextFun
     }
 };
 
-export { register, login, checkAuth };
+const resetPassword = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+        const { email, newPassword, confirmPassword } = req.body;
+        
+        if (!email || !newPassword || !confirmPassword) {
+            throw Object.assign(new Error('All fields are required'), { statusCode: 400 });
+        }
+
+        if (newPassword !== confirmPassword) {
+            throw Object.assign(new Error('Passwords do not match'), { statusCode: 400 });
+        }
+
+        if (newPassword.length < 6) {
+            throw Object.assign(new Error('Password must be at least 6 characters'), { statusCode: 400 });
+        }
+
+        const { message } = await resetUserPassword({ email, newPassword });
+        res.status(200).json({ message });
+    } catch (error) {
+        next(error);
+    }
+};
+
+export { register, login, checkAuth, resetPassword };

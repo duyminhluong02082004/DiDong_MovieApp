@@ -8,7 +8,10 @@ const updateUser = async (req: Request, res: Response, next: NextFunction) => {
         if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { updatedUser } = await update(req);
-        res.status(200).json({ user: updatedUser });
+        res.status(200).json({ 
+            data: updatedUser,
+            message: 'Profile updated successfully' 
+        });
     } catch (error) {
         next(error);
     }

@@ -9,12 +9,19 @@ const update = async (req: any) => {
     try {
         if (req.body.username) user.username = req.body.username;
         if (req.body.email) user.email = req.body.email;
+        
+        // Chỉ upload image khi có file mới
         if (req.file?.image?.[0]) {
             user.profileImage = await uploadToCloudinary(req.file.image[0], 'image');
         }
 
         await user.save();
-        return { updatedUser: user };
+        
+        // Trả về user object không có password
+        const userObject = user.toObject();
+        delete userObject.password;
+        
+        return { updatedUser: userObject };
     } catch (error) {
         throw error;
     }
