@@ -329,6 +329,7 @@ const getUpcomingMedia = async (query: any) => {
 
     const medias = await Media.find(filter)
         .populate('uploadedBy', 'username email')
+        .populate({ path: 'episode' })
         .sort({ releaseDate: 1 })
         .skip(skip)
         .limit(limit);
