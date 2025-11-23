@@ -9,6 +9,7 @@ import seasonRoute from './routes/season.route';
 import userRoute from './routes/user.route';
 import mediaCommentRoute from './routes/mediaComment.route';
 import mediaLikeRoute from './routes/mediaLike.route';
+import notificationRoute from './routes/notification.route';
 import cors from 'cors';
 import { formatResponse } from './middlewares/formatResponse.middleware';
 import { errorHandler } from './middlewares/error.middleware';
@@ -27,6 +28,7 @@ app.use('/api/seasons', seasonRoute);
 app.use('/api/episodes', episodeRoute);
 app.use('/api/media-comments', mediaCommentRoute);
 app.use('/api/media-likes', mediaLikeRoute);
+app.use('/api/notifications', notificationRoute);
 
 app.use(errorHandler);
 

@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react';
 import {
     ActivityIndicator,
     Dimensions,
+    Image,
     Modal,
     Platform,
     Pressable,
@@ -46,6 +47,7 @@ export default function HomeScreen() {
     const [showNotificationModal, setShowNotificationModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState<string>('');
     const [searchResults, setSearchResults] = useState<IMedia[]>([]);
+    const [searchSuggestions, setSearchSuggestions] = useState<IMedia[]>([]);
     const [searchHistory, setSearchHistory] = useState<string[]>([]);
     const [hasSearched, setHasSearched] = useState<boolean>(false);
 
@@ -181,6 +183,13 @@ export default function HomeScreen() {
         setSearchQuery(text);
         if (text.trim() === '') {
             setHasSearched(false);
+            setSearchSuggestions([]);
+        } else {
+            // Show suggestions as user types
+            const suggestions = medias
+                .filter((media) => media.title.toLowerCase().includes(text.toLowerCase()))
+                .slice(0, 5); // Limit to 5 suggestions
+            setSearchSuggestions(suggestions);
         }
     };
 
@@ -200,19 +209,29 @@ export default function HomeScreen() {
     const clearSearch = () => {
         setSearchQuery('');
         setSearchResults([]);
+        setSearchSuggestions([]);
         setHasSearched(false);
     };
 
     // Handle clicking on history item
     const handleHistoryItemClick = (query: string) => {
         setSearchQuery(query);
+        setSearchSuggestions([]);
         handleSearch(query);
+    };
+
+    // Handle clicking on suggestion
+    const handleSuggestionClick = (media: IMedia) => {
+        setSearchQuery(media.title);
+        setSearchSuggestions([]);
+        handleSearch(media.title);
     };
 
     const openSearchModal = () => {
         setShowSearchModal(true);
         setSearchQuery('');
         setSearchResults([]);
+        setSearchSuggestions([]);
         setHasSearched(false);
         loadSearchHistory();
     };
@@ -221,6 +240,7 @@ export default function HomeScreen() {
         setShowSearchModal(false);
         setSearchQuery('');
         setSearchResults([]);
+        setSearchSuggestions([]);
         setHasSearched(false);
     };
 
@@ -399,7 +419,51 @@ export default function HomeScreen() {
                         <ScrollView style={styles.searchResultsContainer}>
                             {!hasSearched ? (
                                 <View style={styles.searchHistoryContainer}>
-                                    {searchHistory.length > 0 ? (
+                                    {/* Show suggestions when typing */}
+                                    {searchQuery.trim() !== '' && searchSuggestions.length > 0 && (
+                                        <View style={styles.suggestionsContainer}>
+                                            <Text style={styles.suggestionsTitle}>Suggestions</Text>
+                                            {searchSuggestions.map((media) => (
+                                                <Pressable
+                                                    key={media._id}
+                                                    style={styles.suggestionItem}
+                                                    onPress={() => handleSuggestionClick(media)}
+                                                >
+                                                    <Image
+                                                        source={{ uri: media.thumbnail }}
+                                                        style={styles.suggestionImage}
+                                                        resizeMode="cover"
+                                                    />
+                                                    <View style={styles.suggestionTextContainer}>
+                                                        <Text style={styles.suggestionTitle} numberOfLines={1}>
+                                                            {media.title}
+                                                        </Text>
+                                                        <View style={styles.suggestionMetaRow}>
+                                                            <View style={styles.suggestionTypeBadge}>
+                                                                <MaterialCommunityIcons 
+                                                                    name={media.type === 'TV_SERIES' ? 'television' : 'movie'} 
+                                                                    size={14} 
+                                                                    color={media.type === 'TV_SERIES' ? '#87CEEB' : '#FFD700'} 
+                                                                />
+                                                                <Text style={styles.suggestionTypeText}>
+                                                                    {media.type === 'TV_SERIES' ? 'TV Series' : 'Movie'}
+                                                                </Text>
+                                                            </View>
+                                                            {media.releaseDate && (
+                                                                <Text style={styles.suggestionYear}>
+                                                                    {media.releaseDate.slice(0, 4)}
+                                                                </Text>
+                                                            )}
+                                                        </View>
+                                                    </View>
+                                                    <Ionicons name="arrow-forward" size={18} color="#666" />
+                                                </Pressable>
+                                            ))}
+                                        </View>
+                                    )}
+
+                                    {/* Show search history when not typing or no suggestions */}
+                                    {searchQuery.trim() === '' && searchHistory.length > 0 && (
                                         <>
                                             <View style={styles.historyHeader}>
                                                 <Text style={styles.historyTitle}>{t.recentSearches}</Text>
@@ -424,7 +488,10 @@ export default function HomeScreen() {
                                                 </Pressable>
                                             ))}
                                         </>
-                                    ) : (
+                                    )}
+
+                                    {/* Empty state when no history and not typing */}
+                                    {searchQuery.trim() === '' && searchHistory.length === 0 && (
                                         <View style={styles.searchEmptyState}>
                                             <Ionicons name="search" size={64} color="#444" />
                                             <Text style={styles.searchEmptyTitle}>Search for movies and series</Text>
@@ -979,6 +1046,86 @@ const styles = StyleSheet.create({
     searchHistoryContainer: {
         padding: 20,
         backgroundColor: 'rgba(45, 122, 45, 0.03)',
+    },
+    suggestionsContainer: {
+        marginBottom: 24,
+        paddingBottom: 20,
+        borderBottomWidth: 2,
+        borderBottomColor: 'rgba(135, 206, 235, 0.2)',
+    },
+    suggestionsTitle: {
+        color: '#87CEEB',
+        fontSize: 18,
+        fontWeight: '900',
+        letterSpacing: 0.5,
+        marginBottom: 16,
+        textShadowColor: 'rgba(135, 206, 235, 0.4)',
+        textShadowOffset: { width: 0, height: 1 },
+        textShadowRadius: 3,
+    },
+    suggestionItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 10,
+        paddingHorizontal: 12,
+        marginBottom: 10,
+        backgroundColor: 'rgba(135, 206, 235, 0.08)',
+        borderRadius: 14,
+        gap: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(135, 206, 235, 0.2)',
+        ...Platform.select({
+            ios: {
+                shadowColor: '#87CEEB',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+            },
+            android: {
+                elevation: 3,
+            },
+        }),
+    },
+    suggestionImage: {
+        width: 60,
+        height: 80,
+        borderRadius: 8,
+        backgroundColor: '#222',
+    },
+    suggestionTextContainer: {
+        flex: 1,
+    },
+    suggestionTitle: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '700',
+        marginBottom: 6,
+    },
+    suggestionMetaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+    },
+    suggestionTypeBadge: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 4,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        backgroundColor: 'rgba(45, 122, 45, 0.15)',
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: 'rgba(45, 122, 45, 0.3)',
+    },
+    suggestionTypeText: {
+        color: '#ccc',
+        fontSize: 12,
+        fontWeight: '600',
+    },
+    suggestionYear: {
+        color: '#FFD700',
+        fontSize: 12,
+        fontWeight: '700',
     },
     historyHeader: {
         flexDirection: 'row',

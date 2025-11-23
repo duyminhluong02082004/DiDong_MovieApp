@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     },
     progressBar: {
         height: '100%',
-        backgroundColor: '#2d7a2d',
+        backgroundColor: '#e50914',
         borderRadius: 3,
     },
 });

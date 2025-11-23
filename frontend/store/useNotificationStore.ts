@@ -1,6 +1,11 @@
 import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+    callGetUserNotifications,
+    callAddNotification,
+    callRemoveNotification,
+    callClearAllNotifications,
+    INotification,
+} from '../api/notification.api';
 
 export interface NotificationMedia {
     id: string;
@@ -12,46 +17,87 @@ export interface NotificationMedia {
 
 interface NotificationState {
     notifications: NotificationMedia[];
-    addNotification: (media: NotificationMedia) => void;
-    removeNotification: (mediaId: string) => void;
+    isLoading: boolean;
+    fetchNotifications: () => Promise<void>;
+    addNotification: (mediaId: string, media: NotificationMedia) => Promise<void>;
+    removeNotification: (mediaId: string) => Promise<void>;
     hasNotification: (mediaId: string) => boolean;
-    clearAllNotifications: () => void;
+    clearAllNotifications: () => Promise<void>;
 }
 
-export const useNotificationStore = create<NotificationState>()(
-    persist(
-        (set, get) => ({
-            notifications: [],
-            
-            addNotification: (media) => {
-                set((state) => {
-                    // Kiểm tra xem đã tồn tại chưa
-                    if (state.notifications.some(n => n.id === media.id)) {
-                        return state;
-                    }
-                    return {
-                        notifications: [...state.notifications, media]
-                    };
-                });
-            },
-            
-            removeNotification: (mediaId) => {
-                set((state) => ({
-                    notifications: state.notifications.filter(n => n.id !== mediaId)
+export const useNotificationStore = create<NotificationState>((set, get) => ({
+    notifications: [],
+    isLoading: false,
+
+    fetchNotifications: async () => {
+        try {
+            set({ isLoading: true });
+            const response = await callGetUserNotifications();
+            if (response.data.data) {
+                const notifications = response.data.data.notifications.map((n: INotification) => ({
+                    id: n.media,
+                    title: n.title,
+                    posterUrl: n.posterUrl,
+                    releaseDate: n.releaseDate,
+                    addedAt: new Date(n.addedAt).getTime(),
                 }));
-            },
-            
-            hasNotification: (mediaId) => {
-                return get().notifications.some(n => n.id === mediaId);
-            },
-            
-            clearAllNotifications: () => {
-                set({ notifications: [] });
+                set({ notifications, isLoading: false });
+            } else {
+                set({ notifications: [], isLoading: false });
             }
-        }),
-        {
-            name: 'notification-storage',
-            storage: createJSONStorage(() => AsyncStorage),
+        } catch (error: any) {
+            console.error('Error fetching notifications:', error?.response?.data || error?.message || error);
+            // Don't throw error, just set empty array for first time users
+            set({ notifications: [], isLoading: false });
         }
-    )
-);
+    },
+
+    addNotification: async (mediaId: string, media: NotificationMedia) => {
+        try {
+            await callAddNotification(mediaId);
+            set((state) => ({
+                notifications: [...state.notifications, media],
+            }));
+        } catch (error: any) {
+            console.error('Error adding notification:', error);
+            if (error.response?.data?.message === 'Notification already exists') {
+                // Already exists, just update local state
+                set((state) => {
+                    if (!state.notifications.some((n) => n.id === mediaId)) {
+                        return {
+                            notifications: [...state.notifications, media],
+                        };
+                    }
+                    return state;
+                });
+            }
+            throw error;
+        }
+    },
+
+    removeNotification: async (mediaId: string) => {
+        try {
+            await callRemoveNotification(mediaId);
+            set((state) => ({
+                notifications: state.notifications.filter((n) => n.id !== mediaId),
+            }));
+        } catch (error) {
+            console.error('Error removing notification:', error);
+            throw error;
+        }
+    },
+
+    hasNotification: (mediaId: string) => {
+        return get().notifications.some((n) => n.id === mediaId);
+    },
+
+    clearAllNotifications: async () => {
+        try {
+            await callClearAllNotifications();
+            set({ notifications: [] });
+        } catch (error) {
+            console.error('Error clearing notifications:', error);
+            throw error;
+        }
+    },
+}));

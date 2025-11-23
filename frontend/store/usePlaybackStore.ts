@@ -24,6 +24,7 @@ type State = {
     // Helpers:
     getProgressByKey: (key: string) => Progress | undefined;
     getPercentForMedia: (mediaId: string, mediaType: MediaType) => number; // 0..100
+    getLastWatchedEpisode: (mediaId: string) => string | undefined; // ✅ NEW: Get episode ID of last watched
     
     // Trigger để notify UI update history
     lastHistoryUpdate: number;
@@ -132,6 +133,27 @@ export const usePlaybackStore = create<State>()(
                 }
                 if (!latest || !latest.duration) return 0;
                 return clampPercent((latest.position / latest.duration) * 100);
+            },
+
+            // ✅ NEW: Get last watched episode for TV series
+            getLastWatchedEpisode: (mediaId: string) => {
+                const map = get().progressMap;
+                let latestProgress: Progress | undefined;
+                let latestEpisodeId: string | undefined;
+
+                for (const [key, progress] of Object.entries(map)) {
+                    if (key.startsWith(`episode:${mediaId}:`)) {
+                        // Extract episode ID from key format: "episode:<mediaId>:<episodeId>"
+                        const episodeId = key.split(':')[2];
+                        
+                        if (!latestProgress || progress.updatedAt > latestProgress.updatedAt) {
+                            latestProgress = progress;
+                            latestEpisodeId = episodeId;
+                        }
+                    }
+                }
+
+                return latestEpisodeId;
             },
         }),
         {
