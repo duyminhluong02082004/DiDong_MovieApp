@@ -1,5 +1,6 @@
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { getGenreTranslation } from '@/utils/categoryMapper';
+import { getMediaTitle, getMediaDescription } from '@/utils/mediaTranslationHelpers';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -85,84 +86,89 @@ export default function SeeAllScreen() {
                 <FlatList
                     data={currentItems}
                     keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <Link
-                            href={{
-                                pathname: '/upcoming/[id]',
-                                params: { id: item.id },
-                            }}
-                            asChild
-                        >
-                            <Pressable style={styles.upcomingCard}>
-                                <View style={styles.posterContainer}>
-                                    <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
-                                    {/* Release Date Badge */}
-                                    {item.releaseDate && (
-                                        <View style={styles.releaseBadge}>
-                                            <Ionicons name="calendar-outline" size={14} color="#FFD700" />
-                                            <Text style={styles.releaseBadgeText}>{item.releaseDate}</Text>
+                    renderItem={({ item }) => {
+                        // Translate title and description
+                        const displayTitle = getMediaTitle(item.title, language);
+                        const displayDescription = getMediaDescription(item.title, item.description, language);
+                        const typeBadge = item.type === 'TV_SERIES' ? t.series : t.movies;
+
+                        return (
+                            <Link
+                                href={{
+                                    pathname: '/upcoming/[id]',
+                                    params: { id: item.id },
+                                }}
+                                asChild
+                            >
+                                <Pressable style={styles.upcomingCard}>
+                                    <View style={styles.posterContainer}>
+                                        <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
+                                        {/* Release Date Badge */}
+                                        {item.releaseDate && (
+                                            <View style={styles.releaseBadge}>
+                                                <Ionicons name="calendar-outline" size={14} color="#FFD700" />
+                                                <Text style={styles.releaseBadgeText}>{item.releaseDate}</Text>
+                                            </View>
+                                        )}
+                                        {/* Type Badge */}
+                                        <View style={styles.typeBadge}>
+                                            <Text style={styles.typeBadgeText}>{typeBadge}</Text>
                                         </View>
-                                    )}
-                                    {/* Type Badge */}
-                                    <View style={styles.typeBadge}>
-                                        <Text style={styles.typeBadgeText}>
-                                            {item.type === 'TV_SERIES' ? 'SERIES' : 'MOVIE'}
+                                    </View>
+                                    <View style={styles.contentContainer}>
+                                        <Text style={styles.upcomingTitle} numberOfLines={2}>
+                                            {displayTitle}
                                         </Text>
-                                    </View>
-                                </View>
-                                <View style={styles.contentContainer}>
-                                    <Text style={styles.upcomingTitle} numberOfLines={2}>
-                                        {item.title || 'No Title'}
-                                    </Text>
 
-                                    {/* Meta Info Row */}
-                                    <View style={styles.metaRow}>
-                                        {item.releaseYear && (
-                                            <View style={styles.metaItem}>
-                                                <Text style={styles.metaText}>{item.releaseYear}</Text>
-                                            </View>
-                                        )}
-                                        {item.ageRestriction && (
-                                            <View style={styles.ageRestrictionBadge}>
-                                                <Text style={styles.ageRestrictionText}>{item.ageRestriction}</Text>
-                                            </View>
-                                        )}
-                                        {item.duration && (
-                                            <View style={styles.metaItem}>
-                                                <Ionicons name="time-outline" size={12} color="#999" />
-                                                <Text style={styles.metaText}>{item.duration} min</Text>
-                                            </View>
-                                        )}
-                                    </View>
-
-                                    {/* Genres */}
-                                    {item.genres && item.genres.length > 0 && (
-                                        <View style={styles.genresContainer}>
-                                            {item.genres.slice(0, 3).map((genre: string, index: number) => (
-                                                <View key={index} style={styles.genreTag}>
-                                                    <Text style={styles.genreText}>{genre}</Text>
+                                        {/* Meta Info Row */}
+                                        <View style={styles.metaRow}>
+                                            {item.releaseYear && (
+                                                <View style={styles.metaItem}>
+                                                    <Text style={styles.metaText}>{item.releaseYear}</Text>
                                                 </View>
-                                            ))}
+                                            )}
+                                            {item.ageRestriction && (
+                                                <View style={styles.ageRestrictionBadge}>
+                                                    <Text style={styles.ageRestrictionText}>{item.ageRestriction}</Text>
+                                                </View>
+                                            )}
+                                            {item.duration && (
+                                                <View style={styles.metaItem}>
+                                                    <Ionicons name="time-outline" size={12} color="#999" />
+                                                    <Text style={styles.metaText}>{item.duration} min</Text>
+                                                </View>
+                                            )}
                                         </View>
-                                    )}
 
-                                    {/* Description */}
-                                    {item.description && (
-                                        <Text style={styles.upcomingDescription} numberOfLines={3}>
-                                            {item.description}
-                                        </Text>
-                                    )}
+                                        {/* Genres */}
+                                        {item.genres && item.genres.length > 0 && (
+                                            <View style={styles.genresContainer}>
+                                                {item.genres.slice(0, 3).map((genre: string, index: number) => (
+                                                    <View key={index} style={styles.genreTag}>
+                                                        <Text style={styles.genreText}>{genre}</Text>
+                                                    </View>
+                                                ))}
+                                            </View>
+                                        )}
 
-                                    {/* Coming Soon Label */}
-                                    <View style={styles.comingSoonContainer}>
-                                        <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" />
-                                        <Text style={styles.comingSoonText}>Coming Soon</Text>
-                                        <MaterialCommunityIcons name="gift" size={14} color="#c41e3a" />
+                                        {/* Description */}
+                                        {displayDescription && (
+                                            <Text style={styles.upcomingDescription} numberOfLines={3}>
+                                                {displayDescription}
+                                            </Text>
+                                        )}
+
+                                        {/* Coming Soon Label */}
+                                        <View style={styles.comingSoonContainer}>
+                                            <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" />
+                                            <Text style={styles.comingSoonText}>Coming Soon</Text>
+                                            <MaterialCommunityIcons name="gift" size={14} color="#c41e3a" />
+                                        </View>
                                     </View>
-                                </View>
-                            </Pressable>
-                        </Link>
-                    )}
+                                </Pressable>
+                            </Link>
+                        );
+                    }}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
                 />

@@ -1,5 +1,26 @@
 export const mediaTranslations = {
     en: {
+        // This Christmas
+        'christmas-1': {
+            title: 'Home Alone 1',
+            description: 'In the lively atmosphere of Christmas, an 8-year-old boy was accidentally left home alone by his family.'
+        },
+        'christmas-2': {
+            title: 'Home Alone 2',
+            description: 'After accidentally flying to New York alone, the boy Kevin McCallister stays at a hotel and foils the toy store robbery plot of two old enemies.'
+        },
+        'christmas-3': {
+            title: 'Home Alone 3',
+            description: 'The movie Home Alone 3 tells the story of a computer chip being stolen by four international thieves from a computer company. They hid it in a toy car, and Mrs. Hess mistakenly took the wrong bag when she went to the airport in San Francisco.'
+        },
+        'christmas-4': {
+            title: 'Home Alone 4',
+            description: 'Home Alone 4: Taking Back the House is a 2002 TV movie in which a new Kevin McCallister, whose parents have divorced, spends Christmas with his father at his girlfriend Natalie\'s mansion.'
+        },
+        'christmas-5': {
+            title: 'Home Alone 5',
+            description: 'Home Alone 5: The Holiday Heist is a 2012 made-for-television film in which 10-year-old Finn Baxter, convinced that his new house is haunted, sets up traps only to end up defending it from a trio of thieves after a valuable painting.'
+        },
         // Movies
         'media-1': {
             title: 'The Shawshank Redemption',
@@ -100,6 +121,27 @@ export const mediaTranslations = {
         }
     },
     vi: {
+        // This Christmas
+        'christmas-1': {
+            title: 'Ở Nhà Một Mình 1',
+            description: 'Trong không khí Giáng sinh nhộn nhịp, một cậu bé 8 tuổi vô tình bị gia đình để quên ở nhà một mình.'
+        },
+        'christmas-2': {
+            title: 'Ở Nhà Một Mình 2',
+            description: 'Sau khi vô tình bay đến New York một mình, cậu bé Kevin McCallister ở tại một khách sạn và phá tan âm mưu cướp cửa hàng đồ chơi của hai kẻ thù cũ.'
+        },
+        'christmas-3': {
+            title: 'Ở Nhà Một Mình 3',
+            description: 'Bộ phim Ở Nhà Một Mình 3 kể về câu chuyện một con chip máy tính bị bốn tên trộm quốc tế đánh cắp từ một công ty máy tính. Họ giấu nó trong một chiếc xe đồ chơi, và bà Hess đã nhầm lẫn lấy túi sai khi đến sân bay ở San Francisco.'
+        },
+        'christmas-4': {
+            title: 'Ở Nhà Một Mình 4',
+            description: 'Ở Nhà Một Mình 4: Giành Lại Ngôi Nhà là bộ phim truyền hình năm 2002, trong đó Kevin McCallister mới, có cha mẹ ly hôn, dành Giáng sinh với cha tại dinh thự của bạn gái Natalie.'
+        },
+        'christmas-5': {
+            title: 'Ở Nhà Một Mình 5',
+            description: 'Ở Nhà Một Mình 5: Phi Vụ Ngày Lễ là bộ phim truyền hình năm 2012, trong đó cậu bé Finn Baxter 10 tuổi, tin rằng ngôi nhà mới của mình có ma, đã lập bẫy chỉ để cuối cùng phải bảo vệ nó khỏi ba tên trộm đang nhắm đến một bức tranh quý giá.'
+        },
         // Movies
         'media-1': {
             title: 'Nhà Tù Shawshank',

@@ -2,6 +2,7 @@ import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { useMediaStore } from '@/store/useMediaStore';
 import { IMedia } from '@/types/backend';
+import { getMediaTitle } from '@/utils/mediaTranslationHelpers';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -50,45 +51,51 @@ export default function NewsAndHotScreen() {
     }, [upcomingMedias]);
 
     const renderCard = useCallback(
-        ({ item }: { item: any }) => (
-            <Pressable
-                onPress={() => router.push(`/upcoming/${item.id}`)}
-                style={styles.upcomingCard}
-                android_ripple={{ color: 'rgba(255,215,0,0.2)' }}
-                accessibilityRole="button"
-                accessibilityLabel={`${t.viewDetails} ${item.type === 'TV_SERIES' ? 'series' : 'movie'}`}
-            >
-                <View style={styles.posterContainer}>
-                    <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
+        ({ item }: { item: any }) => {
+            // Translate title
+            const displayTitle = getMediaTitle(item.title, language);
+            const typeBadge = item.type === 'TV_SERIES' ? t.series : t.movies;
 
-                    {/* Coming Soon Overlay */}
-                    <View style={styles.comingSoonOverlay}>
-                        <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" />
-                        <Text style={styles.comingSoonText}>Coming Soon</Text>
-                        <MaterialCommunityIcons name="gift" size={14} color="#c41e3a" />
-                    </View>
+            return (
+                <Pressable
+                    onPress={() => router.push(`/upcoming/${item.id}`)}
+                    style={styles.upcomingCard}
+                    android_ripple={{ color: 'rgba(255,215,0,0.2)' }}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t.viewDetails} ${item.type === 'TV_SERIES' ? 'series' : 'movie'}`}
+                >
+                    <View style={styles.posterContainer}>
+                        <Image source={{ uri: item.image }} style={styles.poster} resizeMode="cover" />
 
-                    {/* Release Date Badge */}
-                    {item.releaseDate && (
-                        <View style={styles.releaseBadge}>
-                            <Ionicons name="calendar-outline" size={12} color="#FFD700" />
-                            <Text style={styles.releaseBadgeText}>{item.releaseDate}</Text>
+                        {/* Coming Soon Overlay */}
+                        <View style={styles.comingSoonOverlay}>
+                            <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" />
+                            <Text style={styles.comingSoonText}>Coming Soon</Text>
+                            <MaterialCommunityIcons name="gift" size={14} color="#c41e3a" />
                         </View>
-                    )}
 
-                    {/* Type Badge */}
-                    <View style={styles.typeBadge}>
-                        <Text style={styles.typeBadgeText}>{item.type === 'TV_SERIES' ? 'SERIES' : 'MOVIE'}</Text>
+                        {/* Release Date Badge */}
+                        {item.releaseDate && (
+                            <View style={styles.releaseBadge}>
+                                <Ionicons name="calendar-outline" size={12} color="#FFD700" />
+                                <Text style={styles.releaseBadgeText}>{item.releaseDate}</Text>
+                            </View>
+                        )}
+
+                        {/* Type Badge */}
+                        <View style={styles.typeBadge}>
+                            <Text style={styles.typeBadgeText}>{typeBadge}</Text>
+                        </View>
                     </View>
-                </View>
 
-                {/* Title */}
-                <Text style={styles.cardTitle} numberOfLines={2}>
-                    {item.title}
-                </Text>
-            </Pressable>
-        ),
-        [router, t],
+                    {/* Title */}
+                    <Text style={styles.cardTitle} numberOfLines={2}>
+                        {displayTitle}
+                    </Text>
+                </Pressable>
+            );
+        },
+        [router, t, language],
     );
 
     return (

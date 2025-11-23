@@ -1,5 +1,8 @@
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
 import { usePlaybackStore } from '@/store/usePlaybackStore';
+import { getMediaTitle } from '@/utils/mediaTranslationHelpers';
+import { translations } from '@/utils/translations';
 import { Link } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -11,6 +14,14 @@ type MediaListItemProps = {
 export default function MediaListItem({ mediaItem, showProgress = false }: MediaListItemProps) {
     const percent = usePlaybackStore((s) => s.getPercentForMedia(mediaItem.id, mediaItem.type as any));
     const { user } = useAuthStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
+
+    // Translate title if in Vietnamese
+    const displayTitle = getMediaTitle(mediaItem.title, language);
+    
+    // Translate type badge
+    const typeBadge = mediaItem.type === 'TV_SERIES' ? t.series : t.movies;
 
     return (
         <Link
@@ -26,14 +37,14 @@ export default function MediaListItem({ mediaItem, showProgress = false }: Media
                 {/* Title */}
                 <View style={localStyles.titleContainer}>
                     <Text style={localStyles.title} numberOfLines={2}>
-                        {mediaItem.title}
+                        {displayTitle}
                     </Text>
                 </View>
 
                 {/* Badge: Series / Movie */}
                 {mediaItem.type && (
                     <View style={localStyles.badge}>
-                        <Text style={localStyles.badgeText}>{mediaItem.type === 'TV_SERIES' ? 'Series' : 'Movie'}</Text>
+                        <Text style={localStyles.badgeText}>{typeBadge}</Text>
                     </View>
                 )}
 

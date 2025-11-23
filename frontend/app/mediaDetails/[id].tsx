@@ -63,9 +63,13 @@ export default function MediaDetails() {
     const hasResumedRef = useRef<string>('');
 
     // Get translated content
-    const mediaTranslation = getMediaTranslation(currentMedia?._id || '', language);
-    const title = mediaTranslation.title || currentMedia?.title;
-    const description = mediaTranslation.description || currentMedia?.description;
+    const mediaTranslation = getMediaTranslation(
+        currentMedia?.title || '',
+        currentMedia?.description || '',
+        language
+    );
+    const title = mediaTranslation.title;
+    const description = mediaTranslation.description;
 
     const { category, type, releaseYear, ageRestriction, genres, thumbnail, trailer, episode, seasons } =
         currentMedia || {};
