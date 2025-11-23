@@ -1,5 +1,5 @@
 [
-        {
+    {
         "category": "This Christmas",
         "type": "MOVIE",
         "title": "Home Alone 1",
@@ -15,7 +15,7 @@
             "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home.Alone.1990.REMASTERED.1080p.BluRay.x265-RARBG.srt"
         }
     },
-       {
+    {
         "category": "This Christmas",
         "type": "MOVIE",
         "title": "Home Alone 2",
@@ -31,7 +31,7 @@
             "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home+Alone+2+%5BDVDRip%5D%5BEng%5D%5B1992%5D.srt"
         }
     },
-        {
+    {
         "category": "This Christmas",
         "type": "MOVIE",
         "title": "Home Alone 3",
@@ -47,7 +47,7 @@
             "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home.Alone.3.1997.1080p.WEB-DL.DD5.1.H264-RARBG.srt"
         }
     },
-        {
+    {
         "category": "This Christmas",
         "type": "MOVIE",
         "title": "Home Alone 4",
@@ -63,7 +63,7 @@
             "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home+Alone+4+2002.NTSC.DVD5.srt"
         }
     },
-          {
+    {
         "category": "This Christmas",
         "type": "MOVIE",
         "title": "Home Alone 5",
@@ -487,7 +487,11 @@
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/avengers.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Avenger+trailer.mp4",
         "releaseDate": "2025-12-15",
-        "duration": 181
+        "episode": {
+            "duration": 181,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Avenger+trailer.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Avenger+trailer.mp4"
+        }
     },
     {
         "category": "Coming Soon",
@@ -499,8 +503,12 @@
         "genres": ["Horror", "Thriller"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/mua_do.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/M%C6%AFA+%C4%90%E1%BB%8E+-+Official+Trailer+-+KH%E1%BB%9EI+CHI%E1%BA%BFU+22.08.2025.mp4",
-        "releaseDate": "2025-08-22",
-        "duration": 110
+        "releaseDate": "2025-12-16",
+        "episode": {
+            "duration": 110,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/M%C6%AFA+%C4%90%E1%BB%8E+-+Official+Trailer+-+KH%E1%BB%9EI+CHI%E1%BA%BFU+22.08.2025.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/M%C6%AFA+%C4%90%E1%BB%8E+-+Official+Trailer+-+KH%E1%BB%9EI+CHI%E1%BA%BFU+22.08.2025.mp4"
+        }
     },
     {
         "category": "Coming Soon",
@@ -512,8 +520,12 @@
         "genres": ["Horror", "Thriller"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/co_dau_ma.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/C%C3%94+D%C3%82U+MA+-+TEASER+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+15.08.2025.mp4",
-        "releaseDate": "2025-08-15",
-        "duration": 105
+        "releaseDate": "2025-12-17",
+        "episode": {
+            "duration": 105,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/C%C3%94+D%C3%82U+MA+-+TEASER+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+15.08.2025.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/C%C3%94+D%C3%82U+MA+-+TEASER+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+15.08.2025.mp4"
+        }
     },
     {
         "category": "This Week",
@@ -525,8 +537,12 @@
         "genres": ["Horror", "Thriller"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/anh_trai_say_xe.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ANH+TRAI+SAY+XE+-+Official+Trailer+-+KC+21.11.2025.mp4",
-        "releaseDate": "2025-11-21",
-        "duration": 118
+        "releaseDate": "2025-11-28",
+        "episode": {
+            "duration": 118,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ANH+TRAI+SAY+XE+-+Official+Trailer+-+KC+21.11.2025.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ANH+TRAI+SAY+XE+-+Official+Trailer+-+KC+21.11.2025.mp4"
+        }
     },
     {
         "category": "This Week",
@@ -538,8 +554,12 @@
         "genres": ["Comedy"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/ai_thuong_ai_men.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/AI+TH%C6%AF%C6%A0NG+AI+M%E1%BA%BEN+-+1ST+LOOK+TRAILER+-+DKKC+01.01.2026.mp4",
-        "releaseDate": "2026-01-01",
-        "duration": 125
+        "releaseDate": "2025-11-29",
+        "episode": {
+            "duration": 125,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/AI+TH%C6%AF%C6%A0NG+AI+M%E1%BA%BEN+-+1ST+LOOK+TRAILER+-+DKKC+01.01.2026.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/AI+TH%C6%AF%C6%A0NG+AI+M%E1%BA%BEN+-+1ST+LOOK+TRAILER+-+DKKC+01.01.2026.mp4"
+        }
     },
     {
         "category": "This Week",
@@ -551,8 +571,12 @@
         "genres": ["Comedy"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/phi_vu_dong_troi_02.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Phi+V%E1%BB%A5+%C4%90%E1%BB%99ng+Tr%E1%BB%9Di+2+t%E1%BB%AB+Disney+-+Trailer+Cu%E1%BB%91i+C%C3%B9ng+-+D%E1%BB%B1+Ki%E1%BA%BFn+Kh%E1%BB%9Fi+Chi%E1%BA%BFu+28.11.2025.mp4",
-        "releaseDate": "2025-11-28",
-        "duration": 105
+        "releaseDate": "2025-11-30",
+        "episode": {
+            "duration": 105,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Phi+V%E1%BB%A5+%C4%90%E1%BB%99ng+Tr%E1%BB%9Di+2+t%E1%BB%AB+Disney+-+Trailer+Cu%E1%BB%91i+C%C3%B9ng+-+D%E1%BB%B1+Ki%E1%BA%BFn+Kh%E1%BB%9Fi+Chi%E1%BA%BFu+28.11.2025.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Phi+V%E1%BB%A5+%C4%90%E1%BB%99ng+Tr%E1%BB%9Di+2+t%E1%BB%AB+Disney+-+Trailer+Cu%E1%BB%91i+C%C3%B9ng+-+D%E1%BB%B1+Ki%E1%BA%BFn+Kh%E1%BB%9Fi+Chi%E1%BA%BFu+28.11.2025.mp4"
+        }
     },
     {
         "category": "Worth the Hype",
@@ -564,8 +588,12 @@
         "genres": ["Comedy"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/spongebob.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/SPONGEBOB-+L%E1%BB%9CI+NGUY%E1%BB%80N+H%E1%BA%A2I+T%E1%BA%B6C+-+Teaser+Trailer+(2025).mp4",
-        "releaseDate": "2025-12-19",
-        "duration": 92
+        "releaseDate": "2025-11-28",
+        "episode": {
+            "duration": 92,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/SPONGEBOB-+L%E1%BB%9CI+NGUY%E1%BB%80N+H%E1%BA%A2I+T%E1%BA%B6C+-+Teaser+Trailer+(2025).mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/SPONGEBOB-+L%E1%BB%9CI+NGUY%E1%BB%80N+H%E1%BA%A2I+T%E1%BA%B6C+-+Teaser+Trailer+(2025).mp4"
+        }
     },
     {
         "category": "Worth the Hype",
@@ -577,8 +605,12 @@
         "genres": ["Comedy"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/tafiti.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Tafiti-+N%C3%A1o+Lo%E1%BA%A1n+Sa+M%E1%BA%A1c+-+Official+Trailer+-+L%E1%BB%93ng+Ti%E1%BA%BFng+-+Qu%C3%A2n+%C4%90i%E1%BB%87n+%E1%BA%A2nh.mp4",
-        "releaseDate": "2025-12-25",
-        "duration": 95
+        "releaseDate": "2025-11-29",
+        "episode": {
+            "duration": 95,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Tafiti-+N%C3%A1o+Lo%E1%BA%A1n+Sa+M%E1%BA%A1c+-+Official+Trailer+-+L%E1%BB%93ng+Ti%E1%BA%BFng+-+Qu%C3%A2n+%C4%90i%E1%BB%87n+%E1%BA%A2nh.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/Tafiti-+N%C3%A1o+Lo%E1%BA%A1n+Sa+M%E1%BA%A1c+-+Official+Trailer+-+L%E1%BB%93ng+Ti%E1%BA%BFng+-+Qu%C3%A2n+%C4%90i%E1%BB%87n+%E1%BA%A2nh.mp4"
+        }
     },
     {
         "category": "Worth the Hype",
@@ -590,7 +622,11 @@
         "genres": ["Comedy"],
         "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/bay_tien.jpg",
         "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/B%E1%BA%AAY+TI%E1%BB%80N+-+OFFICIAL+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+21.11.2025.mp4",
-        "releaseDate": "2025-11-21",
-        "duration": 115
+        "releaseDate": "2025-11-30",
+        "episode": {
+            "duration": 115,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/B%E1%BA%AAY+TI%E1%BB%80N+-+OFFICIAL+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+21.11.2025.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Duy/B%E1%BA%AAY+TI%E1%BB%80N+-+OFFICIAL+TRAILER+-+KH%E1%BB%9EI+CHI%E1%BA%BEU+T%E1%BA%A0I+R%E1%BA%A0P+21.11.2025.mp4"
+        }
     }
 ]

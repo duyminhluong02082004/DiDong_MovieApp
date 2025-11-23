@@ -2,11 +2,9 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
-    ActivityIndicator,
     Alert,
     Dimensions,
     Image,
@@ -27,7 +25,8 @@ export default function Edit() {
     const { language } = useLanguageStore();
     const t = translations[language];
     const [username, setUsername] = useState(user?.username || '');
-    const [email] = useState(user?.email || ''); // Email readonly, không cho edit
+    const [email] = useState(user?.email || '');
+    const avatarUri = user?.profileImage || `https://api.dicebear.com/7.x/avataaars/png?seed=${username || 'Guest'}`;
 
     useEffect(() => {
         setUsername(user?.username || '');
@@ -42,14 +41,14 @@ export default function Edit() {
             return;
         }
 
+        if (username === user?.username) {
+            Alert.alert(t.error, language === 'vi' ? 'Tên người dùng không thay đổi.' : 'Username has not changed.');
+            return;
+        }
+
         try {
-            const response = await updateUser(
-                user?.id || '', 
-                username, 
-                user?.email || '', 
-                null // Không cho phép đổi ảnh
-            );
-            
+            const response = await updateUser(user?.id || '', username, user?.email || '', user?.profileImage || '');
+
             if (response.success) {
                 Alert.alert(t.success, response.message);
                 router.back();
@@ -71,8 +70,6 @@ export default function Edit() {
             console.error(error);
         }
     };
-
-    const avatarUri = user?.profileImage || `https://api.dicebear.com/7.x/avataaars/png?seed=${username || 'Guest'}`;
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -148,8 +145,8 @@ export default function Edit() {
                                                 ? 'Đang lưu...'
                                                 : 'Saving...'
                                             : language === 'vi'
-                                              ? 'Lưu thay đổi'
-                                              : 'Save Changes'}
+                                            ? 'Lưu thay đổi'
+                                            : 'Save Changes'}
                                     </Text>
                                     <Ionicons name="checkmark-circle" size={20} color="white" />
                                     <MaterialCommunityIcons name="star" size={18} color="#FFD700" />

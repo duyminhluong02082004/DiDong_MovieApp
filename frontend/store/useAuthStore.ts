@@ -10,6 +10,7 @@ interface AuthState {
     user: IUser | null;
     token: string | null;
     isLoading: boolean;
+    isEdit: boolean;
 
     register: (username: string, email: string, password: string) => Promise<{ success: boolean; message: string }>;
     login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
@@ -27,6 +28,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     user: null,
     token: null,
     isLoading: false,
+    isEdit: false,
 
     register: async (username: string, email: string, password: string) => {
         set({ isLoading: true });
@@ -115,8 +117,8 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
     },
 
-    updateUser: async (id: string, username: string, email: string, profileImage?: string | null) => {
-        set({ isLoading: true });
+    updateUser: async (id: string, username: string, email: string, profileImage: string) => {
+        set({ isLoading: true, isEdit: false });
         try {
             const response = await callUpdateUser(id, username, email, profileImage);
             const data = response.data;
@@ -128,16 +130,16 @@ export const useAuthStore = create<AuthState>((set) => ({
             // Lấy user data từ backend response (đã có ảnh Cloudinary nếu upload)
             const updatedUser = {
                 ...data.data,
-                id: data.data._id || data.data.id || id,
+                id: data.data.id || id,
             };
 
             // Update AsyncStorage và state
             await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
-            set({ user: updatedUser, isLoading: false });
+            set({ user: updatedUser, isLoading: false, isEdit: true });
 
             return { success: true, message: data.message || 'Profile updated successfully' };
         } catch (error: any) {
-            set({ isLoading: false });
+            set({ isLoading: false, isEdit: false });
             const message = error.response?.data?.message || error.message || 'Profile update failed';
             return { success: false, message: message };
         }

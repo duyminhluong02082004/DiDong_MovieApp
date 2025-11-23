@@ -52,7 +52,7 @@ async function importData() {
         try {
             console.log(`Processing: ${item.title} (${item.type})`);
 
-            const mediaData: any = {
+            const baseMediaData: any = {
                 category: item.category,
                 type: item.type,
                 title: item.title,
@@ -66,76 +66,9 @@ async function importData() {
             };
 
             if (item.type === 'MOVIE') {
-                if (item.releaseDate) {
-                    mediaData.releaseDate = item.releaseDate;
-                    mediaData.duration = item.duration ? Number(item.duration) : undefined;
-
-                    const media = new Media(mediaData);
-                    await media.save();
-
-                    console.log(`Inserted UPCOMING: ${media.title} (mediaId=${media._id})`);
-                } else {
-                    // create episode
-                    const epBody = item.episode || {};
-                    const epData: any = {
-                        duration: epBody.duration ? Number(epBody.duration) : undefined,
-                        videoUrl: epBody.videoUrl || undefined,
-                        subtitle: epBody.subtitle || undefined,
-                    };
-
-                    const ep = new Episode(epData);
-                    await ep.save();
-
-                    mediaData.episode = ep._id;
-
-                    const media = new Media(mediaData);
-                    await media.save();
-
-                    console.log(`Inserted MOVIE: ${media.title} (mediaId=${media._id}, episodeId=${ep._id})`);
-                }
+                await processMovie(item, baseMediaData);
             } else if (item.type === 'TV_SERIES') {
-                // create media skeleton without seasons
-                const media = new Media(mediaData);
-                await media.save({ validateBeforeSave: false });
-
-                media.seasons = [];
-
-                if (Array.isArray(item.seasons)) {
-                    for (const s of item.seasons) {
-                        const season = new Season({ seasonName: s.seasonName, media: media._id });
-                        await season.save();
-
-                        season.episodes = [];
-
-                        if (Array.isArray(s.episodes)) {
-                            for (const e of s.episodes) {
-                                const epData: any = {
-                                    title: e.title,
-                                    description: e.description,
-                                    number: e.number,
-                                    thumbnail: e.thumbnail,
-                                    duration: e.duration,
-                                    videoUrl: e.videoUrl,
-                                    subtitle: e.subtitle,
-                                    season: season._id,
-                                };
-
-                                const ep = new Episode(epData);
-                                await ep.save();
-                                season.episodes = season.episodes || [];
-                                season.episodes.push(ep._id as any);
-                            }
-                        }
-
-                        await season.save();
-                        media.seasons.push(season._id as any);
-                    }
-                }
-
-                await media.save();
-                console.log(
-                    `Inserted TV_SERIES: ${media.title} (mediaId=${media._id}, seasons=${media.seasons.length})`,
-                );
+                await processTVSeries(item, baseMediaData);
             } else {
                 console.warn(`Unknown media type for ${item.title}: ${item.type}`);
             }
@@ -146,6 +79,69 @@ async function importData() {
 
     console.log('Import complete');
     mongoose.disconnect();
+}
+
+async function processMovie(item: any, mediaData: any) {
+    const epBody = item.episode || {};
+    const epData: any = {
+        duration: epBody.duration ? Number(epBody.duration) : undefined,
+        videoUrl: epBody.videoUrl || undefined,
+        subtitle: epBody.subtitle || undefined,
+    };
+
+    const ep = await Episode.create(epData);
+    mediaData.episode = ep._id;
+
+    if (item.releaseDate) {
+        mediaData.releaseDate = item.releaseDate;
+        console.log(`Inserted UPCOMING: ${item.title}`);
+    } else {
+        console.log(`Inserted MOVIE: ${item.title} (episodeId=${ep._id})`);
+    }
+
+    await Media.create(mediaData);
+}
+
+async function processTVSeries(item: any, mediaData: any) {
+    const media = new Media(mediaData);
+    await media.save({ validateBeforeSave: false });
+
+    media.seasons = [];
+
+    if (Array.isArray(item.seasons)) {
+        const seasonIds = await Promise.all(
+            item.seasons.map(async (s: any) => {
+                const season = await Season.create({ seasonName: s.seasonName, media: media._id, episodes: [] });
+
+                if (Array.isArray(s.episodes)) {
+                    const episodeIds = await Promise.all(
+                        s.episodes.map((e: any) =>
+                            Episode.create({
+                                title: e.title,
+                                description: e.description,
+                                number: e.number,
+                                thumbnail: e.thumbnail,
+                                duration: e.duration,
+                                videoUrl: e.videoUrl,
+                                subtitle: e.subtitle,
+                                season: season._id,
+                            }).then((ep) => ep._id),
+                        ),
+                    );
+
+                    season.episodes = episodeIds as any;
+                    await season.save();
+                }
+
+                return season._id;
+            }),
+        );
+
+        media.seasons = seasonIds as any;
+        await media.save();
+    }
+
+    console.log(`Inserted TV_SERIES: ${media.title} (seasons=${media.seasons.length})`);
 }
 
 importData().catch((err) => {

@@ -8,13 +8,15 @@ import React, { useEffect } from 'react';
 import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 export default function Profile() {
-    const { logout, user, checkAuth } = useAuthStore();
+    const { logout, user, checkAuth, isEdit } = useAuthStore();
     const { language, setLanguage } = useLanguageStore();
     const t = translations[language];
 
     useEffect(() => {
-        checkAuth();
-    }, []);
+        if (isEdit) {
+            checkAuth();
+        }
+    }, [isEdit]);
 
     const handleLogout = async () => {
         await logout();

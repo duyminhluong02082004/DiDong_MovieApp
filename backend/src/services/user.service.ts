@@ -9,18 +9,18 @@ const update = async (req: any) => {
     try {
         if (req.body.username) user.username = req.body.username;
         if (req.body.email) user.email = req.body.email;
-        
+
         // Chỉ upload image khi có file mới
         if (req.file?.image?.[0]) {
             user.profileImage = await uploadToCloudinary(req.file.image[0], 'image');
         }
 
         await user.save();
-        
+
         // Trả về user object không có password
         const userObject = user.toObject();
         delete userObject.password;
-        
+
         return { updatedUser: userObject };
     } catch (error) {
         throw error;
@@ -29,12 +29,10 @@ const update = async (req: any) => {
 
 const getWatchHistory = async (req: any) => {
     const userId = req.user.id;
-    const user = await User.findById(userId)
-        .select('watchedMedias')
-        .populate({
-            path: 'watchedMedias',
-            select: '_id type title description releaseYear ageRestriction genres thumbnail',
-        });
+    const user = await User.findById(userId).select('watchedMedias').populate({
+        path: 'watchedMedias',
+        select: '_id type title description releaseYear ageRestriction genres thumbnail',
+    });
 
     if (!user) throw Object.assign(new Error('User not found'), { statusCode: 404 });
 
@@ -52,10 +50,10 @@ const addToWatchHistory = async (req: any) => {
 
     // Thêm vào watchedMedias nếu chưa có (đưa lên đầu)
     if (!user.watchedMedias) user.watchedMedias = [];
-    
+
     // Xóa mediaId cũ nếu có (để đưa lên đầu)
     user.watchedMedias = user.watchedMedias.filter((id) => id.toString() !== mediaId);
-    
+
     // Thêm vào đầu mảng
     user.watchedMedias.unshift(mediaId);
 

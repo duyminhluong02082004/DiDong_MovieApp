@@ -97,6 +97,7 @@ export const translations = {
         oscarFilms: 'Oscar Films',
         bingeworthyTVShows: 'Bingeworthy TV Shows',
         todaysPicksForYou: "Today's Picks for You",
+        new: 'New',
 
         // Upcoming List Sections (upcomingList.json)
         comingSoon: 'Coming Soon',
@@ -232,6 +233,7 @@ export const translations = {
         oscarFilms: 'Phim đoạt giải Oscar',
         bingeworthyTVShows: 'Phim bộ đáng xem',
         todaysPicksForYou: 'Gợi ý hôm nay',
+        new: 'Mới nhất',
 
         // Upcoming List Sections (upcomingList.json)
         comingSoon: 'Sắp ra mắt',
