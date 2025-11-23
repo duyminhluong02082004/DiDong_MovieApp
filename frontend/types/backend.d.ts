@@ -109,3 +109,19 @@ export interface IReview {
     createdAt?: Date;
     updatedAt?: Date;
 }
+
+export interface IMessage {
+    _id: string;
+    user: string;
+    sender: string;
+    content: string;
+    recommendedMedia?: IMedia[];
+
+    createdAt?: Date;
+    updatedAt?: Date;
+}
+
+export interface IAIChatResponse {
+    userMessage: IMessage;
+    aiMessage: IMessage;
+}

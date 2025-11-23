@@ -23,6 +23,8 @@
         "typescript": "^5.9.3"
     },
     "dependencies": {
+        "@google/genai": "^1.30.0",
+        "@google/generative-ai": "^0.24.1",
         "bcryptjs": "^3.0.2",
         "cloudinary": "^2.8.0",
         "cors": "^2.8.5",

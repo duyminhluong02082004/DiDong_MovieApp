@@ -4,6 +4,7 @@ export const translations = {
         home: 'Home',
         newAndHot: 'New & Hot',
         profile: 'Profile',
+        aiAssistant: 'AI Assistant',
 
         // Home Screen
         discoverSubtitle: 'Discover movies, series and your favorites',
@@ -26,6 +27,7 @@ export const translations = {
         notLoggedIn: 'You are not logged in',
         loginRequired: 'Login Required',
         loginRequiredMessage: 'Please log in to set notifications for upcoming content.',
+        aiLoginRequiredMessage: 'Please log in to use AI Assistant features.',
         editProfile: 'Edit Profile',
         logout: 'Logout',
         login: 'Login',
@@ -107,6 +109,7 @@ export const translations = {
         home: 'Trang chủ',
         newAndHot: 'Mới & Hot',
         profile: 'Hồ sơ',
+        aiAssistant: 'Trợ lý AI',
 
         // Home Screen
         discoverSubtitle: 'Khám phá phim, series và danh mục yêu thích',
@@ -128,6 +131,7 @@ export const translations = {
         notLoggedIn: 'Bạn chưa đăng nhập',
         loginRequired: 'Yêu cầu đăng nhập',
         loginRequiredMessage: 'Vui lòng đăng nhập để đặt thông báo cho nội dung sắp ra mắt.',
+        aiLoginRequiredMessage: 'Vui lòng đăng nhập để sử dụng tính năng Trợ lý AI.',
         editProfile: 'Chỉnh sửa hồ sơ',
         logout: 'Đăng xuất',
         login: 'Đăng nhập',

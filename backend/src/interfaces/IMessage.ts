@@ -1,9 +1,10 @@
 import { Document, Types } from 'mongoose';
 
-export interface IComment extends Document {
+export interface IMessage extends Document {
     user: Types.ObjectId;
+    sender: 'user' | 'ai';
     content: string;
-    likes: Types.ObjectId[];
+    recommendedMedia?: Types.ObjectId[];
 
     createdAt?: Date;
     updatedAt?: Date;
