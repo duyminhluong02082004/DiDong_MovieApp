@@ -294,7 +294,9 @@ export default function HomeScreen() {
                 <View style={styles.headerTop}>
                     <View style={styles.titleContainer}>
                         <MaterialCommunityIcons name="pine-tree" size={20} color="#2d7a2d" style={{ marginRight: 6 }} />
-                        <Text style={styles.title}>{user?.username || 'Welcome back'}</Text>
+                        <Text style={styles.title}>
+                            {user?.username || (language === 'vi' ? 'Chào mừng trở lại' : 'Welcome back')}
+                        </Text>
                         <MaterialCommunityIcons name="snowflake" size={16} color="#87CEEB" style={{ marginLeft: 6 }} />
                     </View>
                     <Pressable onPress={openSearchModal} style={styles.searchButton}>

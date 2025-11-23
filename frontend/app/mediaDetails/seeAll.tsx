@@ -1,5 +1,6 @@
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { getGenreTranslation } from '@/utils/categoryMapper';
+import { getMediaTitle, getMediaDescription } from '@/utils/mediaTranslationHelpers';
 import { getSectionTitle } from '@/utils/sectionTitleMapper';
 import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -85,43 +86,46 @@ export default function SeeAllScreen() {
                 <FlatList
                     data={currentItems}
                     keyExtractor={(item) => item.id}
-                    renderItem={({ item }) => (
-                        <Link
-                            href={{
-                                pathname: '/mediaDetails/[id]',
-                                params: { id: item.id },
-                            }}
-                            asChild
-                        >
-                            <Pressable style={styles.itemContainer}>
-                                <View style={styles.itemRow}>
-                                    <View style={styles.imageContainer}>
-                                        <Image
-                                            source={{ uri: item.image }}
-                                            style={styles.itemImage}
-                                            resizeMode="cover"
-                                        />
-                                        <View style={styles.typeBadge}>
-                                            <MaterialCommunityIcons
-                                                name={item.type === 'TV_SERIES' ? 'television' : 'movie-open'}
-                                                size={12}
-                                                color="#FFD700"
+                    renderItem={({ item }) => {
+                        // Translate title
+                        const displayTitle = getMediaTitle(item.title, language);
+                        const typeBadge = item.type === 'TV_SERIES' ? t.series : t.movies;
+
+                        return (
+                            <Link
+                                href={{
+                                    pathname: '/mediaDetails/[id]',
+                                    params: { id: item.id },
+                                }}
+                                asChild
+                            >
+                                <Pressable style={styles.itemContainer}>
+                                    <View style={styles.itemRow}>
+                                        <View style={styles.imageContainer}>
+                                            <Image
+                                                source={{ uri: item.image }}
+                                                style={styles.itemImage}
+                                                resizeMode="cover"
                                             />
-                                            <Text style={styles.typeBadgeText}>
-                                                {item.type === 'TV_SERIES' ? 'Series' : 'Movie'}
-                                            </Text>
+                                            <View style={styles.typeBadge}>
+                                                <MaterialCommunityIcons
+                                                    name={item.type === 'TV_SERIES' ? 'television' : 'movie-open'}
+                                                    size={12}
+                                                    color="#FFD700"
+                                                />
+                                                <Text style={styles.typeBadgeText}>{typeBadge}</Text>
+                                            </View>
                                         </View>
-                                    </View>
-                                    <View style={styles.itemDetails}>
-                                        <View style={styles.titleRow}>
-                                            <MaterialCommunityIcons
-                                                name="filmstrip"
-                                                size={16}
-                                                color="#FFD700"
-                                                style={{ marginRight: 6 }}
-                                            />
-                                            <Text style={styles.itemTitle}>{item.title || 'No Title'}</Text>
-                                        </View>
+                                        <View style={styles.itemDetails}>
+                                            <View style={styles.titleRow}>
+                                                <MaterialCommunityIcons
+                                                    name="filmstrip"
+                                                    size={16}
+                                                    color="#FFD700"
+                                                    style={{ marginRight: 6 }}
+                                                />
+                                                <Text style={styles.itemTitle}>{displayTitle}</Text>
+                                            </View>
                                         {item.genres && item.genres.length > 0 && (
                                             <View style={styles.infoRow}>
                                                 <MaterialCommunityIcons
@@ -157,14 +161,15 @@ export default function SeeAllScreen() {
                                         )}
                                         {item.description && (
                                             <Text style={styles.itemDescription} numberOfLines={2}>
-                                                {item.description}
+                                                {getMediaDescription(item.title, item.description, language)}
                                             </Text>
                                         )}
                                     </View>
                                 </View>
                             </Pressable>
                         </Link>
-                    )}
+                        );
+                    }}
                     contentContainerStyle={styles.listContent}
                     showsVerticalScrollIndicator={false}
                 />

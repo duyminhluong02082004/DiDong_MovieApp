@@ -10,6 +10,7 @@ export const getSectionTitle = (originalTitle: string, language: Language): stri
 
     const titleMap: { [key: string]: string } = {
         // Map for mediaList.json sections
+        'This Christmas': t.thisChristmas,
         'Oscar Films': t.oscarFilms,
         'Bingeworthy TV Shows': t.bingeworthyTVShows,
         "Today's Picks for You": t.todaysPicksForYou,

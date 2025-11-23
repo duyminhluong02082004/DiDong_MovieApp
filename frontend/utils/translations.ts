@@ -21,6 +21,27 @@ export const translations = {
         upcomingNote:
             'Note: "Upcoming" section only allows viewing trailers and descriptions. No full video available.',
 
+        // Auth
+        welcomeBack: 'Welcome Back',
+        signInToContinue: 'Sign in to continue',
+        emailAddress: 'Email address',
+        password: 'Password',
+        signIn: 'Sign In',
+        forgotPassword: 'Forgot Password?',
+        or: 'or',
+        doNotHaveAccount: 'Do not have an account?',
+        signUp: 'Sign Up',
+        createAccount: 'Create Account',
+        joinUsAndStartWatching: 'Join us and start watching',
+        username: 'Username',
+        alreadyHaveAccount: 'Already have an account?',
+        help: 'Help',
+        missingInformation: 'Missing Information',
+        pleaseFillAllFields: 'Please fill in all fields.',
+        success: 'Success',
+        error: 'Error',
+        serverNotReachable: 'Server not reachable',
+
         // Profile
         loggedOut: 'Logged Out',
         loggedOutMessage: 'You have been successfully logged out.',
@@ -63,6 +84,7 @@ export const translations = {
         series: 'Series',
 
         // Media List Sections (mediaList.json)
+        thisChristmas: 'This Christmas',
         oscarFilms: 'Oscar Films',
         bingeworthyTVShows: 'Bingeworthy TV Shows',
         todaysPicksForYou: "Today's Picks for You",
@@ -125,6 +147,27 @@ export const translations = {
         release: 'Ra mắt: ',
         upcomingNote: 'Lưu ý: Mục "Sắp ra mắt" chỉ cho phép xem trailer và mô tả. Không có video full.',
 
+        // Auth
+        welcomeBack: 'Chào Mừng Trở Lại',
+        signInToContinue: 'Đăng nhập để tiếp tục',
+        emailAddress: 'Địa chỉ email',
+        password: 'Mật khẩu',
+        signIn: 'Đăng Nhập',
+        forgotPassword: 'Quên mật khẩu?',
+        or: 'hoặc',
+        doNotHaveAccount: 'Chưa có tài khoản?',
+        signUp: 'Đăng Ký',
+        createAccount: 'Tạo Tài Khoản',
+        joinUsAndStartWatching: 'Tham gia và bắt đầu xem phim',
+        username: 'Tên người dùng',
+        alreadyHaveAccount: 'Đã có tài khoản?',
+        help: 'Trợ giúp',
+        missingInformation: 'Thiếu thông tin',
+        pleaseFillAllFields: 'Vui lòng điền đầy đủ thông tin.',
+        success: 'Thành công',
+        error: 'Lỗi',
+        serverNotReachable: 'Không thể kết nối máy chủ',
+
         // Profile
         loggedOut: 'Đã đăng xuất',
         loggedOutMessage: 'Bạn đã đăng xuất thành công.',
@@ -167,6 +210,7 @@ export const translations = {
         series: 'Phim bộ',
 
         // Media List Sections (mediaList.json)
+        thisChristmas: 'Giáng sinh này',
         oscarFilms: 'Phim đoạt giải Oscar',
         bingeworthyTVShows: 'Phim bộ đáng xem',
         todaysPicksForYou: 'Gợi ý hôm nay',

@@ -1,4 +1,6 @@
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
@@ -23,17 +25,18 @@ import ChristmasSnowfall from '../../components/ChristmasSnowfall';
 
 export default function Edit() {
     const { user, updateUser, isLoading } = useAuthStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
     const [username, setUsername] = useState(user?.username || '');
-    const [email, setEmail] = useState(user?.email || '');
+    const [email] = useState(user?.email || ''); // Email readonly, không cho edit
     const [profileImage, setProfileImage] = useState(user?.profileImage || '');
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
     const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
         setUsername(user?.username || '');
-        setEmail(user?.email || '');
         setProfileImage(user?.profileImage || '');
-    }, [user?.username, user?.email, user?.profileImage]);
+    }, [user?.username, user?.profileImage]);
 
     const pickImage = async () => {
         const result = await ImagePicker.launchImageLibraryAsync({
@@ -51,31 +54,43 @@ export default function Edit() {
     };
 
     const handleSave = async () => {
-        if (!username.trim() || !email.trim()) {
-            Alert.alert('Error', 'Username and email cannot be empty.');
+        if (!username.trim()) {
+            Alert.alert(
+                t.error,
+                language === 'vi' ? 'Tên người dùng không được để trống.' : 'Username cannot be empty.',
+            );
             return;
         }
 
         try {
             setUploading(true);
-            const response = await updateUser(user?.id || '', username, email, selectedImage || profileImage);
+            
+            // Chỉ gửi selectedImage nếu user chọn ảnh mới (để tránh upload lại ảnh cũ)
+            const response = await updateUser(
+                user?.id || '', 
+                username, 
+                user?.email || '', 
+                selectedImage // null nếu không đổi ảnh
+            );
+            
             if (response.success) {
-                Alert.alert('Success', response.message);
-                await AsyncStorage.setItem(
-                    'user',
-                    JSON.stringify({
-                        ...user,
-                        username,
-                        email,
-                        profileImage: selectedImage || profileImage,
-                    }),
-                );
+                Alert.alert(t.success, response.message);
+                router.back();
             } else {
-                Alert.alert('Error', 'Failed to update profile. Please try again.');
+                Alert.alert(
+                    t.error,
+                    language === 'vi'
+                        ? 'Không thể cập nhật hồ sơ. Vui lòng thử lại.'
+                        : 'Failed to update profile. Please try again.',
+                );
             }
-            router.back();
         } catch (error) {
-            Alert.alert('Error', 'Failed to update profile. Please try again.');
+            Alert.alert(
+                t.error,
+                language === 'vi'
+                    ? 'Không thể cập nhật hồ sơ. Vui lòng thử lại.'
+                    : 'Failed to update profile. Please try again.',
+            );
             console.error(error);
         } finally {
             setUploading(false);
@@ -103,8 +118,10 @@ export default function Edit() {
                                     <MaterialCommunityIcons name="snowflake" size={20} color="#87CEEB" />
                                     <MaterialCommunityIcons name="pine-tree" size={24} color="#2d7a2d" />
                                 </View>
-                                <Text style={styles.welcomeTitle}>Update Your Profile</Text>
-                                <Text style={styles.welcomeSubtitle}>Make changes to your account</Text>
+                                <Text style={styles.welcomeTitle}>{t.editProfile}</Text>
+                                <Text style={styles.welcomeSubtitle}>
+                                    {language === 'vi' ? 'Cập nhật tài khoản của bạn' : 'Make changes to your account'}
+                                </Text>
                             </View>
 
                             <View style={styles.avatarSection}>
@@ -121,14 +138,16 @@ export default function Edit() {
                                         <MaterialCommunityIcons name="hat-fedora" size={28} color="#c41e3a" />
                                     </View>
                                 </Pressable>
-                                <Text style={styles.changePhoto}>Tap to change photo</Text>
+                                <Text style={styles.changePhoto}>
+                                    {language === 'vi' ? 'Nhấn để thay đổi ảnh' : 'Tap to change photo'}
+                                </Text>
                             </View>
 
                             <View style={styles.inputContainer}>
                                 <View style={styles.inputWrapper}>
                                     <Feather name="user" size={20} color="#ccc" style={styles.inputIcon} />
                                     <TextInput
-                                        placeholder="Username"
+                                        placeholder={t.username}
                                         placeholderTextColor="#888"
                                         value={username}
                                         onChangeText={setUsername}
@@ -137,17 +156,16 @@ export default function Edit() {
                                     />
                                 </View>
 
-                                <View style={styles.inputWrapper}>
-                                    <MaterialIcons name="email" size={20} color="#ccc" style={styles.inputIcon} />
+                                <View style={[styles.inputWrapper, styles.disabledInput]}>
+                                    <MaterialIcons name="email" size={20} color="#666" style={styles.inputIcon} />
                                     <TextInput
-                                        placeholder="Email address"
+                                        placeholder={t.emailAddress}
                                         placeholderTextColor="#888"
                                         value={email}
-                                        onChangeText={setEmail}
-                                        keyboardType="email-address"
-                                        autoCapitalize="none"
-                                        style={styles.formInput}
+                                        editable={false}
+                                        style={[styles.formInput, styles.disabledText]}
                                     />
+                                    <MaterialCommunityIcons name="lock" size={16} color="#666" />
                                 </View>
                             </View>
 
@@ -159,14 +177,20 @@ export default function Edit() {
                                 >
                                     <MaterialCommunityIcons name="snowflake" size={18} color="#87CEEB" />
                                     <Text style={styles.saveText}>
-                                        {isLoading || uploading ? 'Saving...' : 'Save Changes'}
+                                        {isLoading || uploading
+                                            ? language === 'vi'
+                                                ? 'Đang lưu...'
+                                                : 'Saving...'
+                                            : language === 'vi'
+                                              ? 'Lưu thay đổi'
+                                              : 'Save Changes'}
                                     </Text>
                                     <Ionicons name="checkmark-circle" size={20} color="white" />
                                     <MaterialCommunityIcons name="star" size={18} color="#FFD700" />
                                 </Pressable>
 
                                 <Pressable style={styles.cancelButton} onPress={() => router.back()}>
-                                    <Text style={styles.cancelText}>Cancel</Text>
+                                    <Text style={styles.cancelText}>{t.cancel}</Text>
                                 </Pressable>
                             </View>
                         </View>
@@ -365,6 +389,13 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         paddingVertical: 0,
+    },
+    disabledInput: {
+        backgroundColor: 'rgba(128, 128, 128, 0.1)',
+        borderColor: 'rgba(128, 128, 128, 0.3)',
+    },
+    disabledText: {
+        color: '#999',
     },
     buttonContainer: {
         gap: 16,

@@ -1,5 +1,7 @@
 import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -13,24 +15,26 @@ export default function FormSignUp() {
     });
 
     const { register } = useAuthStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
 
     async function handleSignUp() {
         const { username, email, password } = formData;
 
         if (!username || !email || !password) {
-            Alert.alert('Missing Information', 'Please fill in all fields.');
+            Alert.alert(t.missingInformation, t.pleaseFillAllFields);
             return;
         }
 
         try {
             const { success, message } = await register(username, email, password);
             if (success) {
-                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/Screens/auth/Login') }]);
+                Alert.alert(t.success, message, [{ text: 'OK', onPress: () => router.push('/Screens/auth/Login') }]);
             } else {
-                Alert.alert('Error', message);
+                Alert.alert(t.error, message);
             }
         } catch (error: any) {
-            Alert.alert('Error', error.message || 'Server not reachable');
+            Alert.alert(t.error, error.message || t.serverNotReachable);
         }
     }
 
@@ -45,7 +49,7 @@ export default function FormSignUp() {
                 </Pressable>
                 <Image style={styles.headerImage} source={require('../../../assets/images/Logo.jpg')} />
                 <Pressable style={styles.helpButton}>
-                    <Text style={styles.headerText}>Help</Text>
+                    <Text style={styles.headerText}>{t.help}</Text>
                 </Pressable>
             </View>
 
@@ -53,10 +57,10 @@ export default function FormSignUp() {
                 <View style={styles.welcomeSection}>
                     <View style={styles.christmasTitle}>
                         <MaterialCommunityIcons name="gift" size={28} color="#c41e3a" />
-                        <Text style={styles.welcomeTitle}>Create Account</Text>
+                        <Text style={styles.welcomeTitle}>{t.createAccount}</Text>
                         <MaterialCommunityIcons name="star" size={24} color="#FFD700" />
                     </View>
-                    <Text style={styles.welcomeSubtitle}>Join us and start watching</Text>
+                    <Text style={styles.welcomeSubtitle}>{t.joinUsAndStartWatching}</Text>
                 </View>
 
                 <View style={styles.inputContainer}>
@@ -64,7 +68,7 @@ export default function FormSignUp() {
                         <Feather name="user" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder="Username"
+                            placeholder={t.username}
                             placeholderTextColor="#888"
                             autoCapitalize="none"
                             onChangeText={(text) => setFormData({ ...formData, username: text })}
@@ -75,7 +79,7 @@ export default function FormSignUp() {
                         <MaterialIcons name="email" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder="Email address"
+                            placeholder={t.emailAddress}
                             placeholderTextColor="#888"
                             keyboardType="email-address"
                             autoCapitalize="none"
@@ -87,7 +91,7 @@ export default function FormSignUp() {
                         <Feather name="lock" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder="Password"
+                            placeholder={t.password}
                             placeholderTextColor="#888"
                             secureTextEntry
                             onChangeText={(text) => setFormData({ ...formData, password: text })}
@@ -96,19 +100,19 @@ export default function FormSignUp() {
                 </View>
 
                 <Pressable style={styles.formButton} onPress={handleSignUp}>
-                    <Text style={styles.formButtonText}>Create Account</Text>
+                    <Text style={styles.formButtonText}>{t.createAccount}</Text>
                     <Ionicons name="person-add" size={20} color="white" />
                 </Pressable>
 
                 <View style={styles.divider}>
                     <View style={styles.dividerLine} />
-                    <Text style={styles.dividerText}>or</Text>
+                    <Text style={styles.dividerText}>{t.or}</Text>
                     <View style={styles.dividerLine} />
                 </View>
 
                 <Pressable style={styles.signinBtn} onPress={() => router.replace('/Screens/auth/Login')}>
                     <Text style={styles.signinText}>
-                        Already have an account? <Text style={styles.signinLink}>Sign In</Text>
+                        {t.alreadyHaveAccount} <Text style={styles.signinLink}>{t.signIn}</Text>
                     </Text>
                 </Pressable>
             </View>

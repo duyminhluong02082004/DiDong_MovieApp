@@ -115,7 +115,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
     },
 
-    updateUser: async (id: string, username: string, email: string, profileImage: string) => {
+    updateUser: async (id: string, username: string, email: string, profileImage?: string | null) => {
         set({ isLoading: true });
         try {
             const response = await callUpdateUser(id, username, email, profileImage);
@@ -125,19 +125,17 @@ export const useAuthStore = create<AuthState>((set) => ({
                 throw new Error('Failed to update user. Data is missing.');
             }
 
+            // Lấy user data từ backend response (đã có ảnh Cloudinary nếu upload)
             const updatedUser = {
                 ...data.data,
-                username,
-                email: email,
-                profileImage: profileImage,
-                id: data.data.id || id,
+                id: data.data._id || data.data.id || id,
             };
 
+            // Update AsyncStorage và state
             await AsyncStorage.setItem('user', JSON.stringify(updatedUser));
-
             set({ user: updatedUser, isLoading: false });
 
-            return { success: true, message: 'Profile updated successfully' };
+            return { success: true, message: data.message || 'Profile updated successfully' };
         } catch (error: any) {
             set({ isLoading: false });
             const message = error.response?.data?.message || error.message || 'Profile update failed';

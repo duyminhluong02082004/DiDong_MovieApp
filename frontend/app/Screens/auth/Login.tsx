@@ -1,5 +1,7 @@
 import ChristmasSnowfall from '@/app/components/ChristmasSnowfall';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useLanguageStore } from '@/store/useLanguageStore';
+import { translations } from '@/utils/translations';
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -8,24 +10,26 @@ import { Alert, Image, Pressable, StyleSheet, Text, TextInput, View } from 'reac
 export default function FormSignIn() {
     const [formData, setFormData] = useState({ email: '', password: '' });
     const { login } = useAuthStore();
+    const { language } = useLanguageStore();
+    const t = translations[language];
 
     async function handleLogin() {
         const { email, password } = formData;
 
         if (!email || !password) {
-            Alert.alert('Missing Information', 'Please fill in all fields.');
+            Alert.alert(t.missingInformation, t.pleaseFillAllFields);
             return;
         }
 
         try {
             const { success, message } = await login(email, password);
             if (success) {
-                Alert.alert('Success', message, [{ text: 'OK', onPress: () => router.push('/(tabs)') }]);
+                Alert.alert(t.success, message, [{ text: 'OK', onPress: () => router.push('/(tabs)') }]);
             } else {
-                Alert.alert('Error', message);
+                Alert.alert(t.error, message);
             }
         } catch (error: any) {
-            Alert.alert('Error', error.message || 'Server not reachable');
+            Alert.alert(t.error, error.message || t.serverNotReachable);
         }
     }
 
@@ -40,7 +44,7 @@ export default function FormSignIn() {
                 </Pressable>
                 <Image style={styles.headerImage} source={require('../../../assets/images/Logo.jpg')} />
                 <Pressable style={styles.helpButton}>
-                    <Text style={styles.headerText}>Help</Text>
+                    <Text style={styles.headerText}>{t.help}</Text>
                 </Pressable>
             </View>
 
@@ -48,10 +52,10 @@ export default function FormSignIn() {
                 <View style={styles.welcomeSection}>
                     <View style={styles.christmasTitle}>
                         <MaterialCommunityIcons name="pine-tree" size={28} color="#2d7a2d" />
-                        <Text style={styles.welcomeTitle}>Welcome Back</Text>
+                        <Text style={styles.welcomeTitle}>{t.welcomeBack}</Text>
                         <MaterialCommunityIcons name="snowflake" size={24} color="#87CEEB" />
                     </View>
-                    <Text style={styles.welcomeSubtitle}>Sign in to continue</Text>
+                    <Text style={styles.welcomeSubtitle}>{t.signInToContinue}</Text>
                 </View>
 
                 <View style={styles.inputContainer}>
@@ -59,7 +63,7 @@ export default function FormSignIn() {
                         <MaterialIcons name="email" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder="Email address"
+                            placeholder={t.emailAddress}
                             placeholderTextColor="#888"
                             keyboardType="email-address"
                             autoCapitalize="none"
@@ -71,7 +75,7 @@ export default function FormSignIn() {
                         <Feather name="lock" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder="Password"
+                            placeholder={t.password}
                             placeholderTextColor="#888"
                             secureTextEntry
                             onChangeText={(text) => setFormData({ ...formData, password: text })}
@@ -80,23 +84,23 @@ export default function FormSignIn() {
                 </View>
 
                 <Pressable style={styles.formButton} onPress={handleLogin}>
-                    <Text style={styles.formButtonText}>Sign In</Text>
+                    <Text style={styles.formButtonText}>{t.signIn}</Text>
                     <Ionicons name="arrow-forward" size={20} color="white" />
                 </Pressable>
 
-                <Pressable style={styles.forgotButton}>
-                    <Text style={styles.forgotText}>Forgot Password?</Text>
+                <Pressable style={styles.forgotButton} onPress={() => router.push('/Screens/auth/ForgotPassword')}>
+                    <Text style={styles.forgotText}>{t.forgotPassword}</Text>
                 </Pressable>
 
                 <View style={styles.divider}>
                     <View style={styles.dividerLine} />
-                    <Text style={styles.dividerText}>or</Text>
+                    <Text style={styles.dividerText}>{t.or}</Text>
                     <View style={styles.dividerLine} />
                 </View>
 
                 <Pressable style={styles.signupBtn} onPress={() => router.push('/Screens/auth/Register')}>
                     <Text style={styles.signupText}>
-                        Do not have an account? <Text style={styles.signupLink}>Sign Up</Text>
+                        {t.doNotHaveAccount} <Text style={styles.signupLink}>{t.signUp}</Text>
                     </Text>
                 </Pressable>
             </View>

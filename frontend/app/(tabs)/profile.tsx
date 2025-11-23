@@ -71,7 +71,7 @@ export default function Profile() {
                     <View style={styles.section}>
                         <View style={styles.sectionTitleContainer}>
                             <MaterialCommunityIcons name="star" size={14} color="#FFD700" />
-                            <Text style={styles.sectionTitle}>Language</Text>
+                            <Text style={styles.sectionTitle}>{t.language}</Text>
                             <MaterialCommunityIcons name="star" size={14} color="#FFD700" />
                         </View>
                         <Pressable style={styles.languageToggle} onPress={toggleLanguage}>

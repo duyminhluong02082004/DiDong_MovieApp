@@ -19,3 +19,11 @@ export const callCheckAuth = async () => {
         },
     });
 };
+
+export const callResetPassword = (email: string, newPassword: string, confirmPassword: string) => {
+    return axios.post<IBackendRes<{ message: string }>>('/api/auth/reset-password', {
+        email,
+        newPassword,
+        confirmPassword,
+    });
+};
