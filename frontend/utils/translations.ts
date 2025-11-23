@@ -41,6 +41,15 @@ export const translations = {
         success: 'Success',
         error: 'Error',
         serverNotReachable: 'Server not reachable',
+        resetPassword: 'Reset Password',
+        enterEmailAndNewPassword: 'Enter your email and new password',
+        newPassword: 'New Password',
+        confirmPassword: 'Confirm Password',
+        processing: 'Processing...',
+        backToLogin: 'Back to Login',
+        passwordsDoNotMatch: 'Passwords do not match.',
+        passwordMinLength: 'Password must be at least 6 characters.',
+        passwordResetSuccess: 'Password reset successfully!',
 
         // Profile
         loggedOut: 'Logged Out',
@@ -167,6 +176,15 @@ export const translations = {
         success: 'Thành công',
         error: 'Lỗi',
         serverNotReachable: 'Không thể kết nối máy chủ',
+        resetPassword: 'Đặt lại mật khẩu',
+        enterEmailAndNewPassword: 'Nhập email và mật khẩu mới',
+        newPassword: 'Mật khẩu mới',
+        confirmPassword: 'Xác nhận mật khẩu',
+        processing: 'Đang xử lý...',
+        backToLogin: 'Quay lại đăng nhập',
+        passwordsDoNotMatch: 'Mật khẩu xác nhận không khớp.',
+        passwordMinLength: 'Mật khẩu phải có ít nhất 6 ký tự.',
+        passwordResetSuccess: 'Đặt lại mật khẩu thành công!',
 
         // Profile
         loggedOut: 'Đã đăng xuất',
