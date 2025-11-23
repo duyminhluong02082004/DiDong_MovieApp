@@ -1,4 +1,84 @@
 [
+        {
+        "category": "This Christmas",
+        "type": "MOVIE",
+        "title": "Home Alone 1",
+        "description": "In the lively atmosphere of Christmas, an 8-year-old boy was accidentally left home alone by his family.",
+        "releaseYear": 1990,
+        "ageRestriction": "16+",
+        "genres": ["Drama", "Comedy"],
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Home+Alone+1.jpg",
+        "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/trailer/Home+Alone+Official+Trailer+-+YouTube.mp4",
+        "episode": {
+            "duration": 103,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Home+alone+1.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home.Alone.1990.REMASTERED.1080p.BluRay.x265-RARBG.srt"
+        }
+    },
+       {
+        "category": "This Christmas",
+        "type": "MOVIE",
+        "title": "Home Alone 2",
+        "description": "After accidentally flying to New York alone, the boy Kevin McCallister stays at a hotel and foils the toy store robbery plot of two old enemies.",
+        "releaseYear": 1992,
+        "ageRestriction": "16+",
+        "genres": ["Drama", "Comedy"],
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Home+alone+2.jpg",
+        "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/trailer/Home+Alone+2-+Lost+in+New+York+(1992)+Trailer+%231+-+Movieclips+Classic+Trailers+-+YouTube.mp4",
+        "episode": {
+            "duration": 120,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Home+alone+2.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home+Alone+2+%5BDVDRip%5D%5BEng%5D%5B1992%5D.srt"
+        }
+    },
+        {
+        "category": "This Christmas",
+        "type": "MOVIE",
+        "title": "Home Alone 3",
+        "description": "The movie Home Alone 3 tells the story of a computer chip being stolen by four international thieves from a computer company. They hid it in a toy car, and Mrs. Hess mistakenly took the wrong bag when she went to the airport in San Francisco.",
+        "releaseYear": 1997,
+        "ageRestriction": "16+",
+        "genres": ["Drama", "Comedy"],
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Home+Alone+3.jpg",
+        "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/trailer/Home+Alone+3+(1997)+Trailer+-+YouTube.mp4",
+        "episode": {
+            "duration": 102,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Home+alone+3.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home.Alone.3.1997.1080p.WEB-DL.DD5.1.H264-RARBG.srt"
+        }
+    },
+        {
+        "category": "This Christmas",
+        "type": "MOVIE",
+        "title": "Home Alone 4",
+        "description": "Home Alone 4: Taking Back the House is a 2002 TV movie in which a new Kevin McCallister, whose parents have divorced, spends Christmas with his father at his girlfriend Natalie's mansion.",
+        "releaseYear": 2002,
+        "ageRestriction": "16+",
+        "genres": ["Drama", "Comedy"],
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Home+Alone+4.jpg",
+        "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/trailer/Home+Alone+4+-+Taking+Back+the+House+(2002)+-+trailer+-+YouTube.mp4",
+        "episode": {
+            "duration": 84,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Home+alone+4.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home+Alone+4+2002.NTSC.DVD5.srt"
+        }
+    },
+          {
+        "category": "This Christmas",
+        "type": "MOVIE",
+        "title": "Home Alone 5",
+        "description": "Home Alone 5: The Holiday Heist is a 2012 made-for-television film in which 10-year-old Finn Baxter, convinced that his new house is haunted, sets up traps only to end up defending it from a trio of thieves after a valuable painting.",
+        "releaseYear": 2012,
+        "ageRestriction": "16+",
+        "genres": ["Drama", "Comedy"],
+        "thumbnail": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Poster/Home+Alone+5.jpg",
+        "trailer": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/trailer/Home+Alone+-+The+Holiday+Heist+(2012)+-+trailer+-+YouTube.mp4",
+        "episode": {
+            "duration": 87,
+            "videoUrl": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/Home+alone+5.mp4",
+            "subtitle": "https://my-video-bucket-vohuynhduc.s3.ap-southeast-1.amazonaws.com/phude/Home.Alone.5.The.Holiday.Heist.2012.1080p.AMZN.WEB-DL.DDP5.1.x264-ABM.vie.srt"
+        }
+    },
     {
         "category": "Oscar Films",
         "type": "MOVIE",
