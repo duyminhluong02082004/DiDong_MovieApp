@@ -1,13 +1,35 @@
+import { useAuthStore } from '@/store/useAuthStore';
 import { useLanguageStore } from '@/store/useLanguageStore';
 import { translations } from '@/utils/translations';
 import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { router, Tabs } from 'expo-router';
+import { Alert, Platform, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TabsLayout() {
     const { language } = useLanguageStore();
+    const { user } = useAuthStore();
     const t = translations[language];
+
+    const handleAITabPress = (e: any) => {
+        if (!user) {
+            e.preventDefault();
+            Alert.alert(
+                t.loginRequired || 'Login Required',
+                t.aiLoginRequiredMessage || 'Please log in to use AI Assistant features.',
+                [
+                    {
+                        text: t.cancel || 'Cancel',
+                        style: 'cancel',
+                    },
+                    {
+                        text: t.login || 'Login',
+                        onPress: () => router.push('/Screens/auth/Login'),
+                    },
+                ],
+            );
+        }
+    };
 
     return (
         <SafeAreaView style={styles.safeArea}>
@@ -35,6 +57,18 @@ export default function TabsLayout() {
                         tabBarIcon: ({ color }) => (
                             <MaterialCommunityIcons name="play-box-multiple-outline" size={24} color={color} />
                         ),
+                    }}
+                />
+                <Tabs.Screen
+                    name="aiAssistant"
+                    options={{
+                        title: t.aiAssistant,
+                        tabBarIcon: ({ color }) => (
+                            <MaterialCommunityIcons name="robot-outline" size={24} color={color} />
+                        ),
+                    }}
+                    listeners={{
+                        tabPress: handleAITabPress,
                     }}
                 />
                 <Tabs.Screen
