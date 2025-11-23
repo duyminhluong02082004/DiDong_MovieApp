@@ -8,7 +8,18 @@ import { translations } from '@/utils/translations';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Dimensions, FlatList, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+    Dimensions,
+    FlatList,
+    Image,
+    Platform,
+    Pressable,
+    RefreshControl,
+    ScrollView,
+    StyleSheet,
+    Text,
+    View,
+} from 'react-native';
 
 const MAX_ITEMS = 5;
 
@@ -30,6 +41,7 @@ export default function NewsAndHotScreen() {
     const t = translations[language];
 
     const [mediaSections, setMediaSections] = useState<any[]>([]);
+    const [refreshing, setRefreshing] = useState(false);
 
     useEffect(() => {
         const fetchUpcoming = async () => {
@@ -49,6 +61,17 @@ export default function NewsAndHotScreen() {
         const sections = Object.entries(grouped).map(([id, data]) => ({ id, title: id, data }));
         setMediaSections(sections);
     }, [upcomingMedias]);
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+        try {
+            await getAllUpcomingMedia(1, 1000);
+        } catch (error) {
+            console.error('Error refreshing upcoming media:', error);
+        } finally {
+            setRefreshing(false);
+        }
+    };
 
     const renderCard = useCallback(
         ({ item }: { item: any }) => {
@@ -70,7 +93,7 @@ export default function NewsAndHotScreen() {
                         {/* Coming Soon Overlay */}
                         <View style={styles.comingSoonOverlay}>
                             <MaterialCommunityIcons name="snowflake" size={14} color="#87CEEB" />
-                            <Text style={styles.comingSoonText}>Coming Soon</Text>
+                            <Text style={styles.comingSoonText}>{t.comingSoon}</Text>
                             <MaterialCommunityIcons name="gift" size={14} color="#c41e3a" />
                         </View>
 
@@ -114,7 +137,18 @@ export default function NewsAndHotScreen() {
                 <Text style={styles.subtitle}>{t.upcomingSubtitle}</Text>
             </View>
 
-            <ScrollView>
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                refreshControl={
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onRefresh}
+                        tintColor="#e50914"
+                        colors={['#e50914', '#2d7a2d']}
+                        progressBackgroundColor="rgba(20, 50, 30, 0.9)"
+                    />
+                }
+            >
                 {mediaSections.map((section, index) => (
                     <View key={index} style={{ marginBottom: 10 }}>
                         <View style={styles.headerChild}>

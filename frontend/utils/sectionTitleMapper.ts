@@ -14,6 +14,7 @@ export const getSectionTitle = (originalTitle: string, language: Language): stri
         'Oscar Films': t.oscarFilms,
         'Bingeworthy TV Shows': t.bingeworthyTVShows,
         "Today's Picks for You": t.todaysPicksForYou,
+        "New": t.new,
 
         // Map for upcomingList.json sections
         'Coming Soon': t.comingSoon,

@@ -224,6 +224,8 @@ const remove = async (id: string) => {
 };
 
 const getAll = async (query: any) => {
+    await checkAndReleaseMedia();
+
     const filter: any = {
         releaseDate: { $exists: false },
     };
@@ -309,6 +311,8 @@ const getAllReviewsByMediaId = async (mediaId: string) => {
 };
 
 const getUpcomingMedia = async (query: any) => {
+    await checkAndReleaseMedia();
+
     const filter: any = {
         releaseDate: { $exists: true, $ne: null },
     };
@@ -347,4 +351,25 @@ const getUpcomingMedia = async (query: any) => {
     };
 };
 
-export { add, update, remove, getAll, getById, getAllReviewsByMediaId, getUpcomingMedia };
+const checkAndReleaseMedia = async () => {
+    const today = new Date();
+    const todayString = today.toLocaleDateString('en-CA');
+
+    const mediasToUpdate = await Media.find({
+        releaseDate: todayString,
+    });
+
+    if (mediasToUpdate.length > 0) {
+        await Media.updateMany(
+            {
+                releaseDate: { $regex: `^${todayString}` },
+            },
+            {
+                $unset: { releaseDate: '' },
+                $set: { category: 'New' },
+            },
+        );
+    }
+};
+
+export { add, update, remove, getAll, getById, getAllReviewsByMediaId, getUpcomingMedia, checkAndReleaseMedia };
