@@ -13,14 +13,22 @@ async function ensureImporterUser() {
     const email = process.env['USER_EMAIL'] || 'importer@local';
     let user = await User.findOne({ email }).exec();
     if (!user) {
-        user = new User({
-            username: 'admin',
-            email,
-            password: process.env['USER_PASSWORD'] || 'password',
-            profileImage: `https://api.dicebear.com/7.x/avataaars/png?seed=admin`,
-        });
-        await user.save();
-        console.log(`Created importer user: ${email}`);
+        // Try to find by username as fallback
+        user = await User.findOne({ username: 'admin' }).exec();
+        if (!user) {
+            user = new User({
+                username: 'admin',
+                email,
+                password: process.env['USER_PASSWORD'] || 'password',
+                profileImage: `https://api.dicebear.com/7.x/avataaars/png?seed=admin`,
+            });
+            await user.save();
+            console.log(`Created importer user: ${email}`);
+        } else {
+            console.log(`Found existing admin user`);
+        }
+    } else {
+        console.log(`Found existing importer user: ${email}`);
     }
     return user;
 }
