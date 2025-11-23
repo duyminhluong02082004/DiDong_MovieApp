@@ -64,6 +64,10 @@ export default function HomeScreen() {
         loadSearchHistory();
     }, []);
 
+    useEffect(() => {
+        loadSearchHistory();
+    }, [user]);
+
     // Force refresh history khi quay lại home screen
     useFocusEffect(
         useCallback(() => {
@@ -118,25 +122,34 @@ export default function HomeScreen() {
     // Load search history from AsyncStorage
     const loadSearchHistory = async () => {
         try {
-            const history = await AsyncStorage.getItem('@search_history');
+            if (!user?.id) {
+                setSearchHistory([]);
+                return;
+            }
+            const history = await AsyncStorage.getItem(`@search_history_${user.id}`);
             if (history) {
                 setSearchHistory(JSON.parse(history));
+            } else {
+                setSearchHistory([]);
             }
         } catch (error) {
             console.error('Error loading search history:', error);
+            setSearchHistory([]);
         }
     };
 
     // Save search to history
     const saveSearchToHistory = async (query: string) => {
         try {
+            if (!user?.id) return;
+
             const trimmedQuery = query.trim();
             if (trimmedQuery === '') return;
 
             // Remove duplicates and add to front
             const newHistory = [trimmedQuery, ...searchHistory.filter((item) => item !== trimmedQuery)].slice(0, 10); // Keep max 10 items
             setSearchHistory(newHistory);
-            await AsyncStorage.setItem('@search_history', JSON.stringify(newHistory));
+            await AsyncStorage.setItem(`@search_history_${user.id}`, JSON.stringify(newHistory));
         } catch (error) {
             console.error('Error saving search history:', error);
         }
@@ -145,8 +158,10 @@ export default function HomeScreen() {
     // Clear search history
     const clearSearchHistory = async () => {
         try {
+            if (!user?.id) return;
+
             setSearchHistory([]);
-            await AsyncStorage.removeItem('@search_history');
+            await AsyncStorage.removeItem(`@search_history_${user.id}`);
         } catch (error) {
             console.error('Error clearing search history:', error);
         }
@@ -155,9 +170,11 @@ export default function HomeScreen() {
     // Remove single history item
     const removeHistoryItem = async (query: string) => {
         try {
+            if (!user?.id) return;
+
             const newHistory = searchHistory.filter((item) => item !== query);
             setSearchHistory(newHistory);
-            await AsyncStorage.setItem('@search_history', JSON.stringify(newHistory));
+            await AsyncStorage.setItem(`@search_history_${user.id}`, JSON.stringify(newHistory));
         } catch (error) {
             console.error('Error removing history item:', error);
         }
@@ -175,7 +192,7 @@ export default function HomeScreen() {
         setSearchResults(filtered);
         setHasSearched(true);
 
-        saveSearchToHistory(query);
+        await saveSearchToHistory(query);
     };
 
     // Handle text input change (no search yet)
@@ -440,10 +457,18 @@ export default function HomeScreen() {
                                                         </Text>
                                                         <View style={styles.suggestionMetaRow}>
                                                             <View style={styles.suggestionTypeBadge}>
-                                                                <MaterialCommunityIcons 
-                                                                    name={media.type === 'TV_SERIES' ? 'television' : 'movie'} 
-                                                                    size={14} 
-                                                                    color={media.type === 'TV_SERIES' ? '#87CEEB' : '#FFD700'} 
+                                                                <MaterialCommunityIcons
+                                                                    name={
+                                                                        media.type === 'TV_SERIES'
+                                                                            ? 'television'
+                                                                            : 'movie'
+                                                                    }
+                                                                    size={14}
+                                                                    color={
+                                                                        media.type === 'TV_SERIES'
+                                                                            ? '#87CEEB'
+                                                                            : '#FFD700'
+                                                                    }
                                                                 />
                                                                 <Text style={styles.suggestionTypeText}>
                                                                     {media.type === 'TV_SERIES' ? 'TV Series' : 'Movie'}
@@ -463,7 +488,7 @@ export default function HomeScreen() {
                                     )}
 
                                     {/* Show search history when not typing or no suggestions */}
-                                    {searchQuery.trim() === '' && searchHistory.length > 0 && (
+                                    {searchQuery.trim() === '' && user && searchHistory.length > 0 && (
                                         <>
                                             <View style={styles.historyHeader}>
                                                 <Text style={styles.historyTitle}>{t.recentSearches}</Text>
@@ -494,9 +519,15 @@ export default function HomeScreen() {
                                     {searchQuery.trim() === '' && searchHistory.length === 0 && (
                                         <View style={styles.searchEmptyState}>
                                             <Ionicons name="search" size={64} color="#444" />
-                                            <Text style={styles.searchEmptyTitle}>Search for movies and series</Text>
+                                            <Text style={styles.searchEmptyTitle}>
+                                                {user
+                                                    ? 'Search for movies and series'
+                                                    : 'Please login to see search history'}
+                                            </Text>
                                             <Text style={styles.searchEmptySubtitle}>
-                                                Enter a title to find what you&apos;re looking for
+                                                {user
+                                                    ? "Enter a title to find what you're looking for"
+                                                    : 'You can still search without logging in'}
                                             </Text>
                                         </View>
                                     )}

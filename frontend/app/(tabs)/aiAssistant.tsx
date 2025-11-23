@@ -4,6 +4,7 @@ import { useLanguageStore } from '@/store/useLanguageStore';
 import { IMessage } from '@/types/backend';
 import { translations } from '@/utils/translations';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -29,22 +30,33 @@ export default function AIAssistant() {
     const t = translations[language];
     const [inputText, setInputText] = useState('');
     const flatListRef = useRef<FlatList>(null);
+    const [shouldScrollToEnd, setShouldScrollToEnd] = useState(true);
 
     const loadInitialMessages = useCallback(async () => {
         await fetchMessages(1);
+        setShouldScrollToEnd(true);
     }, [fetchMessages]);
 
+    // Load messages on mount
     useEffect(() => {
         loadInitialMessages();
     }, [loadInitialMessages]);
 
+    // Reload messages and scroll to end when tab is focused
+    useFocusEffect(
+        useCallback(() => {
+            loadInitialMessages();
+        }, [loadInitialMessages]),
+    );
+
+    // Auto-scroll to end only when shouldScrollToEnd is true
     useEffect(() => {
-        if (messages.length > 0) {
+        if (messages.length > 0 && shouldScrollToEnd) {
             setTimeout(() => {
                 flatListRef.current?.scrollToEnd({ animated: true });
             }, 100);
         }
-    }, [messages]);
+    }, [messages, shouldScrollToEnd]);
 
     const handleSendMessage = async () => {
         if (!inputText.trim() || isLoading) return;
@@ -201,6 +213,11 @@ export default function AIAssistant() {
                                 }
                             }}
                             onEndReachedThreshold={0.5}
+                            onScroll={() => {
+                                // Disable auto-scroll when user manually scrolls
+                                setShouldScrollToEnd(false);
+                            }}
+                            scrollEventThrottle={400}
                             ListEmptyComponent={
                                 <View style={styles.emptyContainer}>
                                     <MaterialCommunityIcons name="robot-happy-outline" size={80} color="#2d7a2d" />
