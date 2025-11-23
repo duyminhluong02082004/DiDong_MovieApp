@@ -1,6 +1,6 @@
-import { NextFunction, Request, Response } from "express";
-import { userSchema } from "../validations/user.validation";
-import { update, getWatchHistory, addToWatchHistory } from "../services/user.service";
+import { NextFunction, Request, Response } from 'express';
+import { userSchema } from '../validations/user.validation';
+import { update, getWatchHistory, addToWatchHistory } from '../services/user.service';
 
 const updateUser = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -8,9 +8,9 @@ const updateUser = async (req: Request, res: Response, next: NextFunction) => {
         if (error) throw Object.assign(new Error(error.details[0].message), { statusCode: 400 });
 
         const { updatedUser } = await update(req);
-        res.status(200).json({ 
-            data: updatedUser,
-            message: 'Profile updated successfully' 
+        res.status(200).json({
+            data: {...updatedUser, id: updatedUser._id.toString() },
+            message: 'Profile updated successfully',
         });
     } catch (error) {
         next(error);
