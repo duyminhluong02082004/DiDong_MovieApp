@@ -19,7 +19,7 @@ export default function ForgotPassword() {
         if (!email || !newPassword || !confirmPassword) {
             Alert.alert(
                 t.missingInformation,
-                language === 'vi' ? 'Vui lòng điền đầy đủ thông tin.' : 'Please fill in all fields.',
+                t.pleaseFillAllFields,
             );
             return;
         }
@@ -27,7 +27,7 @@ export default function ForgotPassword() {
         if (newPassword !== confirmPassword) {
             Alert.alert(
                 t.error,
-                language === 'vi' ? 'Mật khẩu xác nhận không khớp.' : 'Passwords do not match.',
+                t.passwordsDoNotMatch,
             );
             return;
         }
@@ -35,7 +35,7 @@ export default function ForgotPassword() {
         if (newPassword.length < 6) {
             Alert.alert(
                 t.error,
-                language === 'vi' ? 'Mật khẩu phải có ít nhất 6 ký tự.' : 'Password must be at least 6 characters.',
+                t.passwordMinLength,
             );
             return;
         }
@@ -45,7 +45,7 @@ export default function ForgotPassword() {
             const response = await callResetPassword(email, newPassword, confirmPassword);
             Alert.alert(
                 t.success,
-                response.data.data?.message || (language === 'vi' ? 'Đặt lại mật khẩu thành công!' : 'Password reset successfully!'),
+                response.data.data?.message || t.passwordResetSuccess,
                 [{ text: 'OK', onPress: () => router.back() }],
             );
         } catch (error: any) {
@@ -73,12 +73,12 @@ export default function ForgotPassword() {
                     <View style={styles.christmasTitle}>
                         <MaterialCommunityIcons name="lock-reset" size={28} color="#FFD700" />
                         <Text style={styles.welcomeTitle}>
-                            {language === 'vi' ? 'Đặt lại mật khẩu' : 'Reset Password'}
+                            {t.resetPassword}
                         </Text>
                         <MaterialCommunityIcons name="key" size={24} color="#87CEEB" />
                     </View>
                     <Text style={styles.welcomeSubtitle}>
-                        {language === 'vi' ? 'Nhập email và mật khẩu mới' : 'Enter your email and new password'}
+                        {t.enterEmailAndNewPassword}
                     </Text>
                 </View>
 
@@ -100,7 +100,7 @@ export default function ForgotPassword() {
                         <Feather name="lock" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder={language === 'vi' ? 'Mật khẩu mới' : 'New Password'}
+                            placeholder={t.newPassword}
                             placeholderTextColor="#888"
                             secureTextEntry
                             value={newPassword}
@@ -112,7 +112,7 @@ export default function ForgotPassword() {
                         <MaterialCommunityIcons name="lock-check" size={20} color="#ccc" style={styles.inputIcon} />
                         <TextInput
                             style={styles.formInput}
-                            placeholder={language === 'vi' ? 'Xác nhận mật khẩu' : 'Confirm Password'}
+                            placeholder={t.confirmPassword}
                             placeholderTextColor="#888"
                             secureTextEntry
                             value={confirmPassword}
@@ -127,13 +127,7 @@ export default function ForgotPassword() {
                     disabled={loading}
                 >
                     <Text style={styles.formButtonText}>
-                        {loading
-                            ? language === 'vi'
-                                ? 'Đang xử lý...'
-                                : 'Processing...'
-                            : language === 'vi'
-                              ? 'Đặt lại mật khẩu'
-                              : 'Reset Password'}
+                        {loading ? t.processing : t.resetPassword}
                     </Text>
                     <Ionicons name="checkmark-circle" size={20} color="white" />
                 </Pressable>
@@ -147,7 +141,7 @@ export default function ForgotPassword() {
                 <Pressable style={styles.backToLoginBtn} onPress={() => router.back()}>
                     <Feather name="arrow-left" size={18} color="#FFD700" />
                     <Text style={styles.backToLoginText}>
-                        {language === 'vi' ? 'Quay lại đăng nhập' : 'Back to Login'}
+                        {t.backToLogin}
                     </Text>
                 </Pressable>
             </View>
